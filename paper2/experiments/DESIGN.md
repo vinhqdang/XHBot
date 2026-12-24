@@ -107,3 +107,4 @@ RoBCtrl attributes GraphSAGE's robustness to neighbour sampling and does not tes
 - `run_oneway.py` compares the E5 ties with the same ties read by the bot only (the genuine account does not aggregate from the bot).
   Same six relations, seeds 0-9, `gcn` and `sage` with full neighbourhoods. One Honduras retweet seed had been seen before this was written.
 - Expectation: one-way recall is at or below symmetric recall. Results are reported for both versions and labelled exploratory.
+- Outcome (120 runs, `records/oneway_ties.jsonl`): see the record file; both versions are reported in the paper.
