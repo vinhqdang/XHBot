@@ -18,21 +18,23 @@ tol = [tolerance_soft(c, D, float(t)) for t in th]
 ec = 1.0 - th                                    # attenuation, for the x-axis
 half = rho_half_benefit(D)
 
-fig, ax = plt.subplots(figsize=(3.6, 2.7))
+fig, ax = plt.subplots(figsize=(4.2, 3.6))
 ax.axhline(base, color=GREEN, lw=1.6, ls="--", label=rf"no pruning ($\rho^\star={base:.3f}$)")
-ax.plot(ec, tol, color=BLUE, lw=2, label="corrected")
+ax.plot(ec, tol, color=BLUE, lw=2, label="full analysis")
 ax.fill_between(ec, base, tol, color=BLUE, alpha=0.10)
-# the withdrawn curve, shown for contrast
+# the composition-only form, shown for contrast
 old = [base/(base + (1-x)*(1-base)) for x in ec]
-ax.plot(ec, old, color=VERM, lw=1.4, ls=":", label="composition only (withdrawn)")
+ax.plot(ec, old, color=VERM, lw=1.4, ls=":", label="composition only")
 ax.axhline(half, color=GREY, lw=1.2, ls="-.",
            label=rf"half of strategic actors benefit ($\rho={half:.3f}$)")
 ax.set_xlabel(r"attenuation of camouflage ties $\bar{e}_c$")
 ax.set_ylabel(r"tolerated camouflage")
 ax.set_ylim(0.45, 1.02); ax.set_xlim(0, 0.9)
 ax.grid(True, ls=":", lw=0.6, color="#cccccc"); ax.set_axisbelow(True)
-ax.legend(frameon=False, loc="upper left", fontsize=6.5)
+ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2,
+          fontsize=7)
 fig.tight_layout(); fig.savefig("../figures/theory_pruning_tolerance.png", dpi=200,
                                 bbox_inches="tight")
+fig.savefig("../snam/figures/theory_pruning_tolerance.pdf", bbox_inches="tight")
 print(f"base={base:.4f}  perfect(theta=0)={tolerance_soft(c,D,0.0):.4f}  half={half:.4f}")
 print("wrote figures/theory_pruning_tolerance.png")

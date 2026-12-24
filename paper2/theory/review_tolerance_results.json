@@ -1,0 +1,28 @@
+[
+  {
+    "dataset": "YelpChi homo",
+    "c": 0.16999770858263105,
+    "D": 158,
+    "r": 1.05,
+    "d": 32,
+    "rho_hat": 0.805287599753901,
+    "mixture_term": 0.17287142828374344,
+    "noise_dom_unpruned": 0.7867060463712188,
+    "noise_dom_pruned": 0.7870055076645167,
+    "exact_unpruned": 0.7815495091452852,
+    "exact_pruned": 0.7817801815531565
+  },
+  {
+    "dataset": "Amazon homo",
+    "c": 0.07381102220623932,
+    "D": 145,
+    "r": 2.65,
+    "d": 25,
+    "rho_hat": 0.8967978639704893,
+    "mixture_term": 0.6499425937800396,
+    "noise_dom_unpruned": 0.8539254125575059,
+    "noise_dom_pruned": 0.8807750956894003,
+    "exact_unpruned": 0.8309382113916159,
+    "exact_pruned": 0.8551567804273769
+  }
+]

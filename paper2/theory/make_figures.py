@@ -20,6 +20,7 @@ plt.rcParams.update({
 
 pi_B, delta, sigma, D = 0.30, 2.0, 1.0, 16
 OUT = "../figures"
+VEC = "../snam/figures"   # vector copies for the journal version
 
 
 def fig1():
@@ -57,6 +58,7 @@ def fig1():
 
     fig.tight_layout()
     fig.savefig(f"{OUT}/theory_deflation.png")
+    fig.savefig(f"{VEC}/theory_deflation.pdf")
     plt.close(fig)
 
 
@@ -65,7 +67,7 @@ def fig2():
     exact = [critical_rho_exact(pi_B, delta, sigma, int(d)) for d in Ds]
     simple = [critical_rho_simple(int(d), pi_B) for d in Ds]
 
-    fig, ax = plt.subplots(figsize=(3.5, 2.6))
+    fig, ax = plt.subplots(figsize=(4.2, 3.6))
     ax.plot(Ds, simple, color=GREEN, lw=2, ls="--",
             label=r"low-SNR form $\frac{1-D^{-1/2}}{1+c}$")
     ax.plot(Ds, exact, color=BLUE, lw=2, label=r"exact $\rho^\star(D)$")
@@ -76,16 +78,18 @@ def fig2():
     ax.fill_between(Ds, 0, exact, color=BLUE, alpha=0.10)
     ax.fill_between(Ds, exact, upper, color=VERM, alpha=0.10)
     ax.text(40, 0.18, "network helps", fontsize=7.5, color="#33556b")
-    ax.text(34, 0.62, "network harms", fontsize=7.5, color="#7a4a2a")
-    ax.text(21, 0.94, "helps again, sign reversed (low-SNR form only)",
-            fontsize=5.8, color="#555555")
+    ax.text(38, 0.70, "network harms", fontsize=7.5, color="#7a4a2a")
+    ax.text(20, 0.93, "helps again, sign reversed (low-SNR form only)",
+            fontsize=6.5, color="#555555")
     ax.set_xlabel("neighbourhood size $D$")
     ax.set_ylabel(r"critical camouflage ratio $\rho^\star$")
     ax.set_ylim(0, 1.0)
     ax.grid(True, **GRID); ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", borderaxespad=0.2)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2),
+              ncol=2)
     fig.tight_layout()
     fig.savefig(f"{OUT}/theory_critical_ratio.png")
+    fig.savefig(f"{VEC}/theory_critical_ratio.pdf")
     plt.close(fig)
 
 
