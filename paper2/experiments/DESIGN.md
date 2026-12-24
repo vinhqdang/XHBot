@@ -97,3 +97,13 @@ RoBCtrl attributes GraphSAGE's robustness to neighbour sampling and does not tes
 - Metrics: macro-F1, bot-class F1, bot recall, human false-positive rate. Relations: MGTAB following and hashtag; co-retweet and retweet
   on both information operations. Seeds 0-9.
 - Prediction, fixed now: the ego term accounts for more of the retained bot recall than sampling does. If sampling matters more, report it.
+
+## Amendment 6 (POST HOC: written after the MGTAB and Honduras E5 results): one-way injected ties
+- What was seen: on the MGTAB hashtag relation, E5 raised GCN's bot recall (72.0 to 96.5 at k = 4, 10 seeds) instead of lowering it.
+- Two explanations were tested on 5 seeds and rejected. Degree inflating the signal: the operator is already a neighbourhood mean.
+  Random genuine neighbours read as automation: giving the same ties to test humans lowered their bot rate to 0 (`run_random_ties.py`).
+- Remaining explanation: E5 ties are symmetric and all test bots are attacked at once, so attacked genuine accounts pass messages
+  between bots at the second hop. A flat `mlp` does not detect this, because the leak runs through the changed graph.
+- `run_oneway.py` compares the E5 ties with the same ties read by the bot only (the genuine account does not aggregate from the bot).
+  Same six relations, seeds 0-9, `gcn` and `sage` with full neighbourhoods. One Honduras retweet seed had been seen before this was written.
+- Expectation: one-way recall is at or below symmetric recall. Results are reported for both versions and labelled exploratory.
