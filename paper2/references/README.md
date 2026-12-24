@@ -8,6 +8,8 @@ redistributed, so only their DOIs and the reading notes below are in the reposit
 | CSC (Qian, Zhao, Niu) | CIKM 2026 | https://doi.org/10.1145/3799682.3840971 | `open_access/2026_CIKM_CSC_Qian.pdf` |
 | MPS-Bot (Li, Zhang, Zhang, Wu) | WWW 2026 | https://doi.org/10.1145/3774904.3792485 | `open_access/2026_WWW_MPS-Bot_Li.pdf` |
 | OTPCL (Xu et al.) | KDD 2026 | https://doi.org/10.1145/3770855.3818069 | `open_access/2026_KDD_OTPCL_Xu.pdf` |
+| RoBCtrl (Yang et al.) | ACM TKDD 20(9), 2026 | https://doi.org/10.1145/3847302 | `open_access/2026_TKDD_RoBCtrl_Yang.pdf` |
+| Coordinated behaviour survey (Mannocci et al.) | ACM Comput. Surv. 58(16), 2026 | https://doi.org/10.1145/3839225 | `open_access/2026_CSUR_CoordinatedBehaviorSurvey_Mannocci.pdf` |
 | Directional R-GCN (Fernandes et al.) | ICORIS 2026 | https://doi.org/10.1109/ICORIS71889.2026.11768361 | restricted |
 | ReMiBot | IEEE TCSS 2026 | https://doi.org/10.1109/TCSS.2026.3748954 | restricted |
 | HEDGE (Liu, Lin, Wang) | IEEE TIFS 21, 2026 | https://doi.org/10.1109/TIFS.2026.3744622 | restricted |
@@ -22,6 +24,7 @@ redistributed, so only their DOIs and the reading notes below are in the reposit
 | MPS-Bot | 85.20 / 79.09 | 91.22 / 88.57 | macro (inferred) | follower, friend | as in earlier studies, 5 runs |
 | TS-AGA | 80.59 / 73.91 | 92.71 / 90.38 | macro (inferred) | not checked | 7:2:1, 5 runs |
 | HEDGE | 84.02 / 72.98 | 91.08 / 85.27 | bot class (inferred) | all 7 | not checked |
+| RoBCtrl (clean graph) | 78.50 / 67.90 | attack paper; GraphSAGE 85.67 / 81.93 | macro (stated) | not checked | not checked |
 
 "Inferred" means recovered from the reported accuracy, precision, recall and F1 with `check_f1_definition.py`, assuming
 the test set has the MGTAB bot share (2,748 of 10,199).
@@ -58,3 +61,11 @@ reliability but shows it only as a distribution plot, with no edge-level AUC. A 
 human-human 71.9%, human-bot 64.0%, i.e. a cross/within ratio of 0.74 at bots. With a GCN backbone on MGTAB the augmentation lowers F1
 (73.91 to 72.98); with RGCN it raises it (87.97 to 91.36). The full model is given as 90.38 in the main table and 91.36 in the
 ablation table. Existing benchmarks have no ground truth for deceptive edges, as the authors note.
+
+**RoBCtrl.** Reinforcement-learning attack that adds generated bots and edges, with a GCN surrogate. On MGTAB-Large it cuts GCN macro-F1 from
+78.93 to 47.55 and bot recall from 67.14 to 9.19, but GraphSAGE only from 82.50 to 81.49. The authors attribute this to neighbour
+sampling; keeping an account's own features separate from its neighbours is an untested alternative explanation. On MGTAB the clean AirGNN
+and GAT baselines already find almost no bots (recall 0.71 and 1.41), so attack drops on them say little.
+
+**Coordinated behaviour survey.** Most methods are unsupervised because labelled data are scarce; co-retweet networks are a common choice.
+Open problems named include principled validation, null models for baseline behaviour, and theory-driven approaches.
