@@ -232,3 +232,6 @@ manuscript/*.pdf
 
 # Generated experiment results (regenerate via run_experiments.py)
 results/
+
+# Papers whose licence does not allow redistribution (kept locally only)
+paper2/references/restricted/
