@@ -62,6 +62,17 @@ class Sage(nn.Module):
         o = self.l2(torch.cat([hd, self.agg(r, s, hd)], 1)); return o[:, 1] - o[:, 0]
 
 
+class Both(nn.Module):
+    def __init__(self, d):
+        super().__init__(); self.phi = nn.Linear(d, H); self.l1 = nn.Linear(2 * d + H, H); self.l2 = nn.Linear(3 * H, 2)
+    def forward(self, X, r, s):
+        c = torch.bincount(r, minlength=len(X)).clamp(min=1).float()[:, None]
+        x = drop(X, self); z = F.relu(self.phi(x))
+        h = F.relu(self.l1(torch.cat([x, drop(spsum(r, s, X) / c, self), drop(torch.log1p(spsum(r, s, z)), self)], 1)))
+        hd = drop(h, self); t = spsum(r, s, hd)
+        o = self.l2(torch.cat([hd, t / c, torch.log1p(t)], 1)); return o[:, 1] - o[:, 0]
+
+
 class Own(nn.Module):
     def __init__(self, d): super().__init__(); self.m = M.MLP(d)
     def forward(self, X, r, s): o = self.m(X); return o[:, 1] - o[:, 0]
@@ -69,7 +80,8 @@ class Own(nn.Module):
 
 def build(name, d):
     return {"mlp": lambda: Own(d), "sage": lambda: Sage(d), "sage_aug": lambda: Sage(d), "max": lambda: Sage(d, "max"),
-            "sum": lambda: Mono(d, 1, True), "mono": lambda: Mono(d, 1), "mono2": lambda: Mono(d, 2)}[name]()
+            "sum": lambda: Mono(d, 1, True), "mono": lambda: Mono(d, 1), "mono2": lambda: Mono(d, 2),
+            "both": lambda: Both(d), "both_aug": lambda: Both(d)}[name]()
 
 
 def inject(nodes, deg, k, pool, rng):
@@ -87,7 +99,7 @@ def fit(name, X, y, r, s, sp, seed, deg):
     R, S = torch.from_numpy(r), torch.from_numpy(s); gpool = tr[y[tr] == 0]
     for ep in range(1, M.EPOCHS + 1):
         net.train(); a, b = R, S
-        if name == "sage_aug":
+        if name.endswith("_aug"):
             g = np.random.default_rng([seed, ep]); q = tr[g.random(len(tr)) < .5]
             p1, p2 = inject(q, deg, g.uniform(0, 4, len(q)), gpool, g)
             a, b = torch.cat([R, torch.from_numpy(p1)]), torch.cat([S, torch.from_numpy(p2)])
