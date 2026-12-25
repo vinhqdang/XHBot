@@ -119,3 +119,5 @@ RoBCtrl attributes GraphSAGE's robustness to neighbour sampling and does not tes
 - Also unplanned: the runs without account age (single-relation comparison and amplification count only) and `run_random_ties.py`.
 - Outcome (170 runs, `records/fixed_inputs.jsonl`, `analyse_inputs.py`): criterion sign right on 16/17 for `nbr` and `mix`, both classifiers, macro-F1 and balanced
   accuracy (adjusted homophily 13/17 and 11/17); `cat` minus `own` between -3.9 and +8.4 (balanced accuracy).
+- Scaling check (`check_inputs_scaling.py`, `records/fixed_inputs_scaled.jsonl`): with the neighbour mean standardised again on training accounts,
+  linear classifier, the criterion is right on 16/17 (balanced accuracy) and 15/17 (macro-F1). Always predicting harm is right on 14/17 and 12/17.

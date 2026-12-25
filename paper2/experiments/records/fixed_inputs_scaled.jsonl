@@ -1,0 +1,170 @@
+{"pop": "honduras", "rel": "retweet", "seed": 0, "nbr_f1": 83.4707, "nbr_bacc": 83.3892, "cat_f1": 87.5407, "cat_bacc": 87.3519}
+{"pop": "honduras", "rel": "retweet", "seed": 1, "nbr_f1": 81.2873, "nbr_bacc": 81.1804, "cat_f1": 89.0141, "cat_bacc": 88.8992}
+{"pop": "honduras", "rel": "retweet", "seed": 2, "nbr_f1": 82.5512, "nbr_bacc": 82.4637, "cat_f1": 88.6758, "cat_bacc": 88.4816}
+{"pop": "honduras", "rel": "retweet", "seed": 3, "nbr_f1": 84.4634, "nbr_bacc": 84.3356, "cat_f1": 88.848, "cat_bacc": 88.5989}
+{"pop": "honduras", "rel": "retweet", "seed": 4, "nbr_f1": 86.8186, "nbr_bacc": 86.5167, "cat_f1": 91.0935, "cat_bacc": 90.7814}
+{"pop": "honduras", "rel": "retweet", "seed": 5, "nbr_f1": 80.523, "nbr_bacc": 80.4501, "cat_f1": 88.0735, "cat_bacc": 87.9324}
+{"pop": "honduras", "rel": "retweet", "seed": 6, "nbr_f1": 87.4321, "nbr_bacc": 87.353, "cat_f1": 92.5986, "cat_bacc": 92.4757}
+{"pop": "honduras", "rel": "retweet", "seed": 7, "nbr_f1": 82.6611, "nbr_bacc": 82.6082, "cat_f1": 87.7387, "cat_bacc": 87.7158}
+{"pop": "honduras", "rel": "retweet", "seed": 8, "nbr_f1": 88.7758, "nbr_bacc": 88.6054, "cat_f1": 91.7047, "cat_bacc": 91.5971}
+{"pop": "honduras", "rel": "retweet", "seed": 9, "nbr_f1": 84.6361, "nbr_bacc": 84.6218, "cat_f1": 88.7792, "cat_bacc": 88.7331}
+{"pop": "honduras", "rel": "mention", "seed": 0, "nbr_f1": 77.2089, "nbr_bacc": 77.9557, "cat_f1": 90.0856, "cat_bacc": 90.0856}
+{"pop": "honduras", "rel": "mention", "seed": 1, "nbr_f1": 82.5669, "nbr_bacc": 83.2725, "cat_f1": 91.3971, "cat_bacc": 91.5885}
+{"pop": "honduras", "rel": "mention", "seed": 2, "nbr_f1": 85.0143, "nbr_bacc": 86.7803, "cat_f1": 91.4465, "cat_bacc": 91.3447}
+{"pop": "honduras", "rel": "mention", "seed": 3, "nbr_f1": 81.7862, "nbr_bacc": 83.1352, "cat_f1": 93.5464, "cat_bacc": 93.4402}
+{"pop": "honduras", "rel": "mention", "seed": 4, "nbr_f1": 83.3036, "nbr_bacc": 84.8168, "cat_f1": 91.0533, "cat_bacc": 91.0533}
+{"pop": "honduras", "rel": "mention", "seed": 5, "nbr_f1": 79.4089, "nbr_bacc": 78.8534, "cat_f1": 89.5395, "cat_bacc": 89.0977}
+{"pop": "honduras", "rel": "mention", "seed": 6, "nbr_f1": 85.3175, "nbr_bacc": 85.9408, "cat_f1": 94.4314, "cat_bacc": 94.581}
+{"pop": "honduras", "rel": "mention", "seed": 7, "nbr_f1": 80.3181, "nbr_bacc": 80.4307, "cat_f1": 90.9771, "cat_bacc": 90.6069}
+{"pop": "honduras", "rel": "mention", "seed": 8, "nbr_f1": 82.604, "nbr_bacc": 83.1731, "cat_f1": 91.9231, "cat_bacc": 91.9231}
+{"pop": "honduras", "rel": "mention", "seed": 9, "nbr_f1": 85.2258, "nbr_bacc": 85.2258, "cat_f1": 91.8967, "cat_bacc": 90.9843}
+{"pop": "honduras", "rel": "reply", "seed": 0, "nbr_f1": 82.3932, "nbr_bacc": 78.8636, "cat_f1": 84.3939, "cat_bacc": 84.3939}
+{"pop": "honduras", "rel": "reply", "seed": 1, "nbr_f1": 72.0, "nbr_bacc": 69.3878, "cat_f1": 83.1523, "cat_bacc": 86.2245}
+{"pop": "honduras", "rel": "reply", "seed": 2, "nbr_f1": 70.7005, "nbr_bacc": 68.8513, "cat_f1": 83.6524, "cat_bacc": 83.6524}
+{"pop": "honduras", "rel": "reply", "seed": 3, "nbr_f1": 78.5458, "nbr_bacc": 74.0654, "cat_f1": 84.0153, "cat_bacc": 92.082}
+{"pop": "honduras", "rel": "reply", "seed": 4, "nbr_f1": 84.1685, "nbr_bacc": 79.4949, "cat_f1": 92.904, "cat_bacc": 95.4798}
+{"pop": "honduras", "rel": "reply", "seed": 5, "nbr_f1": 78.2817, "nbr_bacc": 77.2436, "cat_f1": 82.6736, "cat_bacc": 85.0962}
+{"pop": "honduras", "rel": "reply", "seed": 6, "nbr_f1": 81.7708, "nbr_bacc": 82.8328, "cat_f1": 88.4603, "cat_bacc": 90.3855}
+{"pop": "honduras", "rel": "reply", "seed": 7, "nbr_f1": 80.0725, "nbr_bacc": 77.7778, "cat_f1": 90.8333, "cat_bacc": 90.8333}
+{"pop": "honduras", "rel": "reply", "seed": 8, "nbr_f1": 75.8763, "nbr_bacc": 72.3696, "cat_f1": 85.8025, "cat_bacc": 85.2826}
+{"pop": "honduras", "rel": "reply", "seed": 9, "nbr_f1": 74.8401, "nbr_bacc": 75.4514, "cat_f1": 82.3713, "cat_bacc": 84.7699}
+{"pop": "honduras", "rel": "co_retweet", "seed": 0, "nbr_f1": 94.7127, "nbr_bacc": 94.9153, "cat_f1": 92.0703, "cat_bacc": 92.1979}
+{"pop": "honduras", "rel": "co_retweet", "seed": 1, "nbr_f1": 95.3781, "nbr_bacc": 95.398, "cat_f1": 94.1172, "cat_bacc": 94.1301}
+{"pop": "honduras", "rel": "co_retweet", "seed": 2, "nbr_f1": 92.06, "nbr_bacc": 92.0054, "cat_f1": 92.0722, "cat_bacc": 92.0471}
+{"pop": "honduras", "rel": "co_retweet", "seed": 3, "nbr_f1": 95.2991, "nbr_bacc": 95.3098, "cat_f1": 94.8703, "cat_bacc": 94.8641}
+{"pop": "honduras", "rel": "co_retweet", "seed": 4, "nbr_f1": 96.5048, "nbr_bacc": 96.5688, "cat_f1": 95.631, "cat_bacc": 95.6939}
+{"pop": "honduras", "rel": "co_retweet", "seed": 5, "nbr_f1": 94.9366, "nbr_bacc": 94.9366, "cat_f1": 93.6704, "cat_bacc": 93.669}
+{"pop": "honduras", "rel": "co_retweet", "seed": 6, "nbr_f1": 95.0369, "nbr_bacc": 95.0223, "cat_f1": 93.6855, "cat_bacc": 93.6855}
+{"pop": "honduras", "rel": "co_retweet", "seed": 7, "nbr_f1": 92.8, "nbr_bacc": 92.8059, "cat_f1": 93.5996, "cat_bacc": 93.6124}
+{"pop": "honduras", "rel": "co_retweet", "seed": 8, "nbr_f1": 93.8123, "nbr_bacc": 93.8123, "cat_f1": 94.262, "cat_bacc": 94.3302}
+{"pop": "honduras", "rel": "co_retweet", "seed": 9, "nbr_f1": 96.1864, "nbr_bacc": 96.2213, "cat_f1": 95.3369, "cat_bacc": 95.3305}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 0, "nbr_f1": 78.2647, "nbr_bacc": 77.9913, "cat_f1": 88.3706, "cat_bacc": 88.3706}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 1, "nbr_f1": 82.6227, "nbr_bacc": 82.6227, "cat_f1": 86.2303, "cat_bacc": 87.77}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 2, "nbr_f1": 87.8318, "nbr_bacc": 87.4122, "cat_f1": 84.0767, "cat_bacc": 85.4069}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 3, "nbr_f1": 79.6825, "nbr_bacc": 81.3182, "cat_f1": 86.5338, "cat_bacc": 87.9801}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 4, "nbr_f1": 82.9223, "nbr_bacc": 85.4414, "cat_f1": 89.0909, "cat_bacc": 90.266}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 5, "nbr_f1": 84.6429, "nbr_bacc": 84.3893, "cat_f1": 82.4669, "cat_bacc": 82.9567}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 6, "nbr_f1": 78.4893, "nbr_bacc": 79.3856, "cat_f1": 82.5436, "cat_bacc": 84.4703}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 7, "nbr_f1": 76.5985, "nbr_bacc": 77.6786, "cat_f1": 84.1558, "cat_bacc": 85.3571}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 8, "nbr_f1": 84.8447, "nbr_bacc": 85.3535, "cat_f1": 85.5683, "cat_bacc": 86.2626}
+{"pop": "honduras", "rel": "shared_hashtag", "seed": 9, "nbr_f1": 80.7963, "nbr_bacc": 82.5077, "cat_f1": 83.1222, "cat_bacc": 85.1776}
+{"pop": "mgtab", "rel": "following", "seed": 0, "nbr_f1": 71.3524, "nbr_bacc": 74.9831, "cat_f1": 84.4097, "cat_bacc": 87.8367}
+{"pop": "mgtab", "rel": "following", "seed": 1, "nbr_f1": 68.8986, "nbr_bacc": 72.7527, "cat_f1": 83.4533, "cat_bacc": 86.7959}
+{"pop": "mgtab", "rel": "following", "seed": 2, "nbr_f1": 73.4816, "nbr_bacc": 77.1421, "cat_f1": 84.5383, "cat_bacc": 87.701}
+{"pop": "mgtab", "rel": "following", "seed": 3, "nbr_f1": 72.4423, "nbr_bacc": 76.5506, "cat_f1": 86.4598, "cat_bacc": 90.1334}
+{"pop": "mgtab", "rel": "following", "seed": 4, "nbr_f1": 72.1671, "nbr_bacc": 77.407, "cat_f1": 88.6155, "cat_bacc": 91.472}
+{"pop": "mgtab", "rel": "following", "seed": 5, "nbr_f1": 72.7635, "nbr_bacc": 75.813, "cat_f1": 85.6557, "cat_bacc": 88.6819}
+{"pop": "mgtab", "rel": "following", "seed": 6, "nbr_f1": 71.6135, "nbr_bacc": 76.0781, "cat_f1": 87.9687, "cat_bacc": 91.3699}
+{"pop": "mgtab", "rel": "following", "seed": 7, "nbr_f1": 69.0187, "nbr_bacc": 71.8964, "cat_f1": 85.7992, "cat_bacc": 88.1958}
+{"pop": "mgtab", "rel": "following", "seed": 8, "nbr_f1": 71.8854, "nbr_bacc": 75.4973, "cat_f1": 84.795, "cat_bacc": 89.4144}
+{"pop": "mgtab", "rel": "following", "seed": 9, "nbr_f1": 75.0012, "nbr_bacc": 79.9116, "cat_f1": 85.4402, "cat_bacc": 88.9524}
+{"pop": "mgtab", "rel": "friendship", "seed": 0, "nbr_f1": 77.4344, "nbr_bacc": 81.588, "cat_f1": 87.6705, "cat_bacc": 90.0162}
+{"pop": "mgtab", "rel": "friendship", "seed": 1, "nbr_f1": 74.7489, "nbr_bacc": 78.8744, "cat_f1": 85.7752, "cat_bacc": 88.4783}
+{"pop": "mgtab", "rel": "friendship", "seed": 2, "nbr_f1": 76.9726, "nbr_bacc": 81.1795, "cat_f1": 85.7608, "cat_bacc": 88.0545}
+{"pop": "mgtab", "rel": "friendship", "seed": 3, "nbr_f1": 74.8183, "nbr_bacc": 78.6314, "cat_f1": 87.5164, "cat_bacc": 90.1376}
+{"pop": "mgtab", "rel": "friendship", "seed": 4, "nbr_f1": 74.079, "nbr_bacc": 78.295, "cat_f1": 88.6233, "cat_bacc": 90.9421}
+{"pop": "mgtab", "rel": "friendship", "seed": 5, "nbr_f1": 76.7621, "nbr_bacc": 79.5681, "cat_f1": 87.2021, "cat_bacc": 89.7829}
+{"pop": "mgtab", "rel": "friendship", "seed": 6, "nbr_f1": 76.5383, "nbr_bacc": 80.7246, "cat_f1": 87.9292, "cat_bacc": 89.8708}
+{"pop": "mgtab", "rel": "friendship", "seed": 7, "nbr_f1": 72.9132, "nbr_bacc": 76.7974, "cat_f1": 86.9396, "cat_bacc": 89.3489}
+{"pop": "mgtab", "rel": "friendship", "seed": 8, "nbr_f1": 74.1318, "nbr_bacc": 78.7721, "cat_f1": 87.551, "cat_bacc": 90.5257}
+{"pop": "mgtab", "rel": "friendship", "seed": 9, "nbr_f1": 78.4788, "nbr_bacc": 82.9177, "cat_f1": 88.0892, "cat_bacc": 90.4226}
+{"pop": "mgtab", "rel": "mention", "seed": 0, "nbr_f1": 70.2813, "nbr_bacc": 75.0918, "cat_f1": 86.0707, "cat_bacc": 90.0041}
+{"pop": "mgtab", "rel": "mention", "seed": 1, "nbr_f1": 68.2718, "nbr_bacc": 74.1992, "cat_f1": 84.7424, "cat_bacc": 87.8184}
+{"pop": "mgtab", "rel": "mention", "seed": 2, "nbr_f1": 69.4403, "nbr_bacc": 76.6655, "cat_f1": 85.0978, "cat_bacc": 89.8307}
+{"pop": "mgtab", "rel": "mention", "seed": 3, "nbr_f1": 67.3891, "nbr_bacc": 73.9447, "cat_f1": 85.0577, "cat_bacc": 89.434}
+{"pop": "mgtab", "rel": "mention", "seed": 4, "nbr_f1": 69.473, "nbr_bacc": 73.7986, "cat_f1": 86.8552, "cat_bacc": 89.7079}
+{"pop": "mgtab", "rel": "mention", "seed": 5, "nbr_f1": 68.3376, "nbr_bacc": 73.8236, "cat_f1": 86.4427, "cat_bacc": 89.6338}
+{"pop": "mgtab", "rel": "mention", "seed": 6, "nbr_f1": 68.6671, "nbr_bacc": 75.2859, "cat_f1": 85.4571, "cat_bacc": 88.812}
+{"pop": "mgtab", "rel": "mention", "seed": 7, "nbr_f1": 67.3068, "nbr_bacc": 73.0488, "cat_f1": 85.9476, "cat_bacc": 88.6543}
+{"pop": "mgtab", "rel": "mention", "seed": 8, "nbr_f1": 67.9512, "nbr_bacc": 75.3599, "cat_f1": 86.1276, "cat_bacc": 89.8277}
+{"pop": "mgtab", "rel": "mention", "seed": 9, "nbr_f1": 69.6083, "nbr_bacc": 75.995, "cat_f1": 86.6916, "cat_bacc": 90.0903}
+{"pop": "mgtab", "rel": "reply", "seed": 0, "nbr_f1": 63.2219, "nbr_bacc": 73.8782, "cat_f1": 81.6189, "cat_bacc": 87.704}
+{"pop": "mgtab", "rel": "reply", "seed": 1, "nbr_f1": 59.5802, "nbr_bacc": 72.847, "cat_f1": 77.0779, "cat_bacc": 86.9484}
+{"pop": "mgtab", "rel": "reply", "seed": 2, "nbr_f1": 55.3551, "nbr_bacc": 70.2381, "cat_f1": 72.7089, "cat_bacc": 82.4239}
+{"pop": "mgtab", "rel": "reply", "seed": 3, "nbr_f1": 57.696, "nbr_bacc": 72.3877, "cat_f1": 78.3294, "cat_bacc": 84.4014}
+{"pop": "mgtab", "rel": "reply", "seed": 4, "nbr_f1": 60.4878, "nbr_bacc": 73.368, "cat_f1": 75.9568, "cat_bacc": 87.0538}
+{"pop": "mgtab", "rel": "reply", "seed": 5, "nbr_f1": 59.431, "nbr_bacc": 70.2016, "cat_f1": 73.4848, "cat_bacc": 82.5367}
+{"pop": "mgtab", "rel": "reply", "seed": 6, "nbr_f1": 56.343, "nbr_bacc": 69.011, "cat_f1": 75.2006, "cat_bacc": 83.8255}
+{"pop": "mgtab", "rel": "reply", "seed": 7, "nbr_f1": 60.5173, "nbr_bacc": 73.8566, "cat_f1": 76.3696, "cat_bacc": 83.4459}
+{"pop": "mgtab", "rel": "reply", "seed": 8, "nbr_f1": 62.1659, "nbr_bacc": 73.275, "cat_f1": 82.1117, "cat_bacc": 87.3623}
+{"pop": "mgtab", "rel": "reply", "seed": 9, "nbr_f1": 58.9259, "nbr_bacc": 74.543, "cat_f1": 79.7769, "cat_bacc": 86.1674}
+{"pop": "mgtab", "rel": "quote", "seed": 0, "nbr_f1": 65.3475, "nbr_bacc": 71.8735, "cat_f1": 85.7753, "cat_bacc": 90.524}
+{"pop": "mgtab", "rel": "quote", "seed": 1, "nbr_f1": 64.8847, "nbr_bacc": 74.9601, "cat_f1": 86.7369, "cat_bacc": 90.4506}
+{"pop": "mgtab", "rel": "quote", "seed": 2, "nbr_f1": 63.859, "nbr_bacc": 74.2235, "cat_f1": 82.2561, "cat_bacc": 87.8083}
+{"pop": "mgtab", "rel": "quote", "seed": 3, "nbr_f1": 60.0265, "nbr_bacc": 65.9323, "cat_f1": 84.7188, "cat_bacc": 86.5314}
+{"pop": "mgtab", "rel": "quote", "seed": 4, "nbr_f1": 65.8386, "nbr_bacc": 76.0134, "cat_f1": 83.9262, "cat_bacc": 87.0172}
+{"pop": "mgtab", "rel": "quote", "seed": 5, "nbr_f1": 64.8869, "nbr_bacc": 72.9093, "cat_f1": 86.5298, "cat_bacc": 90.2348}
+{"pop": "mgtab", "rel": "quote", "seed": 6, "nbr_f1": 69.0486, "nbr_bacc": 77.4795, "cat_f1": 83.2564, "cat_bacc": 90.1034}
+{"pop": "mgtab", "rel": "quote", "seed": 7, "nbr_f1": 64.1592, "nbr_bacc": 72.3854, "cat_f1": 86.292, "cat_bacc": 90.3646}
+{"pop": "mgtab", "rel": "quote", "seed": 8, "nbr_f1": 62.4744, "nbr_bacc": 72.8816, "cat_f1": 86.0838, "cat_bacc": 89.8779}
+{"pop": "mgtab", "rel": "quote", "seed": 9, "nbr_f1": 61.988, "nbr_bacc": 65.9774, "cat_f1": 85.3382, "cat_bacc": 89.6805}
+{"pop": "mgtab", "rel": "shared URL", "seed": 0, "nbr_f1": 66.7969, "nbr_bacc": 69.6205, "cat_f1": 84.4577, "cat_bacc": 86.0923}
+{"pop": "mgtab", "rel": "shared URL", "seed": 1, "nbr_f1": 67.6991, "nbr_bacc": 70.4662, "cat_f1": 82.7635, "cat_bacc": 85.0967}
+{"pop": "mgtab", "rel": "shared URL", "seed": 2, "nbr_f1": 67.9984, "nbr_bacc": 70.1918, "cat_f1": 83.5448, "cat_bacc": 86.6314}
+{"pop": "mgtab", "rel": "shared URL", "seed": 3, "nbr_f1": 68.4509, "nbr_bacc": 70.6865, "cat_f1": 84.0088, "cat_bacc": 85.8062}
+{"pop": "mgtab", "rel": "shared URL", "seed": 4, "nbr_f1": 63.8813, "nbr_bacc": 67.0139, "cat_f1": 82.5926, "cat_bacc": 85.8403}
+{"pop": "mgtab", "rel": "shared URL", "seed": 5, "nbr_f1": 67.8001, "nbr_bacc": 71.0415, "cat_f1": 86.0586, "cat_bacc": 88.3504}
+{"pop": "mgtab", "rel": "shared URL", "seed": 6, "nbr_f1": 70.0895, "nbr_bacc": 72.7816, "cat_f1": 86.2247, "cat_bacc": 88.7061}
+{"pop": "mgtab", "rel": "shared URL", "seed": 7, "nbr_f1": 68.1068, "nbr_bacc": 71.0798, "cat_f1": 82.8885, "cat_bacc": 85.2621}
+{"pop": "mgtab", "rel": "shared URL", "seed": 8, "nbr_f1": 68.43, "nbr_bacc": 71.6799, "cat_f1": 84.2548, "cat_bacc": 87.9335}
+{"pop": "mgtab", "rel": "shared URL", "seed": 9, "nbr_f1": 67.0994, "nbr_bacc": 69.3453, "cat_f1": 85.1015, "cat_bacc": 87.6139}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 0, "nbr_f1": 62.9934, "nbr_bacc": 67.0622, "cat_f1": 84.2184, "cat_bacc": 88.4209}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 1, "nbr_f1": 65.4254, "nbr_bacc": 70.4729, "cat_f1": 82.5027, "cat_bacc": 85.8753}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 2, "nbr_f1": 66.0919, "nbr_bacc": 69.8585, "cat_f1": 84.5957, "cat_bacc": 88.5131}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 3, "nbr_f1": 63.8365, "nbr_bacc": 68.2978, "cat_f1": 84.6588, "cat_bacc": 88.7422}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 4, "nbr_f1": 66.9809, "nbr_bacc": 71.4137, "cat_f1": 84.1701, "cat_bacc": 88.1714}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 5, "nbr_f1": 65.7186, "nbr_bacc": 70.2842, "cat_f1": 84.3486, "cat_bacc": 88.27}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 6, "nbr_f1": 64.7974, "nbr_bacc": 67.8853, "cat_f1": 85.6379, "cat_bacc": 89.076}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 7, "nbr_f1": 65.8761, "nbr_bacc": 69.3756, "cat_f1": 84.615, "cat_bacc": 86.9526}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 8, "nbr_f1": 65.3007, "nbr_bacc": 69.1547, "cat_f1": 85.0631, "cat_bacc": 88.816}
+{"pop": "mgtab", "rel": "shared hashtag", "seed": 9, "nbr_f1": 67.6113, "nbr_bacc": 70.7974, "cat_f1": 84.9535, "cat_bacc": 88.454}
+{"pop": "uae", "rel": "retweet", "seed": 0, "nbr_f1": 64.6435, "nbr_bacc": 77.8995, "cat_f1": 74.2627, "cat_bacc": 94.0797}
+{"pop": "uae", "rel": "retweet", "seed": 1, "nbr_f1": 68.0967, "nbr_bacc": 83.1042, "cat_f1": 70.9994, "cat_bacc": 92.8221}
+{"pop": "uae", "rel": "retweet", "seed": 2, "nbr_f1": 74.0915, "nbr_bacc": 83.6307, "cat_f1": 70.4112, "cat_bacc": 93.6245}
+{"pop": "uae", "rel": "retweet", "seed": 3, "nbr_f1": 69.0163, "nbr_bacc": 82.435, "cat_f1": 71.812, "cat_bacc": 92.878}
+{"pop": "uae", "rel": "retweet", "seed": 4, "nbr_f1": 63.2105, "nbr_bacc": 77.4522, "cat_f1": 74.2068, "cat_bacc": 94.2503}
+{"pop": "uae", "rel": "retweet", "seed": 5, "nbr_f1": 72.4695, "nbr_bacc": 82.8178, "cat_f1": 71.5747, "cat_bacc": 93.0327}
+{"pop": "uae", "rel": "retweet", "seed": 6, "nbr_f1": 71.4875, "nbr_bacc": 85.5449, "cat_f1": 70.4498, "cat_bacc": 93.3483}
+{"pop": "uae", "rel": "retweet", "seed": 7, "nbr_f1": 64.2124, "nbr_bacc": 79.5288, "cat_f1": 72.7263, "cat_bacc": 94.2364}
+{"pop": "uae", "rel": "retweet", "seed": 8, "nbr_f1": 74.2881, "nbr_bacc": 84.8059, "cat_f1": 71.8549, "cat_bacc": 92.3553}
+{"pop": "uae", "rel": "retweet", "seed": 9, "nbr_f1": 73.2102, "nbr_bacc": 84.7176, "cat_f1": 72.7455, "cat_bacc": 93.731}
+{"pop": "uae", "rel": "mention", "seed": 0, "nbr_f1": 64.7642, "nbr_bacc": 72.8063, "cat_f1": 85.3882, "cat_bacc": 94.7962}
+{"pop": "uae", "rel": "mention", "seed": 1, "nbr_f1": 65.895, "nbr_bacc": 75.2932, "cat_f1": 84.7284, "cat_bacc": 94.473}
+{"pop": "uae", "rel": "mention", "seed": 2, "nbr_f1": 66.5151, "nbr_bacc": 73.306, "cat_f1": 83.3379, "cat_bacc": 94.1679}
+{"pop": "uae", "rel": "mention", "seed": 3, "nbr_f1": 64.487, "nbr_bacc": 74.3359, "cat_f1": 81.3779, "cat_bacc": 93.0271}
+{"pop": "uae", "rel": "mention", "seed": 4, "nbr_f1": 64.2255, "nbr_bacc": 73.3716, "cat_f1": 84.2193, "cat_bacc": 94.8372}
+{"pop": "uae", "rel": "mention", "seed": 5, "nbr_f1": 66.7369, "nbr_bacc": 74.2757, "cat_f1": 82.0844, "cat_bacc": 93.5404}
+{"pop": "uae", "rel": "mention", "seed": 6, "nbr_f1": 63.3142, "nbr_bacc": 70.8227, "cat_f1": 82.946, "cat_bacc": 93.9096}
+{"pop": "uae", "rel": "mention", "seed": 7, "nbr_f1": 63.9759, "nbr_bacc": 73.5877, "cat_f1": 81.7752, "cat_bacc": 93.7436}
+{"pop": "uae", "rel": "mention", "seed": 8, "nbr_f1": 64.8772, "nbr_bacc": 69.6091, "cat_f1": 82.6922, "cat_bacc": 92.8393}
+{"pop": "uae", "rel": "mention", "seed": 9, "nbr_f1": 68.6589, "nbr_bacc": 75.7343, "cat_f1": 85.1517, "cat_bacc": 95.029}
+{"pop": "uae", "rel": "reply", "seed": 0, "nbr_f1": 65.6148, "nbr_bacc": 66.1796, "cat_f1": 96.402, "cat_bacc": 96.9049}
+{"pop": "uae", "rel": "reply", "seed": 1, "nbr_f1": 59.7321, "nbr_bacc": 59.7309, "cat_f1": 96.6239, "cat_bacc": 96.7742}
+{"pop": "uae", "rel": "reply", "seed": 2, "nbr_f1": 59.0684, "nbr_bacc": 59.0423, "cat_f1": 95.9413, "cat_bacc": 96.4029}
+{"pop": "uae", "rel": "reply", "seed": 3, "nbr_f1": 60.3754, "nbr_bacc": 60.4907, "cat_f1": 97.4334, "cat_bacc": 97.6744}
+{"pop": "uae", "rel": "reply", "seed": 4, "nbr_f1": 58.7476, "nbr_bacc": 58.8887, "cat_f1": 93.9277, "cat_bacc": 94.6281}
+{"pop": "uae", "rel": "reply", "seed": 5, "nbr_f1": 63.8828, "nbr_bacc": 64.0405, "cat_f1": 95.6524, "cat_bacc": 96.3333}
+{"pop": "uae", "rel": "reply", "seed": 6, "nbr_f1": 61.9259, "nbr_bacc": 62.0148, "cat_f1": 94.65, "cat_bacc": 95.8038}
+{"pop": "uae", "rel": "reply", "seed": 7, "nbr_f1": 61.115, "nbr_bacc": 61.1005, "cat_f1": 94.2447, "cat_bacc": 95.1049}
+{"pop": "uae", "rel": "reply", "seed": 8, "nbr_f1": 64.5253, "nbr_bacc": 64.8018, "cat_f1": 95.1554, "cat_bacc": 95.6638}
+{"pop": "uae", "rel": "reply", "seed": 9, "nbr_f1": 59.0972, "nbr_bacc": 59.146, "cat_f1": 95.7732, "cat_bacc": 96.0177}
+{"pop": "uae", "rel": "co_retweet", "seed": 0, "nbr_f1": 93.9202, "nbr_bacc": 98.9153, "cat_f1": 93.794, "cat_bacc": 98.8965}
+{"pop": "uae", "rel": "co_retweet", "seed": 1, "nbr_f1": 92.7261, "nbr_bacc": 97.8961, "cat_f1": 93.4035, "cat_bacc": 98.2791}
+{"pop": "uae", "rel": "co_retweet", "seed": 2, "nbr_f1": 94.3606, "nbr_bacc": 98.4232, "cat_f1": 91.2158, "cat_bacc": 97.9503}
+{"pop": "uae", "rel": "co_retweet", "seed": 3, "nbr_f1": 92.3689, "nbr_bacc": 98.6798, "cat_f1": 92.2487, "cat_bacc": 98.6609}
+{"pop": "uae", "rel": "co_retweet", "seed": 4, "nbr_f1": 92.7669, "nbr_bacc": 98.7642, "cat_f1": 94.1975, "cat_bacc": 98.9719}
+{"pop": "uae", "rel": "co_retweet", "seed": 5, "nbr_f1": 93.6327, "nbr_bacc": 98.5917, "cat_f1": 92.8005, "cat_bacc": 98.7357}
+{"pop": "uae", "rel": "co_retweet", "seed": 6, "nbr_f1": 93.5993, "nbr_bacc": 98.8874, "cat_f1": 93.0757, "cat_bacc": 98.8113}
+{"pop": "uae", "rel": "co_retweet", "seed": 7, "nbr_f1": 91.5298, "nbr_bacc": 97.1599, "cat_f1": 91.7351, "cat_bacc": 97.7545}
+{"pop": "uae", "rel": "co_retweet", "seed": 8, "nbr_f1": 95.3676, "nbr_bacc": 99.1125, "cat_f1": 94.351, "cat_bacc": 99.2343}
+{"pop": "uae", "rel": "co_retweet", "seed": 9, "nbr_f1": 94.6088, "nbr_bacc": 99.0216, "cat_f1": 93.1954, "cat_bacc": 98.8147}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 0, "nbr_f1": 83.51, "nbr_bacc": 94.7977, "cat_f1": 84.6687, "cat_bacc": 96.7922}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 1, "nbr_f1": 84.1926, "nbr_bacc": 94.4524, "cat_f1": 85.686, "cat_bacc": 96.7537}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 2, "nbr_f1": 85.4299, "nbr_bacc": 96.715, "cat_f1": 84.5131, "cat_bacc": 97.0025}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 3, "nbr_f1": 83.369, "nbr_bacc": 94.4904, "cat_f1": 84.8207, "cat_bacc": 96.0429}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 4, "nbr_f1": 82.576, "nbr_bacc": 93.0739, "cat_f1": 85.258, "cat_bacc": 96.6812}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 5, "nbr_f1": 85.0532, "nbr_bacc": 94.6355, "cat_f1": 85.611, "cat_bacc": 97.2143}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 6, "nbr_f1": 83.4399, "nbr_bacc": 95.0079, "cat_f1": 85.1098, "cat_bacc": 96.8627}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 7, "nbr_f1": 83.7081, "nbr_bacc": 95.0767, "cat_f1": 85.1658, "cat_bacc": 97.0967}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 8, "nbr_f1": 86.7443, "nbr_bacc": 95.7474, "cat_f1": 86.5858, "cat_bacc": 96.6813}
+{"pop": "uae", "rel": "shared_hashtag", "seed": 9, "nbr_f1": 85.3798, "nbr_bacc": 95.9544, "cat_f1": 84.6049, "cat_bacc": 97.2551}

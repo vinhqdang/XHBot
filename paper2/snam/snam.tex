@@ -35,27 +35,24 @@
 \presentaddresstxt{ORCID}
 \presentaddress{Quang-Vinh Dang: \url{https://orcid.org/0000-0002-3877-8024}}
 
-\abstract{Automated accounts help spread information on social media, and one common way
-to find them is to look at whom they connect to. That inference rests on homophily:
-neighbours are assumed informative. We ask what happens when accounts choose their ties
-to defeat it, connecting to genuine users so that their neighbourhood looks genuine. We
-describe this strategy with one parameter, the \emph{camouflage ratio} $\rho$, the share
-of such an account's ties that go to genuine users. Because every tie has two ends,
-camouflage also contaminates genuine users' neighbourhoods, at rate $\eta = c\rho$ for
-minority-to-majority ratio $c$. In a contextual stochastic block model with neighbourhood
-size $D$, we derive the threshold $\rho^\star = (1-D^{-1/2})/(1+c)$ above which, when attributes are noisy, averaging
-over neighbours is worse than using attributes alone. The balanced case is known; our
-contribution is the class-imbalanced one. Discarding suspicious ties raises the threshold
-only as far as the suspicion score allows. We then measure $\rho$ on $10{,}199$
-expert-annotated Twitter accounts. Neighbour averaging is predicted to be harmful on all
-seven recorded relations, but the relations differ in kind. Automated accounts almost
-never connect to one another through follow, friend, mention, reply or quote ties, yet
-they connect to one another more often than chance through shared URLs and hashtags. Camouflage
-is therefore a property of a relation rather than of a population, and evidence of
-coordination is found where content is shared rather than where ties are
-declared.}
+\abstract{Automated accounts help spread information on social media, and they are often sought
+through their connections. We ask what happens when they choose ties
+that make their neighbourhood look genuine. We
+describe this strategy with the \emph{camouflage ratio} $\rho$, the share
+of an account's ties that go to genuine users. In a contextual stochastic block model with neighbourhood
+size $D$ and a ratio $c$ of such accounts to genuine ones, we derive the threshold $\rho^\star = (1-D^{-1/2})/(1+c)$ above which, when attributes are noisy, averaging
+over neighbours is worse than using attributes alone; the balanced case is known. We then
+train classifiers on 17 relations from three Twitter populations: $10{,}199$ annotated
+accounts and two information operations. For a classifier that sees only the neighbourhood average, the criterion predicts
+on 16 of them whether averaging helps or harms (always predicting harm: 14). A graph convolutional network is worse than ignoring the
+network on ten relations, by up to 11 points of macro-F1. A model that keeps an account's own
+attributes apart from its neighbours' is never more than 0.7 points worse and gains up to 25.
+The harm thus arises when own attributes are replaced by, or averaged with, those of neighbours. Filtering suspicious ties rescues averaging
+but adds little otherwise. Separation does not, however, protect
+against ties added after training: on five of six relations tested, detection falls by 16 to 92 percentage points. Simulating such ties as two-way
+hides much of this loss.}
 
-\keywords{Social bots, Information dissemination, Coordinated behaviour, Homophily, Multiplex networks, Stochastic block model}
+\keywords{Social bots, Information operations, Coordinated behaviour, Homophily, Multiplex networks, Graph neural networks}
 
 \maketitle
 
@@ -109,6 +106,11 @@ have precise answers.
     not a statement about the conditions under which it works.
 \end{enumerate}
 
+Both questions have a theoretical answer in a stylised model and an empirical one on trained
+classifiers, and the two need not agree. We give both. The theory concerns a classifier that
+sees only the neighbourhood average. The experiments show that this restriction matters: most of the loss
+disappears in a model that keeps an account's own attributes apart from the average, and on some networks that model gains a great deal.
+
 Our analysis is conducted in a contextual stochastic block
 model~\citep{deshpande2018contextual}---a stochastic block model with attributes on
 the nodes---augmented with $\rho$ as an explicit strategic parameter, and we study
@@ -161,18 +163,26 @@ far edge pruning shifts the threshold.
     therefore the gap between achievable and ideal tie scoring.
 
     \item \textbf{Measurement on real networks.} We give an estimator for $\rho$,
-    validate it against planted ground truth, and report it for several labelled
-    populations. Camouflage differs by a factor of about $1.6$ between the social and the
-    content-sharing relations recorded on the \emph{same} actors. These are therefore
-    per-relation quantities, and pooling relations mixes layers in which automated
-    accounts avoid one another with layers in which they converge.
+    validate it against planted ground truth, and report it per relation. Camouflage differs by a factor of about $1.6$ between the social and the
+    content-sharing relations recorded on the \emph{same} actors: automated
+    accounts avoid one another on the first and converge on the second.
+
+    \item \textbf{A test on trained classifiers.} On 17 relations from three populations
+    we separate effects that detectors usually change together
+    (Section~\ref{sec:trained}). Averaging is worse than ignoring the network on ten relations, by up to
+    11.0 points of macro-F1; keeping own attributes apart is never worse by more than 0.7. Hard pruning
+    recovers most of what averaging loses, while a learned edge gate changes the result by at most 1.2 points when own attributes are kept
+    apart. In an exploratory test the criterion predicts the sign of the effect on 16 of 17 relations for the classifier that the theorem covers (always predicting harm is right on 14), and on 14 for a graph convolutional
+    network, where adjusted homophily does as well (13). The three relations it ranks highest beat those chosen by homophily, by 1.2 to 2.5 points.
+
+    \item \textbf{A warning about simulated camouflage.} Ties added after training still
+    mislead a model that keeps own attributes apart, on five of the six relations we attacked. Simulating them as two-way ties understates the loss,
+    and on one relation turns it into an apparent gain.
 \end{itemize}
 
 Our aim is not to propose a detector. It is to characterise a structural mechanism
 that limits what ties can reveal, to show that its governing quantities are
-measurable, and to report what they are on real networks. The practical consequence is
-that ``should I use the network here?'' becomes a question that can be answered from
-data before any model is fitted, and answered separately for each type of tie.
+measurable, and to report where it does and does not matter for trained models.
 
 
 
@@ -200,8 +210,25 @@ from shared behavioural traces, such as hashtag sequences and retweets, rather t
 declared ties. Reiche et al.~\citeyearpar{reiche2024integrating} question the assumption
 that similar users follow one another and compare co-retweet and co-hashtag relations with
 follower and following relations for bot detection. Both motivate looking beyond the
-follow graph. Our analysis gives a quantity that can be compared across these relations,
-and Section~\ref{sec:measuring} reports it for seven of them on one population.
+follow graph. Our analysis gives a quantity that can be compared across these relations;
+Section~\ref{sec:measuring} reports it for seven of them on one population, and
+Section~\ref{sec:trained} tests it against trained classifiers on seventeen.
+
+Coordinated behaviour has its own literature. Cinelli et
+al.~\citeyearpar{cinelli2022coordinated} relate coordinated accounts to information cascades
+on Twitter, and Cima et al.~\citeyearpar{cima2024coordinated} study coordination
+in two information operations whose data we reuse. Mannocci et
+al.~\citeyearpar{mannocci2026survey} survey the field and find that most methods are
+unsupervised, that co-retweet networks are a common choice, and that principled validation
+is an open problem. Iannucci et al.~\citeyearpar{iannucci2026detecting} detect coordination
+from temporal and multiplex traces. In work closest to ours in spirit, Iannucci et
+al.~\citeyearpar{iannucci2026statistical} derive statistical and computational limits for recovering a
+coordinated group from pairwise co-activity and compare them with performance on 26 labelled
+operations. Their question is whether a group of given size and signal can be recovered at all,
+without labels or attributes; ours is whether averaging over ties improves on the attributes
+an analyst already has, when the accounts choose those ties. On the diffusion side, a simulation by
+Deniz and Y{\i}lmaz~\citeyearpar{deniz2026modeling} places bots at central positions of
+synthetic networks and finds that they increase adoption; it contains no detector.
 
 \subsection{Inferring attributes from alters}
 \label{sec:related-alters}
@@ -477,6 +504,7 @@ and a Bayes-optimal yardstick, but use it to show GNNs are \emph{over}-robust,
 insensitive past the point of genuine semantic change.
 
 \subsection{Camouflage-resistant detectors}
+\label{sec:related-detectors}
 
 CARE-GNN~\citep{dou2020caregnn} introduced the camouflage framing to GNN-based fraud
 detection, using a label-aware similarity measure and a reinforcement-learning
@@ -485,15 +513,34 @@ adopted the pattern: BotHP~\citep{he2025bothp} separates ego and neighbour encod
 to mitigate interaction camouflage, and XHBot~\citep{dang2026xhbot} combines
 spectral edge pruning, tri-channel aggregation, and contrastive disentanglement.
 
-These methods are validated by ablation. An ablation establishes that removing a
+Detectors published in 2026 mostly refine how far each edge is trusted.
+ReMiBot~\citep{su2026remibot} supervises an edge-reliability score with label agreement and
+routes reliable and mismatched neighbours through two branches.
+HEDGE~\citep{liu2026hedge} adds a reliability gate to hyperbolic features,
+TS-AGA~\citep{li2027tsaga} drops edges by semantic and degree penalties, and
+OTPCL~\citep{xu2026otpcl} deletes an edge when confident pseudo-labels at its two ends
+disagree. MPS-Bot~\citep{li2026unmasking} passes messages over triangles.
+
+Other results from the same year question the gain. Fernandes et
+al.~\citeyearpar{fernandes2026directional} find that an edge gate lowers macro-F1 by 0.80 to 1.37
+points on the bot task of MGTAB, with gates that stay near one, and note that they did not run
+the control in which every gate is fixed at one. CSC~\citep{qian2026csc} reports that extra graph-side
+controls give no consistent gain on TwiBot-22. Weiss~\citeyearpar{weiss2026cost} finds no evidence, on
+six benchmarks outside bot detection, that routing messages edge by edge adds value over
+uniform channels. On the attack side, RoBCtrl~\citep{yang2026robctrl} degrades a graph
+convolutional network far more than GraphSAGE and attributes the difference to neighbour
+sampling, without testing that explanation.
+
+Nearly all of these designs are justified by ablation. An ablation establishes that removing a
 component costs accuracy on a particular benchmark; it does not establish the
-\emph{range of conditions} under which the component helps, nor whether a
-multi-channel design is more expressive or merely better parameterised. The present
-paper supplies exactly those missing statements for the three mechanisms XHBot
-employs. We analyse XHBot's components because they instantiate the dominant design
-pattern, not because the analysis is specific to that system: the edge-scoring
-result applies to any feature-discrepancy pruning rule, and the expressivity result
-to any aggregator that adds a permutation-invariant non-mean channel.
+\emph{range of conditions} under which the component helps. We address that gap in two
+ways. The theory states when averaging and pruning help in a model where the answer can be
+derived. Section~\ref{sec:trained} then separates three things that detectors change
+together, namely whether an account's own attributes are kept apart from its neighbours',
+whether edges are filtered, and which relations are used, and it runs the control that
+Fernandes et al.\ name. That keeping the two apart helps under heterophily is
+known~\citep{zhu2020beyond,zhu2022how}; what we add is a measurement of how much of the
+harm it accounts for on seventeen relations, and of what it does not protect against.
 
 
 
@@ -761,9 +808,8 @@ For a detector with typical $D = 16$ and bot prevalence $\pi_B = 0.3$
 ($c \approx 0.43$), \eqref{eq:critical} gives $\rho^\star \approx 0.5250$ in the
 noise-dominated regime and $0.4644$ once the mixture variance is included---an
 $11.5\%$ correction. A bot that
-directs roughly half its edges at genuine users has therefore neutralised the graph
-entirely. This is not an extreme adversary; it is a modest one, which is why
-architectural mitigation is necessary rather than optional.
+directs roughly half its edges at genuine users has therefore removed the advantage of
+averaging over neighbours, although the class signal in the average vanishes only at $\rho = 1/(1+c) \approx 0.70$. This is a modest adversary, not an extreme one.
 \end{remark}
 
 \subsection{Spectral edge pruning provably extends the operating regime}
@@ -1166,28 +1212,25 @@ down-weights or removes suspicious ties, a second aggregation channel for
 dissimilar neighbours, or an explicit separation of an actor's own attributes from its
 neighbours'~\citep{dou2020caregnn,he2025bothp,dang2026xhbot}. Each of these is
 justified in the literature by an ablation: removing the module costs accuracy on a
-benchmark. Our analysis supplies the missing account of \emph{why} they help and,
-more usefully, \emph{when}.
+benchmark. Our analysis supplies an account of \emph{why} they can help and \emph{when},
+which Section~\ref{sec:trained} tests.
 
 Tie-discarding modules are the case analysed in Section~\ref{sec:achievable}, and the
 analysis is less encouraging than the ablations suggest: discarding ties trades bias
 against the number of ties left to average over, so its benefit is bounded by the quality of the underlying suspicion score, and on the networks we measure a score based on attribute discrepancy alone does not restore the inference
 (Section~\ref{sec:measuring}). Separating an actor's own attributes from its
 neighbours' is, by Theorem~\ref{thm:depth}, a way of making explicit and tunable a
-term that iterated averaging already supplies at the fixed weight $1/D$---which
-explains why the device helps most in exactly the regime, low degree and high
-camouflage, where that fixed weight is least appropriate. And the finding that
+term that iterated averaging already supplies at the fixed weight $1/D$. And the finding that
 camouflage differs by a factor of about $1.6$ across relation types within one
 population implies that a detector pooling relations into a single adjacency averages over
 layers with different mixing patterns; our thresholds apply per relation, and
 suggest treating relation selection as a measurement question prior to model choice.
 
 We draw one broader methodological conclusion. Because $\rho$, $c$, $D$ and the
-attribute separation are all estimable from data a practitioner already has, the
-question ``is relational information worth using here?'' can be answered before
-fitting any model, and per relation rather than for a network as a whole. That is a
-more informative starting point than an ablation, which reports only that a component
-helped on one benchmark without indicating the conditions under which it would stop
+attribute separation are all estimable from labelled data, the
+question ``is it safe to average over this relation?'' can be given a first answer before
+fitting any model, and per relation rather than for a network as a whole. An ablation reports only that a component
+helped on one benchmark, without indicating the conditions under which it would stop
 helping.
 
 
@@ -1199,7 +1242,7 @@ Every closed form in Section~\ref{sec:theory} is checked against Monte-Carlo
 simulation of Definition~\ref{def:ccsbm}. Our purpose here is verification of the
 analysis, not a performance claim: the results below establish that the derivations
 are correct, and say nothing on their own about accuracy on real bot graphs.
-Section~\ref{sec:limitations} addresses that gap directly.
+Sections~\ref{sec:measuring} and~\ref{sec:trained} address real networks.
 
 \paragraph{Protocol.}
 Unless stated otherwise we use $\pi_B = 0.3$ ($c \approx 0.4286$),
@@ -1441,7 +1484,7 @@ criterion of Theorem~\ref{thm:error} at $r = 2.32$ (Section~\ref{sec:r-estimate}
 not the noise-dominated window~\eqref{eq:window}: $\rho_{\mathrm{cross}}$ is the
 crossover and the final column is
 $\mathrm{SNR}_{\mathrm{agg}}/\mathrm{SNR}_{\mathrm{raw}}$ at the measured $\hat\rho$,
-so values below $1$ mean the relation is worse than using attributes alone. The
+so values below $1$ mean that averaging is predicted to be worse than using attributes alone. The
 penultimate column evaluates that ratio with the model-implied $\eta = c\rho$; the final
 column substitutes the \emph{measured} $\hat\eta$, computed as a mean over accounts, which on the social relations is
 far smaller because automated accounts have much lower degree there
@@ -1487,15 +1530,15 @@ coordinates.
 
 We therefore calibrate $r$ from the achievable error rather than from the moments,
 taking $r = -2\Phi^{-1}(0.123) = 2.32$, and we use that value throughout
-Table~\ref{tab:real}. Resampling the split moves $r$ materially---over twelve random splits we obtain $r = 2.24 \pm 0.07$, a range of $0.22$---so the
-value used here, which comes from one split, lies towards the upper end. The verdicts are insensitive to it: re-solving the exact criterion across that whole range leaves every relation harmful, the largest SNR ratio moving only between $0.79$ and $0.82$. This matters: at $r = 13$ the mixture term
+Table~\ref{tab:real}. Resampling the split moves $r$ materially---over twelve random splits we obtain $r = 2.24 \pm 0.07$, a range of $0.20$---so the
+value used here, which comes from one split, lies towards the upper end. The verdicts are insensitive to it: re-solving the exact criterion across that whole range leaves every relation harmful, the largest SNR ratio moving only between $0.79$ and $0.81$. This matters: at $r = 13$ the mixture term
 $\rho(1-\rho)\|\Delta\|^2$ reaches $1.67\sigma^2$ and the noise-dominated
 form~\eqref{eq:window} is invalid, whereas at $r = 2.32$ it is about $0.05\sigma^2$ on friendship but
 $1.3\sigma^2$ on the content relations, which is why we use the exact criterion
 throughout Table~\ref{tab:real}. Any application of these thresholds should report $r$
 and how it was obtained.
 
-\paragraph{On this population, every relation is one the network harms.}
+\paragraph{On this population, averaging is predicted to be harmful on every relation.}
 The last column of Table~\ref{tab:real} is below $1$ for all seven recorded relations, and for their social union: under
 the exact criterion, neighbour averaging on MGTAB is worse than using attributes alone
 on \emph{every} one of the seven recorded relations. The size of the shortfall depends
@@ -1508,7 +1551,8 @@ report both, because the gap between them is itself the degree effect of
 Section~\ref{sec:balance-check} and not a modelling detail. The magnitudes also depend on the estimator. With
 ratio-of-sums estimates of both $\rho$ and $\eta$, the SNR ratio is between $0.01$ and
 $0.14$ on the social relations, $0.26$ on shared URLs and $0.59$ on shared hashtags; the
-verdict is harmful in every case. We report this as the principal empirical finding.
+verdict is harmful in every case. Section~\ref{sec:trained} confirms it with trained models
+and shows that it does not extend to models that keep an account's own attributes apart.
 Applying the noise-dominated window~\eqref{eq:window} at the moment-based $r = 13$ would
 suggest that some social relations are informative again with reversed sign, but that is an
 artefact of using an $r \to 0$ approximation at large $r$, and it does not survive the
@@ -1604,13 +1648,397 @@ The criterion is derived for a CSBM with regular degrees, isotropic Gaussian fea
 and a single relation. Real graphs violate all three: degrees are heavy-tailed,
 features are neither Gaussian nor isotropic, and the relations interact. The numbers above should be read as locating these graphs approximately, not as a
 certified verdict. In particular, ``harmful'' is what the criterion predicts from the
-measured quantities; we have not trained a detector on each relation to confirm it. Measuring $\rho$ on TwiBot remains the natural next step and
+measured quantities for a classifier that averages; Section~\ref{sec:trained} tests that prediction. Measuring $\rho$ on TwiBot remains a natural next step and
 requires only data access. The estimator itself is a direct count, and on synthetic
 graphs with a planted camouflage ratio it recovers that ratio exactly and reproduces
 $\eta = c\rho$ to machine precision under regular degrees, so the measurement is
 limited by data availability rather than by method.
 
 
+
+\section{Trained Detectors on Seventeen Relations}
+\label{sec:trained}
+
+The previous section predicts, from measured quantities, where averaging over neighbours
+should fail. This section trains classifiers on each relation and asks four questions. Does the
+predicted harm occur? What does filtering edges recover? Does the criterion help to choose
+relations? And what happens when accounts add further ties after the detector has been
+trained?
+
+\subsection{Populations, models and protocol}
+\label{sec:exp-setup}
+
+\paragraph{Populations.}
+We use MGTAB with its seven relations and two information operations that Twitter
+attributed to Honduras and to the United Arab Emirates (UAE), released with genuine
+accounts that posted on the same topics~\citep{cima2024coordinated,cima2026dataset}. Labelled
+collections of this kind are described by Seckin et al.~\citeyearpar{seckin2024labeled}. The positive class
+differs: automated accounts in MGTAB, accounts of a disclosed operation in the other two. We refer
+to both as positive accounts and do not assume that operation accounts are
+automated.
+
+Many genuine accounts in the released files never touch the topics of the operation. We
+therefore keep accounts with at least five tweets that used at least one campaign hashtag, defined as one used
+at least ten times by operation accounts and at a higher rate per tweet than by genuine
+ones. This leaves $1{,}513$ operation and $1{,}442$ genuine accounts for Honduras, and
+$1{,}864$ and $29{,}224$ for the UAE. Each has five relations: retweet, mention and reply link
+an account to another account in the population; co-retweet and shared hashtag link accounts that used the same
+item, over items used by at most 100 accounts, keeping each account's 50 strongest
+partners. We do not use shared URLs, because the release stores them in different forms for the two groups. The author mention that a retweet creates automatically is not counted as a mention. The shared-hashtag
+relation is partly conditioned on by the matching rule and should be read with that in mind. For Honduras the operation accounts are the slight majority, so
+$c = 1.05$ there. The attributes
+of these accounts are five profile values derived from follower count, following count and account
+age, because attributes based on content would encode how the two groups were collected. Together the three populations
+give 17 relations.
+
+\paragraph{Models.}
+All models have two layers of width 64. The \emph{attribute-only} classifier is a multilayer perceptron.
+\emph{Neighbour averaging} is a graph convolutional network~\citep{kipf2017semi} whose operator is
+the mean over an account and its neighbours. The theorems concern something simpler: one round of averaging over neighbours only,
+followed by a threshold. GCN adds the account itself, a second round and learned maps, so applying the criterion to it is a test of transfer and not
+of the theorem. Section~\ref{sec:exp-inputs} trains the simpler classifier.
+\emph{GraphSAGE}~\citep{hamilton2017inductive} takes the same mean over neighbours but concatenates it with
+the account's own representation, so the two are never averaged into one vector. We
+write MLP, GCN and GraphSAGE below. Three devices from the 2026 literature are reimplemented from their published
+descriptions at the same width: hard pruning, which deletes an edge when a first-stage GraphSAGE model is
+confident about both ends and predicts different classes (the deletion rule of
+OTPCL~\citep{xu2026otpcl} without its other components); the edge gate of ReMiBot~\citep{su2026remibot}, alone and
+inside the full dual-branch model; and cost-sensitive aggregation~\citep{weiss2026cost}. These are reduced
+reimplementations, not the authors' systems, and the results do not rank those systems.
+
+\paragraph{Protocol.}
+Accounts are split 70/20/10 into training, validation and test sets, stratified by class. All models share one
+configuration without per-model tuning, and the epoch is chosen on validation macro-F1. We report macro-F1 on test accounts over ten seeds
+(five for the gated models), pair comparisons by seed, and give two-sided Wilcoxon signed-rank tests without
+correction for multiple comparisons. Every predictor, including $\rho$, $\eta$, $D$ and $r$, is computed from
+training labels only, and $D$ is the median degree of positive training accounts, applied to both classes.
+
+After a three-seed pilot on five MGTAB relations, the protocol was written down
+before the full runs, and it was amended five times before them as we read further studies and inspected the data. It was not registered with a third party, and it entered the public repository together with the first
+results. Three analyses were added after results had been seen and are
+exploratory: the runs without account age, the one-way ties of Section~\ref{sec:exp-evasion} and the fixed-input classifiers of
+Section~\ref{sec:exp-inputs}. Results that were planned but are not in the main text are in Appendix~\ref{app:more}.
+
+\subsection{The harm is real for averaging and nearly absent when own attributes are kept apart}
+\label{sec:exp-harm}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/exp_gain.pdf}
+    \caption{Gain in macro-F1 over the attribute-only classifier on each relation (mean and standard deviation of
+    paired differences over ten seeds). Averaging over neighbours falls below the attribute-only classifier on ten of
+    17 relations; keeping the account's own attributes separate never falls more than 0.7 points below it.}
+    \label{fig:gain}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Predictors and trained outcomes on 17 relations. \emph{Criterion} is the exact ratio
+$\mathrm{SNR}_{\mathrm{agg}}/\mathrm{SNR}_{\mathrm{raw}}$ with measured $\hat\eta$ (above one, averaging is predicted to help);
+$h_{\mathrm{adj}}$ and $h_{\mathrm{edge}}$ are adjusted and edge homophily, all from training labels. The next four columns
+are gains in macro-F1 over the attribute-only MLP in points, without and with hard pruning (ten seeds). The last column is the
+effect of switching on the learned edge gate in the branch taken from ReMiBot (five seeds). MLP macro-F1 (\%) is given for each population.}
+\label{tab:gain}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{GCN} & \multicolumn{2}{c}{GraphSAGE} & gate \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Relation & criterion & $h_{\mathrm{adj}}$ & $h_{\mathrm{edge}}$ & plain & pruned & plain & pruned & on$-$off \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{MGTAB} (MLP 86.7)}\\
+following & $0.02$ & $-0.02$ & $0.92$ & $-6.0$ & $+0.3$ & $+0.3$ & $+0.1$ & $+0.1$ \\
+friendship & $0.06$ & $-0.06$ & $0.88$ & $-6.2$ & $+0.8$ & $+0.7$ & $+0.4$ & $-0.1$ \\
+mention & $0.03$ & $-0.07$ & $0.86$ & $-6.3$ & $+0.1$ & $+0.0$ & $-0.4$ & $+0.1$ \\
+reply & $0.00$ & $-0.01$ & $0.96$ & $-2.1$ & $-0.8$ & $-0.7$ & $-0.6$ & $+0.2$ \\
+quote & $0.02$ & $-0.05$ & $0.90$ & $-4.9$ & $-1.0$ & $-0.4$ & $-0.5$ & $-0.5$ \\
+shared URL & $0.51$ & $0.10$ & $0.70$ & $-8.0$ & $-0.4$ & $+0.2$ & $-0.1$ & $+0.6$ \\
+shared hashtag & $0.49$ & $0.12$ & $0.65$ & $-11.0$ & $+0.3$ & $+0.5$ & $+0.3$ & $+0.2$ \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Honduras} (MLP 86.5)}\\
+retweet & $0.04$ & $0.00$ & $0.79$ & $+3.0$ & $+3.0$ & $+3.4$ & $+3.4$ & $+1.1$ \\
+mention & $0.10$ & $-0.59$ & $0.21$ & $+1.6$ & $+1.7$ & $+6.5$ & $+4.8$ & $-0.1$ \\
+reply & $0.39$ & $-0.77$ & $0.12$ & $-0.3$ & $-0.4$ & $+3.9$ & $+3.8$ & $+1.2$ \\
+co-retweet & $7.40$ & $0.97$ & $0.98$ & $+6.6$ & $+6.6$ & $+7.4$ & $+7.2$ & $-0.5$ \\
+shared hashtag & $3.56$ & $0.64$ & $0.88$ & $+0.3$ & $+2.4$ & $+2.5$ & $+2.5$ & $+0.1$ \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{UAE} (MLP 65.2)}\\
+retweet & $0.86$ & $0.45$ & $0.97$ & $+19.1$ & $+21.5$ & $+21.4$ & $+21.4$ & $-0.2$ \\
+mention & $0.89$ & $0.16$ & $0.67$ & $-0.5$ & $+6.7$ & $+23.2$ & $+21.4$ & $+0.5$ \\
+reply & $0.09$ & $-0.25$ & $0.38$ & $-1.4$ & $+2.4$ & $+9.5$ & $+7.2$ & $+0.1$ \\
+co-retweet & $6.89$ & $0.97$ & $1.00$ & $+23.5$ & $+23.7$ & $+25.1$ & $+25.1$ & $-0.5$ \\
+shared hashtag & $3.98$ & $0.62$ & $0.95$ & $+13.6$ & $+18.9$ & $+23.7$ & $+25.9$ & $+0.2$ \\
+\botrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:gain} and Table~\ref{tab:gain} give the result. On MGTAB the criterion predicts harm on all
+seven relations, and GCN is worse than the MLP on all seven, by 2.1 to 11.0 points. Pooled edge homophily would have
+suggested the opposite, since it lies between 0.65 and 0.96 there: genuine accounts are the majority
+and mostly connect to one another, which hides the camouflage of the minority.
+
+GraphSAGE sees the same edges and shows almost none of this harm. Across the 17 relations its worst result is 0.7
+points below the MLP, against 11.0 for GCN, and on the two operations it is better than the MLP on every relation,
+by up to 7.4 points for Honduras and 25.1 for the UAE. The UAE mention relation shows the contrast most clearly: GCN loses 0.5 points and GraphSAGE gains 23.2.
+On the operations, then, the network held information that averaging lost. On MGTAB the picture is more modest: GraphSAGE avoids the loss but adds at most 0.7 points to what the
+attributes already give, so there is little sign that the network holds additional information there.
+
+As a predictor of the sign of the GCN gain, the criterion is right on 14 of 17 relations, adjusted
+homophily~\citep{platonov2023characterizing} on 13 and edge homophily (above or below one half) on 8; always predicting harm would be right on 10. The difference between 14 and 13 is not evidence of
+superiority. Nor does the criterion rank the size of the gain best. Its Spearman correlation with the GCN gain is 0.56, above adjusted homophily (0.47) and edge homophily (0.43),
+but label informativeness~\citep{platonov2023characterizing}, which is not signed, reaches 0.80, and the criterion with the model value $\eta = c\rho$ in place of the measured one reaches 0.73, also with 14 signs right. The calibrated $r$ alone, which is constant within a population, reaches 0.81, so much of any such correlation reflects differences between populations. Relations within a population also share accounts and attributes, so 17 is not the effective sample size. The three errors are relations the criterion calls harmful although GCN gains: retweet and mention for Honduras and
+retweet for the UAE, the last with a ratio of 0.86, close to one. When account age is
+removed from the attributes, an error of the opposite kind appears: the ratio for UAE mention rises to 1.13 while GCN still loses 0.3
+points. For Honduras without age the criterion is right on only one of five relations. We removed age because operation accounts are
+newer than the genuine ones, which may reflect how the groups were collected. The criterion is therefore a useful description, not a guarantee.
+
+\subsection{The classifier the theorem covers}
+\label{sec:exp-inputs}
+
+GCN and GraphSAGE differ from the setting of the theorem, and from each other, in more than one way. We therefore train one and the same classifier, a single
+linear layer, on four fixed inputs: the account's own attributes; the mean over its neighbours, which is the statistic of the theorem; the mean over
+the account and its neighbours; and own attributes and neighbour mean side by side. Only accounts with at least one tie in the relation are used, and the same accounts for
+all inputs. The epoch is again chosen on validation macro-F1. Because the theorem concerns balanced error, Table~\ref{tab:inputs} gives balanced accuracy as well as macro-F1. This analysis was designed after the results above and is
+exploratory.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{One linear classifier trained on four fixed inputs. \emph{Own} is the balanced accuracy (\%) with own attributes only. The other columns are differences from it in points
+when the input is the mean over neighbours (\emph{nbr.}), the mean over the account and its neighbours (\emph{mixed}), or own attributes and neighbour mean side by side (\emph{both}).
+Means over ten seeds, accounts with at least one tie.}
+\label{tab:inputs}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{balanced accuracy} & \multicolumn{3}{c}{macro-F1} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Relation & criterion & own & nbr. & mixed & both & nbr. & mixed & both \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{MGTAB}}\\
+following & $0.02$ & 90.2 & $-14.9$ & $-11.8$ & $-0.9$ & $-15.4$ & $-11.6$ & $-0.3$ \\
+friendship & $0.06$ & 89.7 & $-11.1$ & $-7.9$ & $+0.3$ & $-12.8$ & $-8.7$ & $+0.6$ \\
+mention & $0.03$ & 90.1 & $-16.0$ & $-10.2$ & $-1.0$ & $-18.7$ & $-11.3$ & $-0.6$ \\
+reply & $0.00$ & 89.1 & $-19.7$ & $-5.7$ & $-3.1$ & $-20.2$ & $-6.4$ & $-1.1$ \\
+quote & $0.02$ & 90.3 & $-20.9$ & $-9.1$ & $-0.2$ & $-21.3$ & $-10.1$ & $+0.1$ \\
+shared URL & $0.51$ & 88.3 & $-18.3$ & $-12.8$ & $-1.2$ & $-18.2$ & $-13.0$ & $-0.9$ \\
+shared hashtag & $0.49$ & 89.3 & $-20.0$ & $-18.6$ & $-1.0$ & $-19.8$ & $-18.6$ & $-0.6$ \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Honduras}}\\
+retweet & $0.04$ & 87.3 & $-10.1$ & $-2.5$ & $+0.6$ & $-10.3$ & $-2.7$ & $+0.6$ \\
+mention & $0.10$ & 87.8 & $-6.5$ & $-5.6$ & $+3.6$ & $-6.8$ & $-5.3$ & $+3.2$ \\
+reply & $0.39$ & 88.3 & $-16.3$ & $-13.8$ & $-0.4$ & $-10.7$ & $-13.5$ & $-0.6$ \\
+co-retweet & $7.40$ & 87.7 & $+7.3$ & $+6.8$ & $+6.4$ & $+7.2$ & $+6.8$ & $+6.3$ \\
+shared hashtag & $3.56$ & 84.1 & $-1.2$ & $-0.5$ & $+1.2$ & $+1.5$ & $+2.3$ & $+2.1$ \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{UAE}}\\
+retweet & $0.86$ & 91.8 & $-17.8$ & $-13.6$ & $+1.0$ & $+1.7$ & $+4.7$ & $+6.1$ \\
+mention & $0.89$ & 92.3 & $-20.5$ & $-20.1$ & $+1.7$ & $-13.4$ & $-13.2$ & $+5.4$ \\
+reply & $0.09$ & 95.4 & $-33.4$ & $-21.6$ & $+0.9$ & $-33.0$ & $-22.7$ & $+1.1$ \\
+co-retweet & $6.89$ & 92.0 & $+6.5$ & $+6.7$ & $+6.6$ & $+26.0$ & $+26.1$ & $+25.2$ \\
+shared hashtag & $3.98$ & 91.8 & $+2.4$ & $+2.6$ & $+4.6$ & $+16.3$ & $+16.5$ & $+16.0$ \\
+\botrule
+\end{tabular}
+\end{table}
+
+For the statistic of the theorem the criterion predicts the sign on 16 of 17 relations, by either measure, while adjusted homophily is right on 11 by balanced accuracy and 13 by macro-F1. Harm is the common outcome here, so a rule that always predicts it would
+be right on 14 and 12; the gain over that rule is two and four relations. The same counts hold for the criterion when the linear layer is
+replaced by the MLP, and when the account is included in the mean. If the neighbour mean is standardised again before training, they are 16 and 15. By balanced accuracy, averaging is harmful on all 13 relations where the criterion says so, by 6.5 to 33.4 points, and
+the one error is the Honduras shared-hashtag relation, where a predicted gain is a loss of 1.2 points. By macro-F1 the one error is the UAE retweet relation. There the average finds fewer operation accounts but also flags fewer genuine
+ones, and in a population with 6\% positive accounts macro-F1 rewards the second effect. The errors in
+Table~\ref{tab:gain} for Honduras retweets and mentions are not reproduced on the statistic of the theorem. The test is not a severe one: only three relations have a criterion between 0.5 and 2.
+
+Placing the same two inputs side by side changes balanced accuracy by between $-3.1$ and $+6.6$ points and macro-F1 by between $-1.1$ and $+25.2$. The harm of camouflage in these data therefore belongs to replacing or mixing the
+account's own attributes with the average, and it does not require a difference in depth or in the learned maps to appear.
+
+\subsection{Filtering edges rescues averaging and adds little otherwise}
+\label{sec:exp-filter}
+
+Hard pruning raises the macro-F1 of GCN clearly on 12 of the 17 relations: all seven of MGTAB, by 1.3 to 11.4 points, four
+of the five UAE relations, by 2.4 to 7.2, and shared hashtags for Honduras, by 2.2. On the other five the change is within 0.2 points.
+The rule takes its predictions from a first-stage GraphSAGE model, so pruned GCN already draws on a classifier that keeps own attributes apart. (The pruning runs
+on MGTAB and the UAE used a graphics processor and the plain runs did not; seeds and settings were the same.)
+What pruning achieves is mostly a return to the attribute-only level. On MGTAB, pruned GCN lies between 1.0 points below and 0.8 points above the MLP.
+On the UAE mention relation pruned GCN gains 6.7 points over the MLP, while GraphSAGE without any filter gains 23.2.
+
+The remaining question is whether filtering adds anything once own attributes are kept apart. Hard pruning
+changes GraphSAGE by between $-2.3$ and $+2.3$ points. It gains on the UAE shared-hashtag
+relation, loses on UAE reply ($-2.3$), UAE mention ($-1.8$) and Honduras mention ($-1.7$), and makes no clear difference on the other 13. For the gate, we compare ReMiBot's reliability-weighted branch with the
+same branch with every gate fixed at one and without the loss terms that supervise the gate, the control that Fernandes et
+al.~\citeyearpar{fernandes2026directional} describe but did not run. Over 17 relations the
+learned gate changes macro-F1 by between $-0.5$ and $+1.2$ points. The gate is not
+uninformative: on the UAE reply relation it separates same-class from cross-class edges between test accounts with an area
+under the curve of 0.94, yet switching it on changes macro-F1 by 0.1 points. Nor does it always favour same-class edges at positive accounts: on MGTAB following and friendship it gives
+cross-class edges about 1.6 times their weight (Appendix~\ref{app:more}). On UAE reply the full dual-branch model beats
+GraphSAGE by 6.2 points, but the branch without a gate already beats it by 6.3. An ablation that removed the whole
+module would have credited the filter with a gain that belongs to the rest of the architecture.
+
+We had expected that gates fail where they do not attenuate cross-class edges as much as the theory requires. The evidence does not settle this. The
+required cross-class weight, relative to same-class edges, does not exist on five MGTAB relations and on the Honduras retweet and reply relations: no weight brings the criterion to one. On MGTAB shared URLs it is 0.60 and the gate achieves 0.79, as
+expected; on shared hashtags it is 0.80 and the gate achieves 0.56, which should have been enough, but the gain is only 0.2 points. For a model that keeps own attributes apart, reaching the required
+attenuation appears to be beside the point.
+
+These findings agree with the analysis of Section~\ref{sec:achievable} in one respect: filtering matters for a
+classifier that averages. They also show that a score learned from first-stage predictions can remove most of the harm on MGTAB. We did not run pruning by raw attribute
+discrepancy, the score analysed there, on these populations.
+
+\subsection{Choosing three relations by the criterion}
+\label{sec:exp-select}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Macro-F1 (\%, mean and standard deviation over ten seeds) of a multi-relational GraphSAGE model using the three
+relations ranked highest by each rule, or all relations. Second lines give the paired difference in points, the number of
+seeds on which the criterion's choice is better, and the Wilcoxon $p$ value.}
+\label{tab:select}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & criterion & adjusted hom. & edge hom. & all relations \\
+\midrule
+MGTAB & $88.6\pm0.9$ & $86.9\pm0.7$ & $86.1\pm0.8$ & $87.6\pm1.1$ \\
+\;\;criterion minus this &  & $+1.8$ (9/10, $p=0.004$) & $+2.5$ (10/10, $p=0.002$) & $+1.0$ (8/10, $p=0.020$) \\
+Honduras & $96.6\pm1.0$ & $94.4\pm0.8$ & $94.4\pm0.8$ & $97.4\pm1.0$ \\
+\;\;criterion minus this &  & $+2.2$ (9/10, $p=0.004$) & $+2.2$ (9/10, $p=0.004$) & $-0.9$ (2/10, $p=0.027$) \\
+UAE & $94.9\pm1.5$ & $93.7\pm1.0$ & $93.7\pm1.0$ & $96.5\pm0.5$ \\
+\;\;criterion minus this &  & $+1.2$ (8/10, $p=0.008$) & $+1.2$ (8/10, $p=0.008$) & $-1.6$ (0/10, $p=0.002$) \\
+\botrule
+\end{tabular}
+\end{table}
+
+If relations differ, an analyst who can collect only some of them has to choose. We train a GraphSAGE model with one
+neighbour mean per relation on the three relations ranked highest by the criterion, by adjusted homophily and by
+edge homophily, and on all relations (Table~\ref{tab:select}). The criterion's three relations are better than either
+homophily's in all three populations, by 1.2 to 2.5 points. On the two operations both homophilies choose the same three relations, so they are one comparator there and not two.
+
+The advantage is confined to sets of three. With one or two relations the criterion and
+adjusted homophily choose the same ones on both operations. On MGTAB they agree on two relations, and for a single relation the choice made by adjusted
+homophily is better by 0.4 points.
+
+Selection is not better than using everything. All relations together are better than the best three on both
+operations and worse only on MGTAB, by 1.0 points. The finding is therefore limited to one set size in three populations, and we do not claim a general
+selection rule.
+
+\subsection{Content amplified by the detected accounts}
+\label{sec:exp-amplify}
+
+Accounts matter for dissemination through what they pass on. For the two operations we set the threshold so that 1\% or 5\%
+of genuine validation accounts are flagged, and count how many of the retweets issued by operation accounts in the test set come from
+flagged ones (Table~\ref{tab:amplify}). At 1\% the attribute-only classifier covers 5.6\% of these
+retweets for Honduras and 1.8\% for the UAE, a GraphSAGE model on the pooled relations 83.7\% and 98.4\%, and one with a separate mean per relation 96.3\% and 100.0\%.
+At 5\% the attribute-only classifier covers 50.2\% and 36.8\%, so the size of the contrast depends on the operating point, but its order does not. The Honduras test sets hold about 144 genuine accounts and the
+validation sets about 289, so a 1\% threshold there rests on two or three accounts and varies between seeds.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Detection of operation accounts and of their retweets at two false-positive rates set on validation accounts (percent, means over ten test sets).
+\emph{Retweets} is the share of the retweets of operation test accounts issued by flagged ones; \emph{lost} is the same share for genuine test accounts.}
+\label{tab:amplify}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{1\% rate} & \multicolumn{3}{c}{5\% rate} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & Model & accounts & retweets & lost & accounts & retweets & lost \\
+\midrule
+Honduras & MLP & 11.2 & 5.6 & 0.4 & 67.6 & 50.2 & 1.7 \\
+ & GraphSAGE, pooled & 84.1 & 83.7 & 0.4 & 90.7 & 88.6 & 2.0 \\
+ & GraphSAGE, per relation & 96.0 & 96.3 & 0.5 & 98.6 & 98.4 & 1.7 \\
+UAE & MLP & 10.1 & 1.8 & 0.3 & 66.1 & 36.8 & 2.7 \\
+ & GraphSAGE, pooled & 95.4 & 98.4 & 0.6 & 100.0 & 100.0 & 2.2 \\
+ & GraphSAGE, per relation & 99.7 & 100.0 & 0.5 & 99.9 & 100.0 & 1.5 \\
+Honduras, no age & MLP & 29.9 & 23.3 & 0.4 & 56.2 & 46.3 & 2.1 \\
+ & GraphSAGE, pooled & 86.0 & 85.7 & 0.4 & 88.9 & 87.0 & 2.0 \\
+ & GraphSAGE, per relation & 95.1 & 93.7 & 0.5 & 97.6 & 97.3 & 2.4 \\
+UAE, no age & MLP & 7.7 & 1.1 & 0.4 & 36.4 & 17.6 & 2.4 \\
+ & GraphSAGE, pooled & 72.5 & 72.9 & 0.8 & 96.6 & 99.2 & 1.9 \\
+ & GraphSAGE, per relation & 98.8 & 99.9 & 0.6 & 99.9 & 100.0 & 1.6 \\
+\botrule
+\end{tabular}
+\end{table}
+
+Without account age the per-relation model still covers 93.7\% and 99.9\%, and the pooled model falls to 72.9\% on the
+UAE. These figures concern retweets issued by operation accounts, not the audience those
+retweets reached, which the data do not record. They also assume that the accounts do not react.
+
+\subsection{Ties added after training}
+\label{sec:exp-evasion}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/exp_ties.pdf}
+    \caption{Share of positive test accounts detected when each of them adds ties to random genuine accounts after
+    training. Two-way ties (solid) pass messages in both directions; one-way ties (dashed) are read only by the account that
+    adds them. Means over ten seeds. The one-way comparison is exploratory.}
+    \label{fig:ties}
+\end{figure}
+
+The accounts studied here choose their ties, so they can add more once a detector is deployed. We train on
+the original network and then give every positive test account new ties to random genuine accounts, up to four times
+its degree. The classifier is not retrained, so new edges cannot reveal labels during training, and
+the MLP is unaffected by construction. We ran this on two relations per population.
+
+Figure~\ref{fig:ties} shows that the result depends on how the added ties are modelled. With two-way ties, the usual choice
+because graphs are symmetrised, GraphSAGE seems robust on some relations: at four times the original degree it still detects 83.0\% of
+automated accounts on the MGTAB following relation and 80.0\% of operation accounts on Honduras co-retweets. On MGTAB shared hashtags the
+attack even appears to help GCN, whose detection rate rises from 72.0\% to 96.5\%. With one-way ties, which the
+added genuine neighbour does not read, the same models detect 73.2\%, 3.4\% and 11.1\%. One-way ties gave a lower
+detection rate than two-way ties in 118 of 120 paired runs at this level and the same rate in the other two. One-way ties leave genuine
+accounts' own neighbourhoods unchanged; their false-positive rate stays the same on the operations and falls slightly on MGTAB shared hashtags. The attribute-only classifier, which such ties cannot reach, detects 90 to 98\% throughout, at a false-positive rate of 12 to 20\% against 3 to 11\% for GraphSAGE. On the four relations of the two operations, where the network had helped most, GraphSAGE loses 54 to 92
+percentage points; on the two MGTAB relations, where it had hardly helped, it loses at most 16.
+
+Two conclusions follow, both exploratory because the comparison was added after we had seen the first results and covers six relations. First, keeping own attributes
+apart avoids most of the harm of the camouflage present during training, but it does not make a model safe against camouflage added afterwards. On five of the six relations GraphSAGE loses between 16 and 92 points; only on MGTAB shared hashtags
+is it unaffected. That the four operation relations show the largest losses is consistent with a classifier being misled through ties it has learned to rely on, but six
+relations cannot establish such a rule, and GCN loses 60 points on the MGTAB following relation, where the network had not helped it.
+
+RoBCtrl attributes the robustness of GraphSAGE to neighbour
+sampling~\citep{yang2026robctrl}. We had predicted that the separate ego term matters more. With two-way ties at four times the degree, the detection rate averaged over the six relations is
+42.5\% for GCN and 62.5\% for GraphSAGE when all neighbours are used, and 34.7\% and 60.0\% when ten are sampled. This supports the prediction for two-way ties. We did not combine one-way ties with sampling.
+
+Second, a common way to simulate camouflage makes detectors look more robust than they are. If all test accounts attack at once and edges are
+two-way, a genuine account that receives several new ties can pass messages from one positive account to another at the second layer, so the
+attack itself creates evidence of coordination. One-way ties remove that path, and with it the apparent robustness. This is a different problem from
+the leakage of labels through edges injected before training, against which Fernandes et al.~\citeyearpar{fernandes2026directional} warn; a flat attribute-only baseline does not reveal it. We recommend reporting one-way ties alongside two-way ones. Which of the two
+is realistic depends on the platform: a follow or mention that is not returned is one-way unless the detector symmetrises
+the graph.
+
+\subsection{Relation to published results on MGTAB}
+\label{sec:exp-published}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Results reported for MGTAB in studies from 2026 (one dated 2027), in percent. The F1 definition is \emph{stated} by the authors or
+\emph{inferred} by us from the reported accuracy, precision, recall and F1. Rows are not comparable with one another.}
+\label{tab:published}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Study & relations & GCN acc.\,/\,F1 & proposed acc.\,/\,F1 & F1 \\
+\midrule
+\citet{fernandes2026directional} & all seven & 87.64\,/\,85.61 & 89.02\,/\,87.18 & macro (stated) \\
+\citet{su2026remibot} & follower, friend & 85.86\,/\,79.79 & 91.27\,/\,89.02 & macro (stated) \\
+\citet{li2026unmasking} & follower, friend & 85.20\,/\,79.09 & 91.22\,/\,88.57 & macro (inferred) \\
+\citet{li2027tsaga} & six or seven$^{a}$ & 80.59\,/\,73.91 & 92.71\,/\,90.38 & macro (inferred) \\
+\citet{liu2026hedge} & all seven & 84.02\,/\,72.98 & 91.08\,/\,85.27 & bot class (inferred) \\
+\citet{yang2026robctrl} & all seven$^{b}$ & 78.50\,/\,67.90 & attack study & macro (stated) \\
+\botrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{a}$~The dataset table of that paper lists six relations and its text seven. $^{b}$~Inferred from the reported number of edges.}
+\end{table}
+
+Table~\ref{tab:published} lists results that 2026 studies report on MGTAB. They cannot be ranked against one another or against ours: relation
+sets, splits and tuning differ, and the arithmetic of the reported accuracy, precision and recall indicates that some report macro-F1 and others
+the F1 of the bot class. What they show is that the baseline moves. The accuracy reported for GCN alone ranges from 78.5 to
+87.6, a wider span than the gains most studies claim. With our protocol GCN reaches a macro-F1 of 78.3 on all relations and 80.4 on following and friendship, close to the two studies that use those
+two relations and state or imply macro-F1, while the MLP reaches 86.7 and GraphSAGE 88.1 on all relations. Feature scaling matters as well: without standardisation GCN falls to 72.9 and 75.8, the MLP to
+83.6 and GraphSAGE to 84.3 on all relations. The order of the three models is the same in both cases. A new detector on this benchmark
+should therefore be compared with an attribute-only classifier and with GraphSAGE, not with GCN alone.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -1621,12 +2049,31 @@ The practical value of Corollary~\ref{cor:critical} is that it converts a design
 intuition into a quantity an operator can estimate. The inputs are the mean
 neighbourhood size $D$, the bot prevalence $\pi_B$, and the feature signal-to-noise
 ratio $\|\Delta\|/\sigma$---all measurable on a deployed system---and the output is
-a threshold on camouflage beyond which the graph is a liability. This reframes a
-question usually settled by ablation (``does the graph help on this benchmark?'')
-as one that can be answered per-cohort: for hub accounts with large $D$ the graph
-remains valuable at camouflage levels that make it actively harmful for sparse
-accounts. A detector that applies one aggregation policy to both is leaving
-accuracy on the table at one end and incurring damage at the other.
+a threshold on camouflage beyond which averaging is a liability. In the model this holds
+per cohort: for hub accounts with large $D$ averaging
+remains valuable at camouflage levels that make it harmful for sparse
+accounts. Across relations a large degree is no protection by itself: the largest GCN loss occurs on MGTAB shared hashtags, where the median degree is 54.
+
+The trained models of Section~\ref{sec:trained} show how far this carries over. For a classifier that sees only the neighbourhood average, the case the
+theorem covers, the criterion gives the right sign on 16 of 17 relations. For GCN it does so on 14, no better than adjusted homophily to any degree we can establish, and
+its errors include one large one, the UAE retweet relation, where GCN gains 19 points although the criterion is slightly below one.
+It should not be read as advice to discard the
+network: on most relations where it predicts harm, a model that keeps own attributes apart is
+level with the attribute-only classifier or better.
+
+\subsection{Where the harm comes from}
+\label{sec:where-harm}
+
+Three results point the same way. With the classifier and the depth held fixed, replacing an account's attributes by the neighbourhood average, or mixing the two into one average,
+lowers balanced accuracy on every relation where the criterion says so, while placing them side by side costs little (Section~\ref{sec:exp-inputs}). Removing cross-class edges restores much of what GCN loses. And
+keeping own attributes apart makes that removal largely unnecessary. The common element is the account's own signal, which mixing dilutes. We did not vary camouflage itself on the real networks, so this is an account of where the
+loss arises in these models and not a causal estimate of what camouflage costs. In the depth analysis the account's own signal appears as the ego term, which iterated averaging supplies only at the fixed
+weight $1/D$ (Theorem~\ref{thm:depth}).
+
+For detector design, this suggests an order of comparison. An attribute-only classifier and a model with a separate ego
+term should come before any edge-filtering module, and the module should be compared with an identical architecture in which the
+filter is switched off. Without that control, gains from the ego term or from added capacity are easily credited
+to the filter.
 
 The analysis also isolates an under-appreciated coupling. Because
 $\eta = c\rho$, bot prevalence enters the critical ratio directly: a platform whose
@@ -1641,14 +2088,13 @@ We are deliberate about the boundaries of these claims.
 
 The results characterise \emph{one round of mean aggregation} in a stylised
 generative model. They explain why homophilic message passing fails under
-camouflage and why the three mitigations help, and they give the correct
-qualitative orderings---more pruning is better, larger neighbourhoods are safer,
+camouflage, and within the model they imply that stronger attenuation of cross-class ties is better, larger neighbourhoods are safer and
 higher prevalence is more dangerous. They do not predict the accuracy of a trained
-multi-layer network on a real bot graph, and no number in
-Section~\ref{sec:validation} should be read as such. Our simulations verify
+multi-layer network, and no closed form in
+Section~\ref{sec:theory} should be read as such. Our simulations verify
 algebra; they are not empirical evidence about Twitter or any other platform. The
-empirical evidence is the measurement of Section~\ref{sec:measuring}, which covers one
-Twitter dataset.
+empirical evidence is the measurement of Section~\ref{sec:measuring} and the trained models of
+Section~\ref{sec:trained}, which cover three Twitter populations.
 
 Three specific gaps deserve naming. First, the single-relation restriction is real: our measurements show camouflage differs by a factor of about $1.6$ across relations of the same graph
 (Table~\ref{tab:real}), and a multi-relational treatment would need to model how a
@@ -1658,8 +2104,8 @@ treatment that keeps the mixture terms at depth, and that handles the finite gra
 where receptive fields saturate, is open. Third, Section~\ref{sec:achievable} bounds
 the achievable pruning quality from the feature distributions but treats the scorer
 as a fixed threshold rule; bounding what a \emph{learned} scorer attains, as a
-function of sample size and hypothesis class, is the natural next step. Our measurements suggest that it matters most, and it would
-turn Theorem~\ref{thm:sgtr} from a conditional into an unconditional guarantee.
+function of sample size and hypothesis class, is a natural next step. The hard pruning of
+Section~\ref{sec:exp-filter} shows that such a scorer can remove most of the harm on MGTAB.
 
 \subsection{Implications for information dissemination}
 \label{sec:dissemination}
@@ -1677,19 +2123,37 @@ Three practical points follow for work on harmful or coordinated content. First,
 follow graph in which automated accounts are not clustered is not evidence that they act
 independently; on this population the same accounts are more connected than chance through
 what they share. Second, the content layer is where coordination should be looked for, in
-line with methods built on shared behavioural traces~\citep{pacheco2021uncovering}, but it
+line with methods built on shared behavioural traces~\citep{pacheco2021uncovering}. On MGTAB it
 should not be used by averaging over neighbours: most neighbours of an automated account
-are genuine there too ($\hat\rho \approx 0.6$), and the criterion still predicts harm. An
-excess of ties between suspected accounts is a more suitable signal than the average of
-their neighbours' attributes. Third, camouflage ties also enter
+are genuine there too ($\hat\rho \approx 0.6$), and GCN loses 8 to 11 points on these two relations. The two operations differ: accounts that
+co-retweet with an operation account mostly belong to the operation ($\hat\rho \le 0.03$), and every model gains. That contrast is
+between automated accounts of many origins and the accounts of one organised campaign, so co-retweeting is
+evidence of a shared campaign rather than of automation. Third, camouflage ties also enter
 the neighbourhoods of the genuine users they point at, so a neighbour-based detector sees
 those users as more suspicious than they are, which matters when detection leads to
 moderation. On this population the effect is small on average for the social relations
 ($\hat\eta \le 0.04$) and larger for shared content ($0.19$ and $0.28$).
 
-We do not model diffusion. The analysis says when ties identify the accounts that spread
-content, not how far that content travels, and MGTAB does not allow us to separate harmful
+We do not model diffusion. For the two operations we can say how much of their
+retweeting comes from accounts a detector finds (Section~\ref{sec:exp-amplify}), but not how far the content travelled, and MGTAB does not allow us to separate harmful
 from ordinary sharing. Linking $\rho$ to the reach of a cascade is a natural extension.
+
+\subsection{Limitations of the experiments}
+\label{sec:exp-limits}
+
+\emph{Data.} All three populations are from Twitter. In the two operations, operation and genuine accounts were collected in different ways, and
+operation accounts are newer. We matched on campaign hashtags and repeated the single-relation comparison and the retweet count without account age, but other traces
+of the collection may remain, so high detection rates there should not be expected in deployment. The profile attributes
+are few, which leaves more room for the network to help than on MGTAB, where the attributes are rich.
+
+\emph{Models.} We did not attack the pruned, gated or multi-relational models with new ties; a filter might remove some of them. We use small two-layer networks, one shared configuration and reduced reimplementations of recent
+modules. A gate that adds little here might add more at its authors' scale. The conclusion about the gate concerns the comparison with the same
+branch without it, not the published systems.
+
+\emph{Inference.} Seeds vary the split and the initialisation on fixed populations, so the tests describe stability on these data
+and not sampling of new populations. The relations of one population share accounts and attributes. The comparison of one-way
+and two-way ties and that of fixed inputs were designed after earlier results and are exploratory. The added ties are random; an
+adversary who chose them would probably do more damage.
 
 \subsection{Limitations of the generative model}
 \label{sec:limitations}
@@ -1715,7 +2179,7 @@ in~\eqref{eq:variances} and lowers $\rho^\star$; our thresholds are therefore
 optimistic.
 
 \emph{A single homogeneous relation.} Production detectors operate on
-heterogeneous graphs with several edge types. The analysis extends per-relation,
+heterogeneous graphs with several edge types. The analysis applies per relation,
 and the interesting question---how an adversary should allocate a fixed camouflage
 budget across relations---follows naturally from~\eqref{eq:critical} but is beyond
 the present scope.
@@ -1723,13 +2187,12 @@ the present scope.
 \subsection{An adversarial reading}
 
 Finally, the theory can be read from the attacker's side, which we think is the
-more useful test of it. Corollary~\ref{cor:critical} tells an adversary exactly how
-much camouflage is needed to neutralise a homophilic detector, and
+more useful test of it. Within the model, Corollary~\ref{cor:critical} tells an adversary how
+much camouflage is needed to neutralise a detector that averages, and
 Theorem~\ref{thm:sgtr} tells them how much more is needed against a pruning
-defence. That the achievable tie score is far weaker than a flawless one on the networks we
-measure---moving the tolerance by less than $0.01$ on one of them---means no realistic
-pruning rule is a permanent fix; the defence buys operating range, and an adversary
-willing to spend ties can exceed it. Treating $\rho$ as a
+defence with a given score. Section~\ref{sec:exp-evasion} adds that a separate ego term does not end the contest. It protects against the camouflage a
+model has been trained on, but a detector that profits from ties can be
+deceived by new ones. Treating $\rho$ as a
 strategic variable rather than a nuisance parameter---and analysing the resulting
 game between detector and adversary---strikes us as the most promising direction
 this line of work opens.
@@ -1747,11 +2210,16 @@ $\rho^\star = (1-D^{-1/2})/(1+c)$ in the noise-dominated limit. The closed forms
 verified numerically; at $D=16$ the exact crossover, $0.464$, falls inside the simulated
 bracket $[0.46, 0.47]$.
 
-On $10{,}199$ labelled Twitter accounts, the criterion predicts harm on all seven recorded
-relations. Automated accounts avoid one another on social ties and converge on shared URLs
-and hashtags. For the study of information dissemination, the consequence is that the
-network of declared ties and the network of shared content should be measured separately,
-and that only the second shows the coordination on this population.
+On $10{,}199$ labelled Twitter accounts, automated accounts avoid one another on social ties and converge on shared URLs
+and hashtags, so the
+network of declared ties and the network of shared content should be measured separately.
+Trained classifiers on 17 relations from this population and two information operations show where averaging fails.
+It is worse than ignoring the network on ten relations. The failure belongs largely to the averaging: a
+model that keeps an account's own attributes apart from its neighbours' loses at most 0.7 points and
+gains up to 25. Filtering edges repairs averaging and adds little beyond that separation. In an exploratory test, the criterion predicts the sign of the effect on 16 of 17 relations for the classifier that the theorem covers, against 14 for a rule that always predicts harm. For a graph convolutional network it is
+right on 14, about as often as adjusted homophily. The criterion also chose better sets of three relations than homophily did, though not of one or two. Neither GCN nor GraphSAGE withstands ties
+added after training on the four operation relations we attacked, and simulations that add such ties in both directions
+understate the loss.
 
 We restate the priority position plainly. That a crossover exists is due to Ma et
 al.~\citeyearpar{ma2022homophily}, and the bounded harmful window is the second root of
@@ -1763,12 +2231,10 @@ trades bias against effective degree, so that a bound on achievable edge-score q
 needed before any tolerance claim means anything; and the finding that the backtracking
 term of mean aggregation acts as an implicit residual connection, so that every multi-layer crossover we compute exceeds the single-layer one.
 
-The contribution is not a new detector but a criterion. Practitioners currently decide
-whether to trust a graph-based detector by running an ablation on a benchmark; the results
-here let them estimate a few measurable quantities and compute the answer for their own
-data, per relation and per account cohort. Extending the analysis to interacting
-relations, to a learned rather than assumed pruning quality, and to the diffusion process
-itself would make that criterion sharper.
+The contribution is not a new detector. It is a criterion for averaging, evidence about where the
+harm of camouflage arises, and two controls that future detectors can be held to: the same architecture with its edge filter
+switched off, and an attack with one-way ties. Extending the analysis to classifiers with a separate ego term, to interacting
+relations and to the diffusion process itself are the next steps.
 
 \backmatter
 
@@ -1783,9 +2249,9 @@ The authors declare that they have no known competing financial interests or per
 relationships that could have appeared to influence the work reported in this paper.
 
 \subsection*{Ethics approval and consent to participate}
-Not applicable. This study analyses publicly released, third-party, de-identified
-social-media account data; it did not involve new data collection from human
-participants.
+Not applicable. This study analyses publicly released, third-party
+social-media data; it did not involve new data collection from human
+participants. Networks and attributes were derived from the released files without storing tweet text or account identifiers, and results are reported only in aggregate.
 
 \subsection*{Consent for publication}
 Not applicable.
@@ -1795,7 +2261,8 @@ All data analysed in this study are third-party datasets that are publicly avail
 and were not generated by the authors. The Twitter account data are from MGTAB
 \citep{shi2023mgtab}, distributed by its authors under a Creative Commons
 Attribution--NonCommercial--NoDerivatives 4.0 licence; we analysed the released
-tensors without modification and redistribute no derivative of them. The two review
+tensors without modification and redistribute no derivative of them. The two information
+operations are from the open release of \citet{cima2026dataset}, under a Creative Commons Attribution 4.0 licence. The two review
 networks are those of \citet{dou2020caregnn} and are openly downloadable. The
 cresci-2015 and cresci-2017 collections referred to in
 Section~\ref{sec:measuring} are likewise public. TwiBot-20 and TwiBot-22 require
@@ -1806,9 +2273,9 @@ analysed here.
 Not applicable.
 
 \subsection*{Code availability}
-Code to reproduce the reported simulations, closed-form checks, and MGTAB
-measurements is available at \url{https://github.com/vinhqdang/XHBot}
-(directory \texttt{paper2/theory}).
+Code to reproduce the reported simulations, closed-form checks and MGTAB
+measurements (directory \texttt{paper2/theory}), and the protocol, code and per-seed records of the
+trained models (directory \texttt{paper2/experiments}), are available at \url{https://github.com/vinhqdang/XHBot}.
 
 \subsection*{Author contribution}
 Quang-Vinh Dang: conceptualization, methodology, formal analysis, software,
@@ -1966,6 +2433,12 @@ solved by bounded scalar minimisation on the logit of $\bar e_w$, and we verify 
 optimum is interior by re-solving on progressively wider domains; the reported values
 are stable under that enlargement.
 
+The trained models of Section~\ref{sec:trained} use Adam with learning rate $0.01$ and weight decay $5\times10^{-4}$,
+dropout $0.5$, class-weighted cross-entropy and 200 epochs, with validation every five. Attributes are standardised on training
+accounts and clipped to $[-5,5]$. The confidence threshold of hard pruning is chosen on validation macro-F1 among
+$0.6$, $0.7$, $0.8$, $0.9$ and $0.95$. The gated models, and the hard-pruning runs on MGTAB and the UAE, were trained on one graphics processor; all others on
+processor cores.
+
 For the empirical networks, ties are treated as undirected and deduplicated, and
 self-loops are removed. The camouflage ratio for an actor is the share of its labelled
 alters belonging to the other class, and the reported $\hat\rho$ is the mean of that
@@ -1981,8 +2454,58 @@ error slightly optimistic and $r$ correspondingly slightly high. Because the est
 varies with the split, Section~\ref{sec:r-estimate} also reports the spread over repeated
 random splits.
 
-All computations use double-precision floating point and standard scientific Python
-libraries, and run to completion in a few minutes on a single CPU core.
+The simulations and measurements use double-precision floating point and standard scientific Python
+libraries, and run to completion in a few minutes on a single CPU core. The trained models take several hours in total.
+
+\section{Further results of the trained models}
+\label{app:more}
+
+Table~\ref{tab:more} gives the planned comparisons that the main text does not discuss in full. A GraphSAGE variant with separate means over incoming and outgoing ties
+performs much like GraphSAGE, except on UAE shared hashtags. GCN with all cross-class edges removed by the true labels is a reference and
+not a detector; the gap between it and plain GCN shows how much cross-class edges cost, and on Honduras mention it remains below GraphSAGE, which can use the contrast between an account and its neighbours.
+Cost-sensitive aggregation is close to GraphSAGE on most relations, better on UAE reply and worse on UAE mention. Balanced accuracy, average precision and
+bot-class F1 for the single-relation, gated, pruned and multi-relational models are in the repository.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Further planned comparisons, in points of macro-F1. The first two columns are gains over the MLP (ten seeds), the next three are differences from
+GraphSAGE (five seeds): cost-sensitive aggregation, the ReMiBot branch with gates fixed at one, and the full dual-branch model. The last two columns give the largest relative weight
+of cross-class edges at which the criterion reaches one (-- if none does in any seed; otherwise the mean over the seeds where it exists) and the relative weight given by the ReMiBot reliability gate: mean weight of cross-class edges over mean weight of same-class edges, over all edges at positive
+accounts, training edges included. Values above one favour cross-class edges.}
+\label{tab:more}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{minus MLP} & \multicolumn{3}{c}{minus GraphSAGE} & \multicolumn{2}{c}{weight} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Relation & directional & true-label & cost-sens. & no gate & dual-branch & required & achieved \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{MGTAB}}\\
+following & $-0.1$ & $+8.7$ & $+0.7$ & $+0.4$ & $+0.5$ & -- & 1.61 \\
+friendship & $+0.6$ & $+10.4$ & $+1.0$ & $+1.0$ & $+0.9$ & -- & 1.66 \\
+mention & $-0.3$ & $+7.9$ & $+0.6$ & $-0.2$ & $+0.2$ & -- & 1.04 \\
+reply & $-0.6$ & $+1.3$ & $+1.2$ & $+1.2$ & $+1.0$ & -- & 0.93 \\
+quote & $-0.7$ & $+1.9$ & $+1.1$ & $+1.3$ & $+1.4$ & -- & 1.03 \\
+shared URL & $-0.2$ & $+7.8$ & $+0.1$ & $-0.6$ & $+0.4$ & 0.60 & 0.79 \\
+shared hashtag & $-0.3$ & $+12.6$ & $+0.9$ & $+0.5$ & $+0.3$ & 0.80 & 0.56 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Honduras}}\\
+retweet & $+3.8$ & $+9.9$ & $+0.9$ & $-0.6$ & $+0.0$ & -- & 0.53 \\
+mention & $+6.5$ & $+4.0$ & $-0.3$ & $-0.1$ & $-0.4$ & 0.02 & 0.97 \\
+reply & $+3.8$ & $+0.7$ & $+0.1$ & $-0.9$ & $-0.1$ & -- & 0.96 \\
+co-retweet & $+8.3$ & $+6.8$ & $-0.5$ & $+1.4$ & $+1.0$ & 1.00 & 0.99 \\
+shared hashtag & $+4.0$ & $+5.9$ & $+1.8$ & $+1.2$ & $+1.3$ & 1.00 & 0.89 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{UAE}}\\
+retweet & $+22.0$ & $+26.1$ & $+0.8$ & $+0.8$ & $+0.8$ & 0.73 & 0.93 \\
+mention & $+23.6$ & $+7.3$ & $-3.9$ & $+0.9$ & $+1.9$ & 0.86 & 0.55 \\
+reply & $+8.9$ & $+2.7$ & $+5.4$ & $+6.3$ & $+6.2$ & 0.11 & 0.38 \\
+co-retweet & $+25.7$ & $+23.9$ & $-0.5$ & $+0.9$ & $+0.0$ & 1.00 & 1.00 \\
+shared hashtag & $+30.2$ & $+25.3$ & $-0.1$ & $+2.6$ & $+2.9$ & 1.00 & 0.99 \\
+\botrule
+\end{tabular}
+\end{table}
 
 \end{appendices}
 
@@ -2042,11 +2565,23 @@ Chen, L., Li, J., Peng, Q., Liu, Y., Zheng, Z., Yang, C., 2021. Understanding st
 \bibitem[Choi and Young(2026)]{choi2026who}
 Choi, E.C., Young, L.E., 2026. Who you know, what you believe, what you share: personal networks and health misinformation susceptibility. Soc Networks.87:163-72. doi:10.1016/j.socnet.2026.06.008
 
+\bibitem[Cima et al.(2024)]{cima2024coordinated}
+Cima, L., Mannocci, L., Avvenuti, M., Tesconi, M., Cresci, S., 2024. Coordinated behavior in information operations on Twitter. IEEE Access 12, 61568-61585. doi:10.1109/ACCESS.2024.3393482
+
+\bibitem[Cima et al.(2026)]{cima2026dataset}
+Cima, L., Mannocci, L., Avvenuti, M., Tesconi, M., Cresci, S., 2026. Twitter dataset about information operations in Honduras and UAE [Data set]. Zenodo. doi:10.5281/zenodo.23318545
+
+\bibitem[Cinelli et al.(2022)]{cinelli2022coordinated}
+Cinelli, M., Cresci, S., Quattrociocchi, W., Tesconi, M., Zola, P., 2022. Coordinated inauthentic behavior and information spreading on Twitter. Decis. Support Syst. 160, 113819. doi:10.1016/j.dss.2022.113819
+
 \bibitem[Cresci(2020)]{cresci2020decade}
 Cresci, S., 2020. A decade of social bot detection. Commun ACM.63(10):72-83. doi:10.1145/3409116
 
 \bibitem[Dang et al.(2026)]{dang2026xhbot}
 Dang, Q.-V., Nguyen, P.-L., Le, D., Dinh, M.N., 2026. XHBot: eXplainable heterophily-aware graph neural networks for social bot detection. EAI Endorsed Trans AI Robotics [Internet]. 2026 Jul 7 [cited 2026 Jul 31];5. Available from: \url{https://publications.eai.eu/index.php/airo/article/view/12969}
+
+\bibitem[Deniz and Y{\i}lmaz(2026)]{deniz2026modeling}
+Deniz, H.A., Y{\i}lmaz, N.T., 2026. Modeling the impact of bots on competing information diffusion using a hybrid IC-Markov framework. SSRN preprint. doi:10.2139/ssrn.7226332
 
 \bibitem[Deshpande et al.(2018)]{deshpande2018contextual}
 Deshpande, Y., Sen, S., Montanari, A., Mossel, E., 2018. Contextual stochastic block models. In: Advances in Neural Information Processing Systems 31 (NeurIPS 2018). p. 8590-602.
@@ -2063,6 +2598,9 @@ Espinosa-Rada, A., Bargsted, M., Ortiz Ruiz, F., 2026. Socioeconomic homogeneity
 \bibitem[Everett and Borgatti(2026)]{everett2026alter}
 Everett, M.G., Borgatti, S.P., 2026. Alter composition with overlapping group memberships. Soc Networks.85:80-8. doi:10.1016/j.socnet.2025.12.001
 
+\bibitem[Fernandes et al.(2026)]{fernandes2026directional}
+Fernandes, V., Alexia, N.P., Chowanda, A., Junior, F.A., 2026. Directional multi-relational graph neural networks for fake account detection: a robustness and interpretability study. In: 2026 8th International Conference on Cybernetics and Intelligent Systems (ICORIS). IEEE, pp. 1-6. doi:10.1109/ICORIS71889.2026.11768361
+
 \bibitem[Fluer et al.(2026)]{fluer2026survey}
 Fluer, A., Laga, I., Graham, L., Almirol, E., Meyer, M., Schneider, J.A., Cummins, B., 2026. From survey data to social multiplex models: incorporating interlayer correlation from multiple data sources. Soc. Networks 86, 104-119. doi:10.1016/j.socnet.2026.01.005
 
@@ -2078,17 +2616,29 @@ Gosch, L., Geisler, S., Sturm, D., Charpentier, B., Z\"ugner, D., G\"unnemann, S
 \bibitem[Gruzd et al.(2022)]{gruzd2022coordinated}
 Gruzd, A., Mai, P., Soares, F.B., 2022. How coordinated link sharing behavior and partisans' narrative framing fan the spread of COVID-19 misinformation and conspiracy theories. Soc Netw Anal Min. 12:118. doi:10.1007/s13278-022-00948-y
 
+\bibitem[Hamilton et al.(2017)]{hamilton2017inductive}
+Hamilton, W.L., Ying, R., Leskovec, J., 2017. Inductive representation learning on large graphs. In: Advances in Neural Information Processing Systems 30 (NeurIPS 2017). arXiv:1706.02216.
+
 \bibitem[He et al.(2025)]{he2025bothp}
 He, B., Jiang, X., Wu, Q., Liu, H., Yang, Y., Liao, Y., 2025. Boosting bot detection via heterophily-aware representation learning and prototype-guided cluster discovery. In: Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2025). ACM. doi:10.1145/3711896.3736862
 
 \bibitem[Holland et al.(1983)]{holland1983stochastic}
 Holland, P.W., Laskey, K.B., Leinhardt, S., 1983. Stochastic blockmodels: first steps. Soc Networks.5(2):109-37. doi:10.1016/0378-8733(83)90021-7
 
+\bibitem[Iannucci et al.(2026a)]{iannucci2026statistical}
+Iannucci, L., Matakos, A., Kivel\"a, M., 2026a. Statistical detectability of coordination. arXiv preprint arXiv:2610.37970.
+
+\bibitem[Iannucci et al.(2026b)]{iannucci2026detecting}
+Iannucci, L., Muratore, E., Matakos, A., Kivel\"a, M., 2026b. Detecting coordinated activities through temporal, multiplex, and collaborative analysis. In: Proceedings of the International AAAI Conference on Web and Social Media. 20(1), pp. 1063-1082. doi:10.1609/icwsm.v20i1.42682
+
 \bibitem[Jin et al.(2020)]{jin2020graph}
 Jin, W., Ma, Y., Liu, X., Tang, X., Wang, S., Tang, J., 2020. Graph structure learning for robust graph neural networks. In: Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2020). ACM. p. 66-74. doi:10.1145/3394486.3403049
 
 \bibitem[Kami\'nski et al.(2026)]{kaminski2026relationships}
 Kami\'nski, B., Pra{\l}at, P., Wojnarowicz, A., Zawisza, M., 2026. Relationships between node degrees and hyperedge sizes in empirical hypergraphs. Soc. Networks 87, 119-134. doi:10.1016/j.socnet.2026.06.004
+
+\bibitem[Kipf and Welling(2017)]{kipf2017semi}
+Kipf, T.N., Welling, M., 2017. Semi-supervised classification with graph convolutional networks. In: International Conference on Learning Representations (ICLR 2017). arXiv:1609.02907.
 
 \bibitem[Krivitsky et al.(2009)]{krivitsky2009representing}
 Krivitsky, P.N., Handcock, M.S., Raftery, A.E., Hoff, P.D., 2009. Representing degree distributions, clustering, and homophily in social networks with latent cluster random effects models. Soc Networks.31(3):204-13. doi:10.1016/j.socnet.2009.04.001
@@ -2105,6 +2655,15 @@ Leenders, R.T.h.A.J., 2002. Modeling social influence through network autocorrel
 \bibitem[Li et al.(2018)]{li2018deeper}
 Li, Q., Han, Z., Wu, X.M., 2018. Deeper insights into graph convolutional networks for semi-supervised learning. In: Proceedings of the 32nd AAAI Conference on Artificial Intelligence (AAAI 2018). p. 3538-45. doi:10.1609/aaai.v32i1.11604
 
+\bibitem[Li et al.(2026)]{li2026unmasking}
+Li, F., Zhang, H., Zhang, X., Wu, W., 2026. Unmasking bots in higher dimensions: message passing over simplexes for bot detection. In: Proceedings of the ACM Web Conference 2026 (WWW 2026). ACM, pp. 4713-4721. doi:10.1145/3774904.3792485
+
+\bibitem[Li et al.(2027)]{li2027tsaga}
+Li, W., Jiang, L., Deng, J., He, Y., You, J., Ren, F., 2027. TS-AGA: topology-semantic synergistic adaptive graph augmentation for social bot detection. Inf. Process. Manag. 64(3), 105325. doi:10.1016/j.ipm.2026.105325
+
+\bibitem[Liu et al.(2026)]{liu2026hedge}
+Liu, Z., Lin, Y., Wang, X., 2026. HEDGE: hyperbolic-enhanced and dynamic edge-aware graph network for social bot detection. IEEE Trans. Inf. Forensics Secur. 21, 9170-9185. doi:10.1109/TIFS.2026.3744622
+
 \bibitem[Luan et al.(2022)]{luan2022revisiting}
 Luan, S., Hua, C., Lu, Q., Zhu, J., Zhao, M., Zhang, S., et al., 2022. Revisiting heterophily for graph neural networks. In: Advances in Neural Information Processing Systems 35 (NeurIPS 2022).
 
@@ -2119,6 +2678,9 @@ Ma, Z., Zhang, Q., Zhou, B., Zhang, Y., Hu, S., Wang, Z., 2025. Graph attention 
 
 \bibitem[Macdonald(2026)]{macdonald2026wiretap}
 Macdonald, M., 2026. Wiretap surveillance of criminal networks does not resemble other types of collaborative networks. Soc. Networks 87, 12-23. doi:10.1016/j.socnet.2026.05.002
+
+\bibitem[Mannocci et al.(2026)]{mannocci2026survey}
+Mannocci, L., Mazza, M., Monreale, A., Tesconi, M., Cresci, S., 2026. Detection and characterization of coordinated online behavior: a survey. ACM Comput. Surv. 58(16), 1-38. doi:10.1145/3839225
 
 \bibitem[Mao et al.(2023)]{mao2023demystifying}
 Mao, H., Chen, Z., Jin, W., Han, H., Ma, Y., Zhao, T., et al., 2023. Demystifying structural disparity in graph neural networks: can one size fit all? In: Advances in Neural Information Processing Systems 36 (NeurIPS 2023).
@@ -2156,6 +2718,12 @@ Pacheco, D., Hui, P.-M., Torres-Lugo, C., Truong, B.T., Flammini, A., Menczer, F
 \bibitem[Pan et al.(2026)]{pan2026camera}
 Pan, J., Liu, Y., Zheng, Y., Chi, L., Liew, A.W.C., Pan, S., 2026. CAMERA: adapting to semantic camouflage in unsupervised text-attributed graph fraud detection. arXiv preprint arXiv:2605.20032. Accepted, IJCAI 2026.
 
+\bibitem[Platonov et al.(2023)]{platonov2023characterizing}
+Platonov, O., Kuznedelev, D., Babenko, A., Prokhorenkova, L., 2023. Characterizing graph datasets for node classification: homophily-heterophily dichotomy and beyond. In: Advances in Neural Information Processing Systems 36 (NeurIPS 2023). arXiv:2209.06177.
+
+\bibitem[Qian et al.(2026)]{qian2026csc}
+Qian, Y., Zhao, P., Niu, C., 2026. CSC: calibrated simplicity for conflict-aware social bot detection in the LLM era. In: Proceedings of the 35th ACM International Conference on Information and Knowledge Management (CIKM 2026). ACM, pp. 4020-4030. doi:10.1145/3799682.3840971
+
 \bibitem[Ran et al.(2025)]{ran2025identifying}
 Ran, Y., Xiao, J., Xu, X.K., 2025. Identifying social bots via heterogeneous motifs based on na\"ive Bayes model. IEEE Trans. Inf. Forensics Secur. 20, 12754-12766. doi:10.1109/TIFS.2025.3635006
 
@@ -2167,6 +2735,9 @@ Roeling, M.P., Nicholls, G.K., 2020. Imputation of attributes in networked data 
 
 \bibitem[Sch\"u{\ss}ler and Fuhse(2025)]{schussler2025duality}
 Sch\"u{\ss}ler, A., Fuhse, J.A., 2025. The duality of network ties and attributes. Soc. Networks 83, 186-198. doi:10.1016/j.socnet.2025.07.002
+
+\bibitem[Seckin et al.(2024)]{seckin2024labeled}
+Seckin, O.C., Pote, M., Nwala, A., Yin, L., Luceri, L., Flammini, A., Menczer, F., 2024. Labeled datasets for research on information operations. arXiv preprint arXiv:2411.10609.
 
 \bibitem[Shao et al.(2018)]{shao2018spread}
 Shao, C., Ciampaglia, G.L., Varol, O., Yang, K.-C., Flammini, A., Menczer, F., 2018. The spread of low-credibility content by social bots. Nat Commun. 9:4787. doi:10.1038/s41467-018-06930-7
@@ -2183,6 +2754,9 @@ Snijders, T.A.B., 1981. The degree variance: an index of graph heterogeneity. So
 \bibitem[Snijders et al.(2013)]{snijders2013model}
 Snijders, T.A.B., Lomi, A., Torl\'o, V.J., 2013. A model for the multiplex dynamics of two-mode and one-mode networks, with an application to employment preference, friendship, and advice. Soc Networks.35(2):265-76. doi:10.1016/j.socnet.2012.05.005
 
+\bibitem[Su et al.(2026)]{su2026remibot}
+Su, X., Cui, H., Xu, Y., Song, C., Cai, Z., Du, Y., Bai, Q., Li, W., 2026. ReMiBot: reliability-guided mismatch-aware dual-branch graph learning for social bot detection. IEEE Trans. Comput. Soc. Syst., 1-13. doi:10.1109/TCSS.2026.3748954
+
 \bibitem[Tang et al.(2026)]{tang2026twomode}
 Tang, H., Mi, M., Ma, Y., Yang, H., Wang, F., 2026. Two-mode network autoregressive model for network analysis with core nodes. Soc. Networks 86, 75-87. doi:10.1016/j.socnet.2026.01.004
 
@@ -2194,6 +2768,12 @@ V\"or\"os, A., Block, P., Boda, Z., 2019. Limits to inferring status from friend
 
 \bibitem[Weiss(2026)]{weiss2026cost}
 Weiss, E., 2026. Cost-sensitive neighborhood aggregation for heterophilous graphs: when does per-edge routing help? arXiv preprint. doi:10.48550/arXiv.2603.24291
+
+\bibitem[Xu et al.(2026)]{xu2026otpcl}
+Xu, R., Hu, M., Yang, X., Jiang, M., Wang, Z., Gao, H., Cheng, R., 2026. OTPCL: optimal transport driven pseudo-labeling with contrastive learning for social bot detection. In: Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2 (KDD 2026). ACM, pp. 5821-5832. doi:10.1145/3770855.3818069
+
+\bibitem[Yang et al.(2026)]{yang2026robctrl}
+Yang, Y., Zeng, X., Wu, Q., Peng, H., Xia, Y., Liu, H., Chong, B., Yu, P.S., 2026. RoBCtrl: attacking GNN-based social bot detectors via reinforced manipulation of bots control interaction. ACM Trans. Knowl. Discov. Data 20(9), 132. doi:10.1145/3847302
 
 \bibitem[Yin et al.(2018)]{yin2018byzantine}
 Yin, D., Chen, Y., Kannan, R., Bartlett, P., 2018. Byzantine-robust distributed learning: towards optimal statistical rates. In: Proceedings of the 35th International Conference on Machine Learning (ICML 2018). PMLR 80. p. 5650-9.
