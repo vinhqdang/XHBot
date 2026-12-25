@@ -106,3 +106,9 @@ Recall at 4x one-way ties, mean (SD over seeds):
 
 Limits. The seeds are new splits and initial weights of the same accounts, so the runs are not independent samples of accounts and any p-value over seeds is descriptive.
 The attack at 1x and 4x has the same form as the training perturbation, which favours `sage_aug`. The attacker does not adapt to the defence.
+
+## Exploratory addition (written before the run)
+
+`both` and `both_aug` missed their go rule, so they were not part of the confirmatory run. They are now run on the same seeds 200-209 as an exploratory analysis with one
+question: does the gain on Honduras retweet (4x one-way: 74.8 against 35.7 for `sage_aug` in the pilot) repeat? The pilot result, including the missed rule, is reported beside it, and all six
+relations are reported whatever the outcome. The decision to run them was taken after the results of the full run above were known.
