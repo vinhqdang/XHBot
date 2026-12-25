@@ -22,9 +22,9 @@ redistributed, so only their DOIs and the reading notes below are in the reposit
 | Fernandes et al. | 87.64 / 85.61 | 89.02 / 87.18 | macro (stated) | all 7 | 60/20/20, 5 seeds |
 | ReMiBot | 85.86 / 79.79 | 91.27 / 89.02 | macro (stated) | follower, friend | 7:2:1, 5 runs |
 | MPS-Bot | 85.20 / 79.09 | 91.22 / 88.57 | macro (inferred) | follower, friend | as in earlier studies, 5 runs |
-| TS-AGA | 80.59 / 73.91 | 92.71 / 90.38 | macro (inferred) | not checked | 7:2:1, 5 runs |
+| TS-AGA | 80.59 / 73.91 | 92.71 / 90.38 | macro (inferred) | six (table) or seven (text) | 7:2:1, 5 runs |
 | HEDGE | 84.02 / 72.98 | 91.08 / 85.27 | bot class (inferred) | all 7 | not checked |
-| RoBCtrl (clean graph) | 78.50 / 67.90 | attack paper; GraphSAGE 85.67 / 81.93 | macro (stated) | not checked | not checked |
+| RoBCtrl (clean graph) | 78.50 / 67.90 | attack paper; GraphSAGE 85.67 / 81.93 | macro (stated) | all 7 (from edge count) | not checked |
 
 "Inferred" means recovered from the reported accuracy, precision, recall and F1 with `check_f1_definition.py`, assuming
 the test set has the MGTAB bot share (2,748 of 10,199).
@@ -69,3 +69,6 @@ and GAT baselines already find almost no bots (recall 0.71 and 1.41), so attack 
 
 **Coordinated behaviour survey.** Most methods are unsupervised because labelled data are scarce; co-retweet networks are a common choice.
 Open problems named include principled validation, null models for baseline behaviour, and theory-driven approaches.
+
+**Deniz and Yilmaz.** Simulation of bots under independent-cascade and Markov spreading models (SSRN 7226332). No empirical network or
+detector; cited for the diffusion side only.

@@ -108,3 +108,12 @@ RoBCtrl attributes GraphSAGE's robustness to neighbour sampling and does not tes
   Same six relations, seeds 0-9, `gcn` and `sage` with full neighbourhoods. One Honduras retweet seed had been seen before this was written.
 - Expectation: one-way recall is at or below symmetric recall. Results are reported for both versions and labelled exploratory.
 - Outcome (120 runs, `records/oneway_ties.jsonl`): see the record file; both versions are reported in the paper.
+
+## Amendment 7 (POST HOC: written after all results above, before this analysis was run): the classifier the theorem covers
+- The theorem concerns one round of averaging over neighbours only. `gcn` adds the account itself, a second layer and learned maps, and
+  `gcn` and `sage` differ in more than the separation of own attributes. `run_inputs.py` removes these differences: the same classifier
+  (one linear layer, and the `mlp`) is trained on four fixed inputs: own attributes (`own`); mean over neighbours (`nbr`); mean over the
+  account and its neighbours (`mix`); own attributes and neighbour mean side by side (`cat`).
+- Training, validation and test use only accounts with at least one tie in the relation, the same accounts for all four inputs, so scores differ from E1.
+- Report: sign accuracy of the criterion for `nbr` minus `own`, and `mix`, `cat` minus `own`. All 17 relations, seeds 0-9. Exploratory.
+- Also unplanned: the runs without account age (single-relation comparison and amplification count only) and `run_random_ties.py`.
