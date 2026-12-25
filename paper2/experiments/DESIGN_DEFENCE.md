@@ -41,3 +41,19 @@ Mean over the six relations and seeds 100-102, in per cent (`records/defence_pil
 (ii) holds on average: both have higher recall at 4x one-way ties than `sage`, `sage_aug` and `mlp`.
 `mono` and `mono2` also raise false positives under two-way ties and lose more recall when ties are deleted.
 Decision: no full run of `mono` or `mono2`, and the paper is not rewritten around them.
+
+# Second design (written after the pilot above and before any run of the models below)
+
+Considered and dropped without a run: aggregating only ties that an account cannot create itself (incoming ties). In Honduras `retweet` 1% of positive
+accounts have an incoming tie against 96% with an outgoing one, so the usable evidence lies in ties the attacker controls.
+
+What the pilot suggests: accumulation resists dilution, the mean gives clean accuracy, and training with one-way ties recovers most of the loss except in
+Honduras `retweet`. Model `both`: GraphSAGE whose neighbour input in each layer is the mean and, beside it, log(1 + sum of non-negative neighbour
+features), with unconstrained weights. `both_aug`: the same model trained with the one-way ties of `sage_aug`. There is no guarantee. The parts are known
+(several aggregators in one layer: Corso et al. 2020, arXiv 2004.05718; training with perturbed graphs), so the question is empirical.
+
+Pilot: same relations, seeds 100-102, attacks and threshold; `both` is the ablation. These seeds suggested the design, so they only decide whether to go on.
+Go rule for `both_aug`, on the mean over the six relations: (i) clean macro-F1 at most 2 points below `sage`; (ii) recall at 4x one-way ties higher than
+`sage_aug` and `mlp`; (iii) recall under `hard4` and 16x not lower than `sage_aug`.
+Full run in either case: `mlp`, `sage`, `sage_aug`, and `both`, `both_aug` if the rule is met, on seeds 200-209, which no earlier run used. The accounts are the same,
+so this confirms against new splits and initial weights, not on new populations. All relations and failures are reported.
