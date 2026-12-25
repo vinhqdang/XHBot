@@ -19,11 +19,15 @@ What we can still claim against the papers read: the one-parameter strategic for
 pruning with its loss of effective degree, the finite-degree backtracking result, the measurement of rho, the test on 17 relations with controls,
 and one-way against two-way ties.
 
+Numerical check. The root of Wang et al.'s F = 1 equals our closed form in all nine settings tried (degree x prevalence). At D = 16, pi_B = 0.3, r = 2, the neighbour part of Ghogho's
+Eq. 17 with equally weighted class covariances gives a crossover of 0.4642, against 0.4644 for our exact mixture (0.4686 with prior weights).
+
 ## Attack and defence
 
 | Paper | What it does | Effect on us |
 |---|---|---|
-| BoCloak, ICML 2026, 2602.00318 | Test-time ties; genuine follow-backs forbidden. Tests GNNGuard, GRAND, RobustGCN, NoisyGNN. App. X suggests hardening with feasible ties; no such test in the pages read | One-way threat model is not ours; testing the suggested hardening is open here |
+| BoCloak, ICML 2026, 2602.00318 | Test-time ties; genuine follow-backs forbidden. Tests GNNGuard, GRAND, RobustGCN, NoisyGNN. App. X suggests hardening with feasible ties; no such test in the pages read | One-way threat model is not ours. Hardening a bot detector in this way is not open either, see BotVA |
+| BotVA, IJCAI 2026, doi 10.24963/ijcai.2026/358 | Bot detector trained against a generator that injects bot-human ties, one-way except for the top 10% of bots by degree. Fig. 6: F1 on TwiBot-20 with 0-25% random extra bot-human ties | Training a bot detector with forged ties is not new. Not reported there: ties at multiples of the degree, comparison under attack with a classifier without the network (its feature-based baselines appear on the original graph only), false positives, results per relation, disclosed operations |
 | Galli et al., IEEE NCA 2025, 2608.24454 | GraphSAGE for network intrusion, trained with injected benign edges; clean F1 kept, detection under attack much higher | Our `sage_aug` is the same idea in another domain; not a new method |
 | Heijmans et al., 2610.31718 | Adversarial training against rewired outgoing transactions | Same conclusion for money laundering |
 | Choi et al. (MonTi), AAAI 2025, 2412.18370 | New nodes injected at test time against fraud detectors, camouflage filters included | Vulnerability of filtering detectors is known |

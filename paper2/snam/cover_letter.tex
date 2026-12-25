@@ -16,12 +16,9 @@ Finding the automated accounts that take part in spreading content often relies 
 they are connected to. We ask when that stops working because the accounts choose their
 ties to look genuine.
 
-The first contribution is analytical: we derive the share of ties to
-genuine users above which averaging over an account's neighbours is worse than using its
-own attributes, for classes of unequal size. The balanced case was established by Ma et
-al.\ (2022), and we say so in the paper.
-
-The second is empirical. We train classifiers on 17 relations from three Twitter
+The first contribution is a test of theory. Known results (Ma et al.\ 2022; Wang et al.\ 2024) give the point
+at which averaging over an account's neighbours becomes worse than using its own attributes. We write this
+condition for accounts that choose their ties and test it. We train classifiers on 17 relations from three Twitter
 populations: 10,199 annotated accounts and two disclosed information operations. For a
 classifier that sees only the average over neighbours, the criterion predicts on 16 relations whether
 averaging helps or harms, against 14 for a rule that always predicts harm. A graph convolutional network is worse than ignoring the network on ten relations, by up to 11 points of
@@ -29,13 +26,17 @@ macro-F1. A model that keeps an account's own attributes apart from those of its
 never more than 0.7 points worse and gains up to 25. The harm therefore arises when an account's own attributes are replaced by, or averaged
 with, those of its neighbours.
 
+The second concerns accounts that add ties after a detector has been trained. At four one-way ties per existing tie, the recall
+of the better model falls from 87\% to 43\% on average over six relations, below the 71\% of a classifier that ignores the network. Training with such ties
+restores it to 76\%. The idea of such training is not ours; what we report is where it works and where ignoring the network remains the better choice.
+
 The third is methodological. An edge filter should be compared with the same model with the filter
 switched off, and simulated camouflage should include one-way ties: the usual two-way ties
 hide much of the loss in detection. The paper also lists the results of six recent studies on the same benchmark and explains why their reported scores cannot be ranked.
 
 For the two operations we report how much of their retweeting comes from accounts that a
-detector finds. The paper does not model diffusion or audience reach, and all data come from
-Twitter; both limits are stated in the text. The data are third-party and public,
+detector finds. The paper does not model diffusion or audience reach, and all detectors are trained on
+Twitter data; both limits are stated in the text. The data are third-party and public,
 and the code and per-seed records are available at the address given in the manuscript.
 
 The manuscript is original, has not been published, and is not under consideration
