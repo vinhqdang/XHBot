@@ -74,3 +74,35 @@ Mean over six relations and seeds 100-102, in per cent (`records/defence_pilot2.
 "not lower". More important, the gain at 4x comes from one relation: Honduras `retweet` (+39 points, positive on all three seeds). Without it the mean difference to
 `sage_aug` is -1.2 at 4x and -7.2 under `hard4`. In Honduras `co_retweet` two-way ties raise the false positives of `both_aug` to 20.8.
 Decision: `both` and `both_aug` are not part of the full confirmatory run. The run of `mlp`, `sage` and `sage_aug` on seeds 200-209 has started.
+
+## Outcome of the full run (seeds 200-209, 180 records, `records/defence_full.jsonl`)
+
+Mean over the six relations, in per cent:
+
+| model | macro-F1 | recall, clean | 1x one-way | 4x one-way | 16x one-way | `hard4` | 4x two-way | ties cut | FPR, clean | FPR, 4x two-way |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `mlp` | 80.0 | 71.3 | 71.3 | 71.3 | 71.3 | 71.3 | 71.3 | 71.3 | 5.4 | 5.4 |
+| `sage` | 89.3 | 87.1 | 66.1 | 42.5 | 27.5 | 23.7 | 66.5 | 82.4 | 5.0 | 4.6 |
+| `sage_aug` | 88.7 | 86.4 | 79.6 | 75.7 | 63.5 | 70.0 | 81.8 | 80.2 | 5.0 | 5.9 |
+
+Recall at 4x one-way ties, mean (SD over seeds):
+
+| relation | `mlp` | `sage` | `sage_aug` |
+|---|---|---|---|
+| Honduras co-retweet | 68.0 (7.4) | 3.1 (1.4) | 72.8 (3.0) |
+| Honduras retweet | 68.0 (7.4) | 0.1 (0.3) | 31.4 (24.1) |
+| MGTAB following | 79.0 (3.3) | 50.0 (4.1) | 74.5 (3.2) |
+| MGTAB shared hashtag | 79.0 (3.3) | 83.9 (2.0) | 82.0 (2.1) |
+| UAE co-retweet | 67.0 (2.6) | 56.0 (16.9) | 95.9 (2.5) |
+| UAE retweet | 67.0 (2.6) | 62.1 (13.5) | 97.6 (1.2) |
+
+- Training with one-way ties raises recall at 4x by 33.2 points on average (all ten seeds) at a cost of 0.7 points of macro-F1. The cost is concentrated in
+  Honduras co-retweet: -2.6 points of macro-F1 and -6.9 of clean recall.
+- At 4x, `sage_aug` beats `mlp` on four relations, by 3.0 to 30.6 points, and loses on two: Honduras retweet (-36.5) and MGTAB following (-4.4).
+- At 16x, outside the range of 0 to 4 used in training, the average falls below `mlp` (63.5 against 71.3). `sage_aug` is below `mlp` on three relations: both Honduras
+  relations (-47.8 co-retweet, -44.6 retweet) and MGTAB following (-4.1).
+- Under `hard4` it equals `mlp` on average (70.0 against 71.3) and again fails on Honduras retweet (18.4 against 68.0).
+- Two-way ties raise its false positives from 5.0 to 5.9 on average, and to 7.8 in Honduras co-retweet.
+
+Limits. The seeds are new splits and initial weights of the same accounts, so the runs are not independent samples of accounts and any p-value over seeds is descriptive.
+The attack at 1x and 4x has the same form as the training perturbation, which favours `sage_aug`. The attacker does not adapt to the defence.
