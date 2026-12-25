@@ -57,3 +57,20 @@ Go rule for `both_aug`, on the mean over the six relations: (i) clean macro-F1 a
 `sage_aug` and `mlp`; (iii) recall under `hard4` and 16x not lower than `sage_aug`.
 Full run in either case: `mlp`, `sage`, `sage_aug`, and `both`, `both_aug` if the rule is met, on seeds 200-209, which no earlier run used. The accounts are the same,
 so this confirms against new splits and initial weights, not on new populations. All relations and failures are reported.
+
+## Outcome of the second pilot: the go rule is narrowly not met
+
+Mean over six relations and seeds 100-102, in per cent (`records/defence_pilot2.jsonl`; the other models are in `records/defence_pilot.jsonl`):
+
+| model | macro-F1 | recall, clean | 4x one-way | 16x one-way | `hard4` | FPR, 4x two-way |
+|---|---|---|---|---|---|---|
+| `mlp` | 79.4 | 69.9 | 69.9 | 69.9 | 69.9 | 4.6 |
+| `sage` | 88.7 | 87.1 | 43.4 | 27.8 | 28.9 | 4.5 |
+| `sage_aug` | 87.9 | 86.0 | 75.9 | 64.4 | 71.4 | 6.5 |
+| `both` | 89.2 | 87.1 | 52.9 | 35.6 | 45.9 | 4.5 |
+| `both_aug` | 88.4 | 87.3 | 81.4 | 75.6 | 71.4 | 8.2 |
+
+(i) holds (-0.3 points). (ii) holds (+5.5 over `sage_aug`). (iii) holds at 16x (+11.2) and fails under `hard4` by 0.016 points, which is a tie in practice but not
+"not lower". More important, the gain at 4x comes from one relation: Honduras `retweet` (+39 points, positive on all three seeds). Without it the mean difference to
+`sage_aug` is -1.2 at 4x and -7.2 under `hard4`. In Honduras `co_retweet` two-way ties raise the false positives of `both_aug` to 20.8.
+Decision: `both` and `both_aug` are not part of the full confirmatory run. The run of `mlp`, `sage` and `sage_aug` on seeds 200-209 has started.
