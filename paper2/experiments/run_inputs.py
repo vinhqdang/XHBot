@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import models as M
 from sklearn.metrics import f1_score, balanced_accuracy_score
 torch.set_num_threads(1)
+torch.set_flush_denormal(True)  # speed only
 
 
 def fit(Z, y, tr, va, te, seed, kind):
@@ -29,13 +30,17 @@ def fit(Z, y, tr, va, te, seed, kind):
 pop, rels, out = sys.argv[1], [int(r) for r in sys.argv[2].split(",")], sys.argv[3]
 data = M.load_population(os.path.join(os.environ.get("DATA_DIR", "data"), pop + ".npz"))
 y, n = data["y"], len(data["y"])
+done = {(j["pop"], j["rel"], j["seed"]) for j in map(json.loads, open(out))} if os.path.exists(out) else set()
+seeds = range(*[int(v) for v in sys.argv[4].split(":")]) if len(sys.argv) > 4 else range(10)
 for r in rels:
     mask = data["edge_type"] == r
     recv, send, _ = M.sym_entries(data, mask)
     has = np.bincount(recv, minlength=n) > 0
     rs, ss, _ = M.sym_entries(data, mask, self_loop=True)
     A, As = M.row_mean_op(recv, send, n), M.row_mean_op(rs, ss, n)
-    for s in range(10):
+    for s in seeds:
+        if (pop, data["rel_names"][r], s) in done:
+            continue
         sp = M.make_split(y, s)
         X = torch.from_numpy(M.standardise(data["X"], sp[0]))
         nb = torch.sparse.mm(A, X)

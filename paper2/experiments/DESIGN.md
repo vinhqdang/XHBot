@@ -117,3 +117,5 @@ RoBCtrl attributes GraphSAGE's robustness to neighbour sampling and does not tes
 - Training, validation and test use only accounts with at least one tie in the relation, the same accounts for all four inputs, so scores differ from E1.
 - Report: sign accuracy of the criterion for `nbr` minus `own`, and `mix`, `cat` minus `own`. All 17 relations, seeds 0-9. Exploratory.
 - Also unplanned: the runs without account age (single-relation comparison and amplification count only) and `run_random_ties.py`.
+- Outcome (170 runs, `records/fixed_inputs.jsonl`, `analyse_inputs.py`): criterion sign right on 16/17 for `nbr` and `mix`, both classifiers, macro-F1 and balanced
+  accuracy (adjusted homophily 13/17 and 11/17); `cat` minus `own` between -3.9 and +8.4 (balanced accuracy).

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Summarise experiment records into records/summary.json and draw the two SNAM result figures.
 
-Inputs : /home/user/XHBot/paper2/experiments/records/*.jsonl
+Inputs : paper2/experiments/records/*.jsonl
 Outputs: records/summary.json
-         /home/user/XHBot/paper2/snam/figures/exp_gain.pdf
-         /home/user/XHBot/paper2/snam/figures/exp_ties.pdf
+         paper2/snam/figures/exp_gain.pdf
+         paper2/snam/figures/exp_ties.pdf
 A missing or duplicated record raises an error; no value is imputed.
 """
 import json
@@ -21,9 +21,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
-REC_DIR = "/home/user/XHBot/paper2/experiments/records"
+REC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "records")
 SUMMARY_PATH = os.path.join(REC_DIR, "summary.json")
-FIG_DIR = "/home/user/XHBot/paper2/snam/figures"
+FIG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "snam", "figures")
 GAIN_PDF = os.path.join(FIG_DIR, "exp_gain.pdf")
 TIES_PDF = os.path.join(FIG_DIR, "exp_ties.pdf")
 
