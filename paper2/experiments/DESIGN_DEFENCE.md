@@ -22,3 +22,22 @@ Status note (added while the pilot was running; the go rule above is unchanged).
 monotonic graph neural networks (arXiv 2606.17882, 2305.18015), and non-negative models are used against additive evasion of malware detectors
 (arXiv 2108.12473, 2611.28825); related statements exist for fraud (FRAUDAR, 10.1145/2939672.2939747; BadLink, arXiv 1805.10053). Any claim is limited to
 the application and its measured cost.
+
+## Outcome of the pilot: the go rule is not met
+
+Mean over the six relations and seeds 100-102, in per cent (`records/defence_pilot.jsonl`):
+
+| model | macro-F1 | recall, clean | recall, 4x one-way | FPR, clean | FPR, 4x two-way | recall, ties cut |
+|---|---|---|---|---|---|---|
+| `mlp` | 79.4 | 69.9 | 69.9 | 4.6 | 4.6 | 69.9 |
+| `sage` | 88.7 | 87.1 | 43.4 | 5.5 | 4.5 | 82.6 |
+| `sage_aug` | 87.9 | 86.0 | 75.9 | 5.5 | 6.5 | 80.8 |
+| `sum` | 86.8 | 80.9 | 43.0 | 5.5 | 12.1 | 71.5 |
+| `max` | 82.9 | 74.4 | 56.8 | 4.9 | 4.5 | 67.7 |
+| `mono` | 83.8 | 75.8 | 86.9 | 4.8 | 7.3 | 54.4 |
+| `mono2` | 84.3 | 74.3 | 84.1 | 5.0 | 7.8 | 52.2 |
+
+(i) fails: clean macro-F1 against `sage` changes by -4.9 (`mono`) and -4.4 (`mono2`) points; the limit was -2.
+(ii) holds on average: both have higher recall at 4x one-way ties than `sage`, `sage_aug` and `mlp`.
+`mono` and `mono2` also raise false positives under two-way ties and lose more recall when ties are deleted.
+Decision: no full run of `mono` or `mono2`, and the paper is not rewritten around them.
