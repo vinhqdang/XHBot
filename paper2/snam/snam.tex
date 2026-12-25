@@ -2122,6 +2122,12 @@ the attribute-only classifier and not above it. Two-way ties also raise its fals
 their ties to each other, average recall is 80.2\% for the trained model and 82.4\% for GraphSAGE, and in Honduras co-retweets training lowers it from 79.0\% to 60.1\%, below the 68.0\% of the attribute-only
 classifier.
 
+\paragraph{A richer aggregator does not remove the limits.} After seeing these results we also ran, on the same ten seeds, a model that keeps the logarithm of the neighbour sum beside the mean. It had missed our rule for going on in the
+pilot but had looked promising on Honduras retweets, the relation where the defence fails most clearly, with 74.8\% recall at four times the degree against 35.7\%. This gain did not repeat: over ten seeds the figures
+are 30.1\% and 31.4\%. On average the model is no better than GraphSAGE with added ties (72.5\% against 75.7\% at four times the degree, 63.5\% for both at sixteen). It is much better in Honduras co-retweets at sixteen times the degree
+(78.7\% against 20.2\%, higher on all ten seeds) and much worse on both MGTAB relations under some attacks. In UAE co-retweets it fails completely on two of ten seeds, with recall of 12\% and 0\% at four times the degree, although its macro-F1 on
+the original network is normal on both. The analysis is exploratory; Table~\ref{tab:explore} in Appendix~\ref{app:defence} gives all relations.
+
 \paragraph{Reading.} The gain of a network-based detector on the original network says little about whether it is safe to deploy. In Honduras retweets GraphSAGE is better than the
 attribute-only classifier by 3.0 points of macro-F1, and one added tie per existing tie is enough to bring its recall to 6.0\%. We therefore suggest reporting three numbers for each relation: performance on the original network,
 performance under one-way ties at and beyond the level used in training, and the same for a classifier without the network. Where the second falls below the third, the relation should not be
@@ -2640,6 +2646,7 @@ speak in favour of an account, so the design was dropped. Models with an unconst
 The second pilot put the logarithm of the sum beside the mean in each layer of GraphSAGE; combining several aggregators in one layer is due to Corso et al.~\citeyearpar{corso2020principal}. The rule for the version trained with
 added ties was the same limit on macro-F1, higher recall than GraphSAGE with added ties and than the attribute-only classifier at four times the degree, and recall no lower than the former at sixteen times and for ties to accounts that look genuine. It
 met all but the last, which it missed by 0.02 points, and its advantage at four times the degree came from one relation, Honduras retweets. It was therefore not part of the confirmatory run.
+We ran it afterwards on the ten seeds of that run as an exploratory analysis, with the question fixed beforehand whether the gain on Honduras retweets repeats. Table~\ref{tab:explore} shows that it does not.
 
 \begin{table}[t]
 \centering
@@ -2663,6 +2670,44 @@ monotone, 1 round & 83.8 & 75.8 & 82.2 & 86.9 & 90.9 & 80.4 & 86.9 & 54.4 & 4.8 
 monotone, 2 rounds & 84.3 & 74.3 & 79.6 & 84.1 & 88.6 & 78.6 & 84.6 & 52.2 & 5.0 & 7.8 \\
 two aggregators & 89.2 & 87.1 & 63.7 & 52.9 & 35.6 & 45.9 & 65.5 & 83.0 & 5.5 & 4.5 \\
 \;\;+ added ties & 88.4 & 87.3 & 83.9 & 81.4 & 75.6 & 71.4 & 81.9 & 84.2 & 5.6 & 8.2 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Exploratory run of the model with two aggregators, ten seeds. Columns as in Table~\ref{tab:defence}, which gives the attribute-only classifier and GraphSAGE on the same seeds.}
+\label{tab:explore}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{7}{c}{recall} & \multicolumn{2}{c}{false positives} \\
+\cmidrule(lr){3-9}\cmidrule(lr){10-11}
+Model & F1 & original & $1\times$ & $4\times$ & $16\times$ & look & two-way & cut & original & two-way \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{MGTAB following}}\\
+two aggregators & 87.9 & 80.0 & 41.1 & 24.0 & 18.4 & 21.4 & 37.7 & 81.1 & 5.3 & 4.9 \\
+\;\;+ added ties & 87.3 & 80.0 & 78.6 & 70.6 & 52.3 & 77.3 & 70.9 & 80.0 & 5.1 & 4.9 \\
+\multicolumn{11}{@{}l}{\emph{MGTAB shared hashtag}}\\
+two aggregators & 86.9 & 77.7 & 76.6 & 76.1 & 72.3 & 54.4 & 88.7 & 73.3 & 5.0 & 4.6 \\
+\;\;+ added ties & 87.0 & 78.1 & 77.6 & 78.1 & 79.9 & 52.8 & 79.7 & 72.2 & 5.1 & 4.9 \\
+\multicolumn{11}{@{}l}{\emph{Honduras retweet}}\\
+two aggregators & 89.7 & 72.4 & 13.3 & 0.9 & 1.0 & 2.6 & 1.1 & 72.4 & 5.5 & 2.9 \\
+\;\;+ added ties & 89.3 & 73.6 & 59.2 & 30.1 & 8.6 & 29.9 & 16.8 & 73.6 & 5.4 & 4.3 \\
+\multicolumn{11}{@{}l}{\emph{Honduras co-retweet}}\\
+two aggregators & 95.2 & 96.6 & 74.2 & 68.8 & 57.4 & 48.0 & 82.2 & 81.7 & 5.5 & 0.1 \\
+\;\;+ added ties & 92.9 & 90.9 & 82.1 & 80.0 & 78.7 & 79.5 & 87.5 & 76.7 & 5.1 & 8.3 \\
+\multicolumn{11}{@{}l}{\emph{UAE retweet}}\\
+two aggregators & 87.2 & 98.2 & 87.8 & 62.2 & 30.8 & 50.1 & 90.4 & 95.6 & 5.2 & 5.3 \\
+\;\;+ added ties & 85.6 & 98.1 & 97.7 & 95.7 & 82.0 & 88.7 & 98.5 & 95.2 & 5.1 & 5.4 \\
+\multicolumn{11}{@{}l}{\emph{UAE co-retweet}}\\
+two aggregators & 89.9 & 99.4 & 97.6 & 87.0 & 56.6 & 69.0 & 97.2 & 94.2 & 5.2 & 6.5 \\
+\;\;+ added ties & 88.4 & 97.7 & 88.0 & 80.3 & 79.2 & 79.0 & 88.3 & 86.3 & 5.1 & 5.0 \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Mean of the six relations}}\\
+two aggregators & 89.5 & 87.4 & 65.1 & 53.2 & 39.4 & 40.9 & 66.2 & 83.1 & 5.3 & 4.1 \\
+\;\;+ added ties & 88.4 & 86.4 & 80.5 & 72.5 & 63.5 & 67.9 & 73.6 & 80.7 & 5.2 & 5.5 \\
 \botrule
 \end{tabular}
 \end{table}

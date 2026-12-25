@@ -30,7 +30,7 @@ def mean_rows(d, models):
 
 
 if __name__ == "__main__":
-    full, pilot = load("defence_full.jsonl"), load("defence_pilot.jsonl", "defence_pilot2.jsonl")
+    full, pilot = load("defence_full.jsonl", "defence_explore.jsonl"), load("defence_pilot.jsonl", "defence_pilot2.jsonl")
     ms = [m for m in LAB if any(k[3] == m for k in full)]
     for a, b, t in REL:
         print("\\multicolumn{11}{@{}l}{\\emph{%s}}\\\\" % t)

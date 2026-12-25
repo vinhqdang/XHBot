@@ -112,3 +112,20 @@ The attack at 1x and 4x has the same form as the training perturbation, which fa
 `both` and `both_aug` missed their go rule, so they were not part of the confirmatory run. They are now run on the same seeds 200-209 as an exploratory analysis with one
 question: does the gain on Honduras retweet (4x one-way: 74.8 against 35.7 for `sage_aug` in the pilot) repeat? The pilot result, including the missed rule, is reported beside it, and all six
 relations are reported whatever the outcome. The decision to run them was taken after the results of the full run above were known.
+
+## Outcome of the exploratory addition (seeds 200-209, 120 records, `records/defence_explore.jsonl`)
+
+Recall at 4x and 16x one-way ties and under `hard4`, mean over ten seeds:
+
+| relation | 4x `sage_aug` | 4x `both` | 4x `both_aug` | 16x `sage_aug` | 16x `both_aug` | `hard4` `sage_aug` | `hard4` `both_aug` |
+|---|---|---|---|---|---|---|---|
+| Honduras co-retweet | 72.8 | 68.8 | 80.0 | 20.2 | 78.7 | 69.9 | 79.5 |
+| Honduras retweet | 31.4 | 0.9 | 30.1 | 23.4 | 8.6 | 18.4 | 29.9 |
+| MGTAB following | 74.5 | 24.0 | 70.6 | 74.9 | 52.3 | 75.5 | 77.3 |
+| MGTAB shared hashtag | 82.0 | 76.1 | 78.1 | 82.4 | 79.9 | 83.6 | 52.8 |
+| UAE co-retweet | 95.9 | 87.0 | 80.3 | 82.6 | 79.2 | 96.0 | 79.0 |
+| UAE retweet | 97.6 | 62.2 | 95.7 | 97.5 | 82.0 | 76.5 | 88.7 |
+| mean | 75.7 | 53.2 | 72.5 | 63.5 | 63.5 | 70.0 | 67.9 |
+
+Answer: no. The gain on Honduras retweet does not repeat (30.1 against 31.4; pilot 74.8 against 35.7). On average `both_aug` is no better than `sage_aug`. In UAE co-retweet it
+collapses on two of ten seeds (203: 12, 204: 0 at 4x) with normal macro-F1 on the original network. Its one large and consistent advantage is Honduras co-retweet at 16x.
