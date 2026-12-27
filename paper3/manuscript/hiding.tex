@@ -18,11 +18,11 @@
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
 \abstract{Accounts that run information operations are often found through the networks they form by retweeting
-the same content. Tests of such detectors usually assume that accounts do not react, or edit network ties directly. In tweet-level records of two operations on Twitter, linked to Honduras and the United Arab Emirates (UAE), operation accounts add retweets of
+the same content. Tests of such detectors usually assume accounts do not react, or edit network ties directly. In tweet-level records of two operations on Twitter, linked to Honduras and the United Arab Emirates (UAE), operation accounts add retweets of
 content that genuine accounts share, and we rebuild all networks from the changed records. We measure the \emph{escaped payload}: the share of
-the operation's original retweets issued by accounts that the detector misses. With 5\% of genuine accounts flagged, a graph neural network on five networks lets 3.4\%
+the operation's original retweets issued by accounts the detector misses. With 5\% of genuine accounts flagged, a graph neural network on five networks lets 3.4\%
 (Honduras) and 0.1\% (UAE) escape. With two extra retweets per original one, 38.4\% and 63.9\% escape, although only 22.4\% and 26.7\% of the accounts are missed.
-Most of this gap arises because heavy accounts hide more. Training on simulated hiding lowers the escaped payload to 15.6\% and 1.4\%. With 1\% flagged, 29.4\% and 45.0\% still escape. These figures assume that the threshold is
+Most of this gap arises because heavy accounts hide more. Training on simulated hiding lowers the escaped payload to 15.6\% and 1.4\%. With 1\% flagged, 29.4\% and 45.0\% still escape. These figures assume the threshold is
 adjusted after the accounts hide. If it is not, hiding in Honduras lets less content escape but makes the detector flag 39\% of genuine accounts. With the adjusted threshold, adding ties directly to the network, the usual attack model, gives half the loss in the UAE and an inconclusive difference in Honduras. Evaluations of detectors should let accounts act, count content as well as accounts, and report the
 genuine accounts flagged.}
 
