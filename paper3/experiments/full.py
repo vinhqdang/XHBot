@@ -510,7 +510,7 @@ def main():
     tri0 = SN.tri_ops(NET, K) if want_mps else None
     tri_copies = NetView(copy_nets, lambda n: SN.tri_ops(n, K))
     snets = {}
-    for name in [n for n in S_NETS if n in need or n + "_s1" in need]:
+    for name in [n for n in S_NETS if not n.endswith("_s1") and (n in need or n + "_s1" in need)]:
         with TT("train_" + name):
             cfg = "paper" if "_p" in name else "study"
             aug = name.endswith("_aug")
@@ -548,6 +548,7 @@ def main():
                 else:
                     out[name] = SN.score_otp(net, X, NET_a, K)
                     out[name + "_s1"] = SN.score_otp_s1(net, X, NET_a, K)
+                    assert not np.array_equal(out[name], out[name + "_s1"]), "first stage equals the full method"
         if "tam_f" in req:
             with TT("score_tam_f"):
                 rf = {**rec_a, "time": rec_a.get("time_f", rec_a["time"])}
