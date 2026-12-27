@@ -43,3 +43,11 @@ Genuine accounts and retweets flagged are reported for every detector, clean cos
 ## Choice of k for `adv` (made before the full run)
 Mean escaped payload (`recal5`) over the cover attacks, seeds 900 to 902: Honduras 12.9 / 11.9 / 16.2 and UAE 20.1 / 17.4 / 16.9
 for k = 8 / 32 / 128. Mean of both: 16.5 / 14.7 / 16.6, so k = 32. UAE alone would give 128, by half a point.
+
+## Correction of `adv` (a code review found it; no result of the full run had been read)
+Two errors made the generator too weak, which would have favoured `aug_*` in H4.
+- Only selected ties passed a gradient to the generator. Now all candidates do; the forward pass is unchanged.
+- Accounts with fewer than k genuine accounts two steps away were filled with random ones up to exactly k, so nothing was left
+  to choose. Candidates are now filled up to 256 with random genuine training accounts. BotVA uses two-step neighbours only.
+The choice of k above used the faulty code and is void. k is chosen again by the same rule, seeds 900 to 902, and `adv` is run separately
+from the other detectors, which do not depend on it.

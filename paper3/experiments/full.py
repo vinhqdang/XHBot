@@ -158,7 +158,7 @@ class Gen(nn.Module):
 
 def make_ties(NET, layer, K, tr_op, gen_tr, k, rng):
     """Candidates per training operation account in one network: genuine training accounts at distance two
-    (sampled to ADV_CAND); if fewer than k, filled with random genuine training accounts. Top 10% by degree are
+    (sampled to ADV_CAND); if fewer, filled up to ADV_CAND with random genuine training accounts. Top 10% by degree are
     bidirectional."""
     r, s = NET[layer]
     A = sp.csr_matrix((np.ones(r.size), (r, s)), shape=(K, K))
@@ -172,9 +172,9 @@ def make_ties(NET, layer, K, tr_op, gen_tr, k, rng):
         c2 = c2[is_gen[c2] & ~np.isin(c2, np.r_[n1, i])]
         if c2.size > ADV_CAND:
             c2 = rng.choice(c2, ADV_CAND, replace=False)
-        if c2.size < k:
+        if c2.size < ADV_CAND:      # filled up so that the generator always has a choice
             rest = gen_tr[~np.isin(gen_tr, np.r_[n1, i, c2])]
-            c2 = np.r_[c2, rng.choice(rest, k - c2.size, replace=False)]
+            c2 = np.r_[c2, rng.choice(rest, min(ADV_CAND - c2.size, rest.size), replace=False)]
         rows.append(c2)
     W = max(c.size for c in rows)
     J = np.zeros((tr_op.size, W), np.int64)
@@ -200,8 +200,9 @@ def select(gen, X, t):
     key = z.detach().masked_fill(~t["M"], float("-inf"))
     hard = torch.zeros_like(l).scatter(1, key.topk(t["k"], dim=1).indices, 1.0)
     w = (hard + (s - s.detach())) * t["M"].float()
-    rows, cols = hard.bool().nonzero(as_tuple=True)
-    assert rows.numel() == t["ops"].numel() * t["k"], "top-k did not pick k ties per account"
+    # every candidate is returned: weight 0 if not selected, but its gradient tells the generator what it missed
+    rows, cols = t["M"].nonzero(as_tuple=True)
+    assert int(hard.sum()) == t["ops"].numel() * t["k"], "top-k did not pick k ties per account"
     return t["ops"][rows], t["J"][rows, cols], w[rows, cols], t["bidir"][rows]
 
 
@@ -216,7 +217,8 @@ class Dyn:
         self.ra = torch.cat([ri, sj[bd]])
         self.sa = torch.cat([sj, ri[bd]])
         self.wa = torch.cat([wv, wv[bd]])
-        self.d = (self.cnt.index_add(0, self.ra, self.wa)).clamp_min(1e-12)
+        # the forward sum is a whole number, so the floor of 1 only concerns receivers without any tie
+        self.d = (self.cnt.index_add(0, self.ra, self.wa)).clamp_min(1.0)
 
     def __call__(self, X):
         S = torch.sparse.mm(self.P, X) * self.cnt[:, None]
