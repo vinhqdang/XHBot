@@ -7,7 +7,7 @@ for f in sys.argv[1:]:
         r = json.loads(l); R[r["pop"], r["detector"], r["attack"], r["strength"]].append(r)
 DET = ("mlp", "sage_rt", "sage_crt", "multi", "multi_aug", "sim"); ATT = list(dict.fromkeys(k[2:] for k in R))
 def m(p, d, a, q, k, f=np.mean):
-    v = [r[q][k] for r in R[(p, d) + a] if r[q]]; return 100 * f(v) if v else float("nan")
+    v = [r[q][k] for r in R[(p, d) + a] if r.get(q)]; return 100 * f(v) if v else float("nan")
 for p in dict.fromkeys(k[0] for k in R):
     for q in ("fpr5", "recal5", "fpr1", "recal1"):
         for k in ("escaped", "missed_payload", "pushed_kept", "gen_flag", "gen_ret_flag"):

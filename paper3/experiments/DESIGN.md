@@ -67,3 +67,26 @@ One trial run (seed 900) had been seen when these were made. No threshold or dec
 Extra retweets changed the networks of genuine accounts, and `multi` flagged up to about 40% of them at the fixed
 threshold. Escaped payload at the fixed threshold therefore hides a cost that falls on genuine accounts. `recal5` and
 `recal1` set the threshold again on genuine validation accounts in the changed networks. D1 to D3 still use the fixed threshold.
+
+## Outcome of the pilot (seeds 900 to 902, `records/pilot.jsonl`)
+Escaped payload of `multi`, the best network detector without attack, in percent (mean of three seeds):
+
+| | Honduras, fixed threshold | Honduras, `recal5` | UAE, fixed threshold | UAE, `recal5` |
+|---|---|---|---|---|
+| no attack | 0.9 | 0.9 | 0.0 | 0.0 |
+| `random` 2 | 3.1 | 28.8 | 44.3 | 52.1 |
+| `shadow` 0.5 | 14.0 | 26.1 | 16.9 | 18.3 |
+| `shadow` 2 | 7.3 | 37.3 | 49.1 | 55.5 |
+| `edge` 2 | 32.1 | 31.7 | 31.8 | 31.8 |
+
+- D1 holds: `mlp` lets 55.2 and 60.6 escape, 54 and 61 points more than `multi`.
+- D2 does not hold. Best action strategy: +13.1 in Honduras (15 needed) and +49.1 in UAE. Branch (b) fails in UAE.
+  With `recal5` the gains are +36.4 and +55.5, but this threshold was added after the Honduras results were seen, so
+  it does not count as passing the rule. It needs new seeds and new operations.
+- D3 holds. `multi` under `shadow` 2 in UAE: 49.1 of the payload escapes, 21.3 of the accounts with payload are missed.
+  For `multi` in Honduras the largest gap is 9.6 (under `edge`); `mlp` shows 18.9 there.
+- Genuine accounts flagged by `multi` at the fixed threshold rise from 3.4 to 42.1 in Honduras (`shadow` 2) but only from
+  5.3 to 6.4 in UAE. In the Honduras data the operation is half of all accounts, so this side effect may come from the
+  sample. It is not a general result.
+- `multi_aug` holds escape to 1.1 or less in UAE (`recal5`). In Honduras it lets up to 19.0 escape, and one of three seeds
+  already lets 12.9 escape without attack. It was trained on the same family of strategies as the attacks.
