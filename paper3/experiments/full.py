@@ -36,9 +36,9 @@ DETECTORS = ("mlp", "sage_rt", "sage_crt", "multi", "aug_all", "aug_no_random", 
 # Methods published in 2026 (sota_nets.py, sota_records.py). Suffix _p: settings of the paper; default: settings of this study.
 # nul: minimum activity 10 or 3, account rule product (p),
 # degree (d) or vote with training labels (v).
-S_NETS = ("mps", "mps_p", "rem", "rem_p", "otp", "otp_p", "mps_aug", "mps_p_aug", "rem_aug", "rem_p_aug")
+S_NETS = ("mps", "mps_p", "rem", "rem_p", "otp", "otp_p", "otp_s1", "otp_p_s1", "mps_aug", "mps_p_aug", "rem_aug", "rem_p_aug")
 S_NUL = ("nul10p", "nul10d", "nul10v", "nul3p", "nul3d", "nul3v")
-S_RECS = ("tam",) + S_NUL
+S_RECS = ("tam", "tam_f") + S_NUL   # tam_f: same method, cover retweets posted close to a genuine one
 EXTRA = S_NETS + S_RECS
 UNSUP = ("sim",) + S_RECS          # no decision limit of their own: clean macro-F1 uses the 5% threshold
 KIND = {"mlp": "mlp", "sage_rt": "sage", "sage_crt": "sage", "multi": "multi", "adv": "multi", "sim": None,
@@ -51,7 +51,7 @@ ATTACKS = ([("clean", 0.0)] + [(s, c) for s in ("random", "mid", "shadow", "targ
            + [("edge", c) for c in C_LIST])
 PART_SHARE = {"part25": 0.25, "part50": 0.5}
 ADV_CAND, ADV_HID, ADV_LR, ADV_BIDIR, ADV_TAU = 256, 64, 0.01, 0.10, 1.0
-COVER_DELAY_MIN = 24 * 60          # a cover retweet is posted 0 to 24 hours after the copied one (whole minutes)
+COVER_DELAY_MIN = 24 * 60          # a cover retweet is posted 0 to 24 hours after the earliest genuine one
 SHARED = ("mlp", "sage_rt", "sage_crt", "multi", "sim")   # detectors that the pilot also ran
 
 
@@ -140,11 +140,22 @@ def make_copy(rec, seed, k, strat, tr_op, n_pay, pool_tr, mid, K):
     return nets, info
 
 
-def add_times(rec, rec_a, src, seed):
-    """Posting times of the cover retweets: time of the copied record plus a uniform delay, whole minutes as in the data."""
-    if "time" in rec:
-        d = np.random.default_rng([seed, 910, src.size]).integers(0, COVER_DELAY_MIN + 1, src.size)
-        rec_a["time"] = np.r_[rec["time"], rec["time"][src] + 60000.0 * d]
+def add_times(rec, rec_a, src, pool, seed):
+    """Posting times of the cover retweets (whole minutes, as in the data).
+    time: the earliest retweet of that tweet by a pool account plus a uniform delay of 0 to 24 hours.
+    time_f: a random retweet of that tweet by a pool account plus 0 to 10 minutes (an attacker who hides in time too)."""
+    if "time" not in rec:
+        return
+    rng = np.random.default_rng([seed, 910, src.size])
+    s = np.nonzero((rec["item"] >= 0) & pool[rec["acc"]])[0]
+    s = s[np.lexsort((rec["time"][s], rec["item"][s]))]
+    it = rec["item"][s]
+    want = rec["item"][src]
+    lo, hi = np.searchsorted(it, want, "left"), np.searchsorted(it, want, "right")
+    assert (hi > lo).all()
+    slow = rec["time"][s[lo]] + 60000.0 * rng.integers(0, COVER_DELAY_MIN + 1, src.size)
+    fast = rec["time"][s[rng.integers(lo, hi)]] + 60000.0 * rng.integers(0, 11, src.size)
+    rec_a["time"], rec_a["time_f"] = np.r_[rec["time"], slow], np.r_[rec["time"], fast]
 
 
 class NetView:
@@ -499,7 +510,7 @@ def main():
     tri0 = SN.tri_ops(NET, K) if want_mps else None
     tri_copies = NetView(copy_nets, lambda n: SN.tri_ops(n, K))
     snets = {}
-    for name in [n for n in S_NETS if n in need]:
+    for name in [n for n in S_NETS if n in need or n + "_s1" in need]:
         with TT("train_" + name):
             cfg = "paper" if "_p" in name else "study"
             aug = name.endswith("_aug")
@@ -512,7 +523,7 @@ def main():
         log(f"trained {name} {TT['train_' + name]:.0f} s")
     del tri_copies
     betas = None
-    if "tam" in need:
+    if need & {"tam", "tam_f"}:
         with TT("tam_betas"):
             betas = SR.tam_betas(rec)
         log(f"tam decay rates per hour {betas}")
@@ -536,6 +547,11 @@ def main():
                     out[name] = SN.score_rem(net, X, NET_a)
                 else:
                     out[name] = SN.score_otp(net, X, NET_a, K)
+                    out[name + "_s1"] = SN.score_otp_s1(net, X, NET_a, K)
+        if "tam_f" in req:
+            with TT("score_tam_f"):
+                rf = {**rec_a, "time": rec_a.get("time_f", rec_a["time"])}
+                out["tam_f"] = SR.tam_score(rf, betas, y, tr, seed) if sim_ok else None
         if "tam" in req:
             with TT("score_tam"):
                 out["tam"] = SR.tam_score(rec_a, betas, y, tr, seed) if sim_ok else None
@@ -598,7 +614,7 @@ def main():
                     kper = np.ceil(s * n_pay[H]).astype(np.int64)
                 strat = "shadow" if aname in ("flat", "shadow") or aname in PART_SHARE else aname  # random, mid, target
                 rec_a, info = cover(rec, strat, kper, H, pool_all, rng, rank=rank)
-                add_times(rec, rec_a, info["src"], seed)
+                add_times(rec, rec_a, info["src"], pool_all, seed)
                 L_a = P.build_layers(rec_a, seed)
                 NET_a = P.networks(L_a, K)
             if aname != "clean":

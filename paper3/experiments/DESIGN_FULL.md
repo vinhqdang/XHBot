@@ -123,6 +123,16 @@ mechanism of `rem`; TS-AGA is dated 2027; Iannucci et al. arXiv 2610.37970 is by
 - **Also before any attack was scored:** the paper of `otp` gives no learning rate, width, temperature or loss weights. The two settings compared for
   it are those of this study with contrastive weight 0.5 or 0.1 (temperature 0.5, minimum pseudo-label weight 0.5).
 
+- **Corrections after a code review.** The reviewer scored a few attacks on seeds 900 and 901, so these changes are not blind; seeds 1000 to 1009 were
+  not touched. All but the first two are neutral or favour the published methods.
+  1. The time of a cover retweet was taken from an arbitrary genuine retweet, a median of 14 hours (Honduras) after the earliest one. It is now
+     the earliest genuine retweet of that tweet plus 0 to 24 hours. This makes hiding from `tam` easier than the faulty code did.
+  2. `tam_f`, an extra row: the attacker also hides in time and posts within 10 minutes of a random genuine retweet of the tweet.
+  3. `otp_s1`, the first stage of `otp` without pseudo-labels and purification, joins the choice of settings, because the second stage loses more under hiding.
+  4. The prior in `tam` and `vote` is one account split by class share, so that no evidence gives 0.5; accounts without evidence are ordered at random.
+  Known and kept: `rem` is trained on at most 15 ties per account and network but scored on all; averaging sampled draws would lower its clean escaped
+  payload in Honduras (5.4% to 1.8%) and leaves `shadow` 2 unchanged (63.5% and 63.6%, seed 900).
+
 ## Hypotheses (seeds 1000 to 1009, `recal5`, both populations required)
 - **H6** Hiding is not a weakness of our simple model only: for each of `mps`, `rem`, `otp`, `tam`, `nul` escaped payload rises by at least 10 points from clean to
   `shadow` 2, lower limit above 0. Reported method by method.

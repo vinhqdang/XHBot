@@ -634,6 +634,11 @@ def fit_otp(X, y, tr, va, NET, K, seed, cfg, epochs=None):
             "removed_edges": removed, "cfg": cfg, "K": K}
 
 
+def score_otp_s1(obj, X, NET, K):
+    """First stage alone: contrastive loss, no pseudo-labels, no purification."""
+    return _margin(obj["stage1"], X, row_ops(NET, K))
+
+
 def score_otp(obj, X, NET, K):
     """Stage-1 probabilities on NET -> OT pseudo-labels -> purification of every network -> stage-2 margin."""
     G = row_ops(NET, K)

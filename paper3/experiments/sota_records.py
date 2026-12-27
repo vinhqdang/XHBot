@@ -233,7 +233,8 @@ def tam_score(rec, betas, y, tr, seed):
 
     Accounts with no tie in any layer keep the value 0.5 (their own group, as the method gives no evidence).
     The tie-break adds 1e-6 times the normalised rank of the within-group strength, with sign + if the group score
-    is above 0.5 and - otherwise (so for an isolated account, which takes 0.5, the sign is -).
+    is above 0.5 and - otherwise (so for an isolated account, which takes 0.5, the sign is -). Isolated accounts are
+    ordered at random among themselves, so that a threshold can fall inside their block.
     """
     memb, strength, has_tie = _tam_fit(rec, betas, seed)
     K = memb.size
@@ -244,15 +245,16 @@ def tam_score(rec, betas, y, tr, seed):
     n_gen = float((ytr == 0).sum())
     O = np.bincount(memb[tr][ytr == 1], minlength=G).astype(np.float64)
     Gc = np.bincount(memb[tr][ytr == 0], minlength=G).astype(np.float64)
-    p1, p0 = 1.0 / n_op, 1.0 / n_gen
-    fo = O / n_op + p1
-    fg = Gc / n_gen + p0
+    prior = 1.0 / (n_op + n_gen)                 # one prior account split by class share: no evidence gives 0.5
+    fo = O / n_op + prior
+    fg = Gc / n_gen + prior
     grp = fo / (fo + fg)
     gscore = grp[memb]
     gscore[~has_tie] = 0.5
     sign = np.where(gscore > 0.5, 1.0, -1.0)
     r = (rankdata(strength, method="average") - 1.0) / max(K - 1, 1)
-    return (gscore + TAM_TIE_SCALE * sign * r).astype(np.float64)
+    jit = np.random.default_rng([seed, 920]).random(K)      # accounts without a tie are equal otherwise
+    return (gscore + TAM_TIE_SCALE * (sign * r + np.where(has_tie, 0.0, 1e-3 * jit))).astype(np.float64)
 
 
 # ============================================================================ nul
@@ -441,8 +443,9 @@ def nul_scores(rec, m=10, seed=0, y=None, tr=None):
     out = {"product": prod, "degree": deg}
     if tr is not None:
         no, ng = max((lab == 1).sum(), 1), max((lab == 2).sum(), 1)
-        a, b = eop / no + 1.0 / no, egen / ng + 1.0 / ng
-        out["vote"] = np.where(eop + egen > 0, a / (a + b), 0.5)
+        a, b = eop / no + 1.0 / (no + ng), egen / ng + 1.0 / (no + ng)
+        jit = np.random.default_rng([seed, 921]).random(K)  # accounts without evidence are ordered at random
+        out["vote"] = np.where(eop + egen > 0, a / (a + b), 0.5 + 1e-9 * jit)
     return out
 
 
