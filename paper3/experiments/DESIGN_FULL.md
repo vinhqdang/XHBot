@@ -73,3 +73,51 @@ Escaped payload in %, `recal5`; differences in points with 95% intervals.
   `adv` leaves 0.0% and `aug_all` 0.7%; in Honduras 31.5% and 21.2%.
 - The strategies left out in training are of the same family (added retweets), so H3 does not show transfer to other behaviour.
 - With the fixed threshold hiding makes `multi` flag 38.7% of genuine accounts in Honduras (5.3% clean) but 6.2% in UAE.
+
+# Comparison with methods published in 2026 (written before any of them was run on these data)
+
+This extension was added after the outcome above was known, so the seeds, attacks and measures are not chosen blind; they are kept
+exactly as they were. Nothing below was changed after seeing results unless a dated note says so.
+
+## Which methods
+Included if (1) published or posted in 2026; (2) the input exists here: ties, times and public profile fields, no text; (3) the paper gives
+enough detail to write the method; (4) one method per mechanism. All are reimplementations from the papers.
+
+| Name | Paper | Mechanism |
+|---|---|---|
+| `mps` | MPS-Bot, WWW 2026, 10.1145/3774904.3792485 | messages over triangles, attention over networks |
+| `rem` | ReMiBot, IEEE TCSS 2026, 10.1109/TCSS.2026.3748954 | learned tie reliability, clean and mismatch branches |
+| `otp` | OTPCL, KDD 2026, 10.1145/3770855.3818069 | contrastive loss, optimal-transport pseudo-labels, removal of cross-class ties |
+| `tam` | Iannucci et al., ICWSM 2026, 10.1609/icwsm.v20i1.42682 | time-aware collaboration weights, multiplex communities |
+| `nul` | Silva et al., arXiv 2610.17533 (preprint) | null model for activity and popularity, products of p-values |
+| `adv` | BotVA, IJCAI 2026 (already run) | adversarial ties |
+
+Left out: CSC (CIKM 2026) and Ariyarathne et al. (WebSci 2026) need text or full action sequences; HEDGE (TIFS 2026) has a reliability gate, the
+mechanism of `rem`; TS-AGA is dated 2027; Iannucci et al. arXiv 2610.37970 is by the authors of `tam` and is a preprint without a rule for single accounts.
+
+## How they are run
+- Same split, labels, five networks, attacks and thresholds as the other detectors. Graph detectors are trained on clean data and applied
+  to the changed networks. `tam` and `nul` have no training; they are computed again on the changed records.
+- `mps`: equations (3) to (9), (11). The triangle step is linear, so it is computed exactly as (I + D^-1 T)/3 with T_ij the number of triangles
+  that contain i and j and D_i the number of triangles at i. Accounts without a triangle use a linear map of their own features.
+- `rem`: the dual-branch model of paper 2 (equations (3) to (18)). In training at most 15 ties per account and network are drawn at each epoch; scoring uses all.
+- `otp`: the five-network model `multi` as backbone, two stages. The first stage gives pseudo-labels on the network being scored, which is purified
+  before the second stage scores it. Regularisation and cut-off are chosen on validation accounts as in the paper.
+- `tam`: five action types (retweeted tweet, retweeted account, hashtag, mention, reply), equation (2), decay chosen per type by modularity on clean data,
+  Leiden on the multiplex. The paper returns groups. The score of an account is the share of operation accounts among the training accounts in its group
+  (one prior genuine and one prior operation account, weighted by class share), ties broken by its weight inside the group. This use of labels is ours and favours `tam`.
+- `nul`: retweeted tweets and hashtags of original tweets (URLs are not in our record tables), TF-IDF cosine, null distributions by activity,
+  p = (1+b)/(1+B), product over indicators and partners. Activities are grouped in logarithmic bins.
+- Items used by more than 100 accounts are dropped in `tam`, as in the five networks; not in `nul`, whose null model handles popularity.
+- **Time of a cover retweet:** time of the copied retweet plus a uniform delay of 0 to 24 hours.
+- **Settings:** for `mps`, `rem`, `otp` two settings are compared on seeds 900 to 902, those of the paper and those of this study; for `nul` the
+  minimum activity (10 as in the paper, or 3) and the account rule (product or degree). The lower mean escaped payload (`recal5`) over
+  clean and the cover attacks of the pilot (`random`, `mid`, `shadow`), mean of both populations, is kept. This favours the published methods.
+- `mps_aug` and `rem_aug`: the same two models trained with the six hiding copies of `aug_all`.
+
+## Hypotheses (seeds 1000 to 1009, `recal5`, both populations required)
+- **H6** Hiding is not a weakness of our simple model only: for each of `mps`, `rem`, `otp`, `tam`, `nul` escaped payload rises by at least 10 points from clean to
+  `shadow` 2, lower limit above 0. Reported method by method.
+- **H7** `aug_all` has a lower escaped payload under `shadow` 2 than the best of the six published methods in that population (best by mean, which favours them), interval below 0.
+- **H8** Training on hiding accounts helps the published models as well: `mps_aug` and `rem_aug` remove at least half of the rise of `mps` and `rem`.
+Clean performance is reported for all, including where a published method is better than ours.

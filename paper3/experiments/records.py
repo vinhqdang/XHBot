@@ -11,6 +11,7 @@ match on). The output .npz holds integer indexes only, no ids or text:
   hoff, hidx                         hashtag CSR per record (global hashtag index)
   moff, midx                         mention CSR per record, kept accounts only; the one retweet-author
                                      mention of a retweet is already removed, as in build_io
+  time                               posting time of each record, ms since epoch (nan if missing)
   n_items, n_tags                    index ranges used by build_io's unique codes
 build_layers(rec, seed) rebuilds the five layers (src, tgt) with build_io's rules.
 """
@@ -120,6 +121,7 @@ def select(S, uids, items, tags, min_tweets=5, campaign_min=10):
         "acc": newid[acc[sel]], "rtu": rtu_k[sel], "item": rtt[sel], "reply": rep_k[sel],
         "hoff": hoff, "hidx": hidx.astype(np.int64), "moff": moff, "midx": midx.astype(np.int64),
         "n_items": np.int64(len(items)), "n_tags": np.int64(len(tags)),
+        "time": tm[sel],
     }
     stats = {"K": K, "bot": int(y.sum()), "human": int(K - y.sum()), "records": rs,
              "mentions_removed_retweet_author": int(drop.sum())}
