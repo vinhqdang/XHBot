@@ -51,3 +51,25 @@ Two errors made the generator too weak, which would have favoured `aug_*` in H4.
   to choose. Candidates are now filled up to 256 with random genuine training accounts. BotVA uses two-step neighbours only.
 The choice of k above used the faulty code and is void. k is chosen again by the same rule, seeds 900 to 902, and `adv` is run separately
 from the other detectors, which do not depend on it.
+
+Second choice of k, same rule: Honduras 16.2 / 15.6 / 16.6 and UAE 24.5 / 24.1 / 21.8 for k = 8 / 32 / 128, so k = 128.
+
+## Outcome of the full run (seeds 1000 to 1009; `records/full_*`)
+Escaped payload in %, `recal5`; differences in points with 95% intervals.
+
+| | Honduras | UAE | supported |
+|---|---|---|---|
+| H1 `multi`, `shadow` 2 minus clean | 35.0 [29.2, 40.8] | 63.8 [59.5, 68.2] | yes |
+| H2 escaped payload minus accounts missed | 16.0 [11.6, 20.4] | 37.2 [33.7, 40.7] | yes |
+| same under `flat` 2 | 2.3 [-1.4, 5.9] | 4.3 [2.4, 6.1] | below 5 points in both |
+| H3 share of the rise removed by `aug_no_shadow` | 0.58 | 0.98 | yes |
+| H4 `aug_all` minus `adv`, `shadow` 2 | -13.1 [-18.9, -7.3] | -42.6 [-46.8, -38.5] | no direction was predicted |
+| H5 `multi`, `edge` 2 minus `shadow` 2 | -5.2 [-10.8, 0.4] | -31.1 [-40.4, -21.8] | no, UAE only |
+
+- H2 comes mainly from heavy accounts hiding more: with the same budget for every account most of the gap is gone.
+- `aug_all` costs 4.5 points of escaped payload on clean Honduras data (3.4 to 7.9), nothing in UAE.
+- At 1% false positives (`recal1`) `aug_all` still lets 29.4% (Honduras) and 45.0% (UAE) escape under `shadow` 2.
+- `adv` learns direct ties and `aug_*` learns changed behaviour, so H4 also compares what they were trained on. Under `edge` 2 in UAE
+  `adv` leaves 0.0% and `aug_all` 0.7%; in Honduras 31.5% and 21.2%.
+- The strategies left out in training are of the same family (added retweets), so H3 does not show transfer to other behaviour.
+- With the fixed threshold hiding makes `multi` flag 38.7% of genuine accounts in Honduras (5.3% clean) but 6.2% in UAE.
