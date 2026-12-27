@@ -140,8 +140,8 @@ mechanism of `rem`; TS-AGA is dated 2027; Iannucci et al. arXiv 2610.37970 is by
   - `nul10v` 16.0 | 5.8 is kept over `nul3v` 16.5 | 8.6 and the four variants without labels (60.8 to 83.5 | 82.5 to 95.4). `vote` is an addition of this
     study, so the best variant of the paper itself, `nul10p` 60.8 | 85.4, is reported next to it.
   - `tam` 49.9 | 6.3 has one setting. `tam_f`, the attacker who also hides in time, gives 77.6 | 56.3.
-  - `rem` and `rem_p`: two UAE seeds are still running; the choice is added here before their full run.
-  H6 and H7 use the chosen rows `mps`, `otp_s1`, `nul10v`, `tam` and the chosen `rem`. The rows `otp`, `nul10p` and `tam_f` are descriptive.
+  - `rem_p` 55.9 | 37.0 (mean 46.5) is kept over `rem` 51.5 | 44.0 (mean 47.8). Added before any full run of ReMiBot.
+  H6 and H7 use the chosen rows `mps`, `otp_s1`, `nul10v`, `tam` and `rem_p`; H8 uses `mps_aug` and `rem_p_aug`. The rows `otp`, `nul10p` and `tam_f` are descriptive.
 
 ## Hypotheses (seeds 1000 to 1009, `recal5`, both populations required)
 - **H6** Hiding is not a weakness of our simple model only: for each of `mps`, `rem`, `otp`, `tam`, `nul` escaped payload rises by at least 10 points from clean to
