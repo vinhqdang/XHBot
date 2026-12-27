@@ -115,6 +115,14 @@ mechanism of `rem`; TS-AGA is dated 2027; Iannucci et al. arXiv 2610.37970 is by
   clean and the cover attacks of the pilot (`random`, `mid`, `shadow`), mean of both populations, is kept. This favours the published methods.
 - `mps_aug` and `rem_aug`: the same two models trained with the six hiding copies of `aug_all`.
 
+- **Added after the clean data only, before any attack was scored:** on clean UAE data the account rules of `nul` are at chance (AUC 0.52 and 0.49,
+  seed 900): genuine accounts there also share far more than chance. An independent check found the p-values calibrated over all pairs of shuffled data
+  (4.7% and 6.0% below 0.05). A third rule, `vote`, is therefore offered in the choice of settings: evidence from training operation partners against
+  training genuine partners, as for `tam`. It is ours, uses labels and favours `nul`.
+
+- **Also before any attack was scored:** the paper of `otp` gives no learning rate, width, temperature or loss weights. The two settings compared for
+  it are those of this study with contrastive weight 0.5 or 0.1 (temperature 0.5, minimum pseudo-label weight 0.5).
+
 ## Hypotheses (seeds 1000 to 1009, `recal5`, both populations required)
 - **H6** Hiding is not a weakness of our simple model only: for each of `mps`, `rem`, `otp`, `tam`, `nul` escaped payload rises by at least 10 points from clean to
   `shadow` 2, lower limit above 0. Reported method by method.

@@ -108,8 +108,9 @@ def take(rec, keep):
     """Record table restricted to keep (bool over records)."""
     hl, ml = np.diff(rec["hoff"]), np.diff(rec["moff"])
     out = dict(rec)
-    for k in ("acc", "rtu", "item", "reply"):
-        out[k] = rec[k][keep]
+    for k in ("acc", "rtu", "item", "reply", "time"):
+        if k in rec:
+            out[k] = rec[k][keep]
     out["hidx"] = rec["hidx"][np.repeat(keep, hl)]
     out["hoff"] = np.r_[0, np.cumsum(hl[keep])].astype(np.int64)
     out["midx"] = rec["midx"][np.repeat(keep, ml)]

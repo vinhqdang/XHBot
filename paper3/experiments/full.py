@@ -33,6 +33,14 @@ M = P.M
 C_LIST, MID_LO, MID_HI = P.C_LIST, P.MID_LO, P.MID_HI
 DETECTORS = ("mlp", "sage_rt", "sage_crt", "multi", "aug_all", "aug_no_random", "aug_no_mid", "aug_no_shadow",
              "adv", "sim")
+# Methods published in 2026 (sota_nets.py, sota_records.py). Suffix _p: settings of the paper; default: settings of this study.
+# nul: minimum activity 10 or 3, account rule product (p),
+# degree (d) or vote with training labels (v).
+S_NETS = ("mps", "mps_p", "rem", "rem_p", "otp", "otp_p", "mps_aug", "mps_p_aug", "rem_aug", "rem_p_aug")
+S_NUL = ("nul10p", "nul10d", "nul10v", "nul3p", "nul3d", "nul3v")
+S_RECS = ("tam",) + S_NUL
+EXTRA = S_NETS + S_RECS
+UNSUP = ("sim",) + S_RECS          # no decision limit of their own: clean macro-F1 uses the 5% threshold
 KIND = {"mlp": "mlp", "sage_rt": "sage", "sage_crt": "sage", "multi": "multi", "adv": "multi", "sim": None,
         "aug_all": "multi", "aug_no_random": "multi", "aug_no_mid": "multi", "aug_no_shadow": "multi"}
 COPY_STRATS = ("random", "random", "mid", "mid", "shadow", "shadow")
@@ -43,6 +51,7 @@ ATTACKS = ([("clean", 0.0)] + [(s, c) for s in ("random", "mid", "shadow", "targ
            + [("edge", c) for c in C_LIST])
 PART_SHARE = {"part25": 0.25, "part50": 0.5}
 ADV_CAND, ADV_HID, ADV_LR, ADV_BIDIR, ADV_TAU = 256, 64, 0.01, 0.10, 1.0
+COVER_DELAY_MIN = 24 * 60          # a cover retweet is posted 0 to 24 hours after the copied one (whole minutes)
 SHARED = ("mlp", "sage_rt", "sage_crt", "multi", "sim")   # detectors that the pilot also ran
 
 
@@ -129,6 +138,31 @@ def make_copy(rec, seed, k, strat, tr_op, n_pay, pool_tr, mid, K):
     info.update({"strategy": strat, "c": float(c), "attackers": int(half.size), "mid": [int(x) for x in mid],
                  "half": half, "new_acc": rk["acc"][rec["acc"].size:]})
     return nets, info
+
+
+def add_times(rec, rec_a, src, seed):
+    """Posting times of the cover retweets: time of the copied record plus a uniform delay, whole minutes as in the data."""
+    if "time" in rec:
+        d = np.random.default_rng([seed, 910, src.size]).integers(0, COVER_DELAY_MIN + 1, src.size)
+        rec_a["time"] = np.r_[rec["time"], rec["time"][src] + 60000.0 * d]
+
+
+class NetView:
+    """Training copies for sota_nets: the entries, or the triangle operators (built once, kept)."""
+
+    def __init__(self, nets, make=None):
+        self.nets, self.make, self.done = nets, make, {}
+
+    def __len__(self):
+        return len(self.nets)
+
+    def __getitem__(self, i):
+        if i not in self.done:
+            n = [(r.astype(np.int64), s.astype(np.int64)) for r, s in self.nets[i]]
+            if self.make is None:
+                return n
+            self.done[i] = self.make(n)
+        return self.done[i]
 
 
 class CopyView:
@@ -365,10 +399,11 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--k", type=int)
     ap.add_argument("--only")
+    ap.add_argument("--attacks", help="comma-separated attack names (default: all)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     req = DETECTORS if a.only is None else tuple(a.only.split(","))
-    bad = set(req) - set(DETECTORS)
+    bad = set(req) - set(DETECTORS) - set(EXTRA)
     if bad:
         ap.error(f"unknown detectors {sorted(bad)}")
     if "adv" in req and a.k is None:
@@ -411,7 +446,7 @@ def main():
     base = P.multi_graph(NET, K)
 
     copy_nets, copy_info = [], []
-    if need & set(AUG):
+    if need & (set(AUG) | {n for n in S_NETS if n.endswith("_aug")}):
         share = gen_tr.size / gen_all.size
         mid = (max(1, round(MID_LO * share)), round(MID_HI * share))
         for k, strat in enumerate(COPY_STRATS):
@@ -457,6 +492,30 @@ def main():
             log(f"adv: last losses (detector, -generator) {adv_info['last_loss_det_gen']}, "
                 f"best validation macro-F1 {adv_info['best_val_f1']:.4f}")
             del ties
+    if need & set(EXTRA):
+        import sota_nets as SN
+        import sota_records as SR
+    want_mps = any(n.startswith("mps") for n in need)
+    tri0 = SN.tri_ops(NET, K) if want_mps else None
+    tri_copies = NetView(copy_nets, lambda n: SN.tri_ops(n, K))
+    snets = {}
+    for name in [n for n in S_NETS if n in need]:
+        with TT("train_" + name):
+            cfg = "paper" if "_p" in name else "study"
+            aug = name.endswith("_aug")
+            if name.startswith("mps"):
+                snets[name] = SN.fit_mps(X, y, tr, va, tri0, seed, cfg, tri_copies if aug else None)
+            elif name.startswith("rem"):
+                snets[name] = SN.fit_rem(X, y, tr, va, NET, seed, cfg, NetView(copy_nets) if aug else None)
+            else:
+                snets[name] = SN.fit_otp(X, y, tr, va, NET, K, seed, cfg)
+        log(f"trained {name} {TT['train_' + name]:.0f} s")
+    del tri_copies
+    betas = None
+    if "tam" in need:
+        with TT("tam_betas"):
+            betas = SR.tam_betas(rec)
+        log(f"tam decay rates per hour {betas}")
     copy_store_mb = sum(r.nbytes + s.nbytes for nets_k in copy_nets for r, s in nets_k) / 2 ** 20
 
     def scores(NET_a, ops_a, rec_a, sim_ok):
@@ -467,6 +526,26 @@ def main():
             out[name] = P.score(kind, net, X, g)
         if "sim" in req:
             out["sim"] = P.sim_score(rec_a) if sim_ok else None
+        tri = None
+        for name, net in snets.items():
+            with TT("score_" + name):
+                if name.startswith("mps"):
+                    tri = SN.tri_ops(NET_a, K) if tri is None else tri
+                    out[name] = SN.score_mps(net, X, tri)
+                elif name.startswith("rem"):
+                    out[name] = SN.score_rem(net, X, NET_a)
+                else:
+                    out[name] = SN.score_otp(net, X, NET_a, K)
+        if "tam" in req:
+            with TT("score_tam"):
+                out["tam"] = SR.tam_score(rec_a, betas, y, tr, seed) if sim_ok else None
+        for m_ in (10, 3):
+            names = [n for n in S_NUL if n in req and n.startswith(f"nul{m_}")]
+            if names:
+                with TT(f"score_nul{m_}"):
+                    r_ = SR.nul_scores(rec_a, m_, seed, y, tr) if sim_ok else None
+                for n in names:
+                    out[n] = None if r_ is None else r_[{"p": "product", "d": "degree", "v": "vote"}[n[-1]]]
         return out
 
     with TT("score_clean"):
@@ -476,7 +555,7 @@ def main():
     for n, s in S0.items():
         if s is None:
             continue
-        dec = s > (thr["sim"]["fpr5"] if n == "sim" else 0.0)
+        dec = s > (thr[n]["fpr5"] if n in UNSUP else 0.0)
         f1c[n] = f1_score(y[te], dec[te], average="macro")
     rank = rank_pool[np.argsort(S0["multi"][rank_pool], kind="stable")]
     if ST:
@@ -485,7 +564,10 @@ def main():
 
     rows = []
     fh = open(a.out + ".partial", "w")
+    keep = None if a.attacks is None else set(a.attacks.split(","))
     for aname, s in ATTACKS:
+        if keep is not None and aname not in keep:
+            continue
         tag = f"{aname}@{s}"
         rng = np.random.default_rng([seed, zlib.crc32(aname.encode()), int(round(s * 100))])
         H = np.zeros(0, np.int64)
@@ -516,6 +598,7 @@ def main():
                     kper = np.ceil(s * n_pay[H]).astype(np.int64)
                 strat = "shadow" if aname in ("flat", "shadow") or aname in PART_SHARE else aname  # random, mid, target
                 rec_a, info = cover(rec, strat, kper, H, pool_all, rng, rank=rank)
+                add_times(rec, rec_a, info["src"], seed)
                 L_a = P.build_layers(rec_a, seed)
                 NET_a = P.networks(L_a, K)
             if aname != "clean":
@@ -562,7 +645,7 @@ def main():
         with TT("score_attack"):
             Sa = scores(NET_a, ops_a, rec_a, aname != "edge")
         for det in req:
-            if det not in nets and det != "sim":
+            if det not in nets and det != "sim" and det not in EXTRA:
                 continue
             sc = Sa.get(det)
             row = {"pop": a.pop, "seed": seed, "detector": det, "attack": aname, "strength": s,
