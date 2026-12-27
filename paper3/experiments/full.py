@@ -411,6 +411,8 @@ def main():
     ap.add_argument("--k", type=int)
     ap.add_argument("--only")
     ap.add_argument("--attacks", help="comma-separated attack names (default: all)")
+    ap.add_argument("--cache", help="directory of trained S_NETS models: reused if present, written otherwise. Finished "
+                    "attacks in OUT.partial are then kept as well. Empty it when the code or data change.")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     req = DETECTORS if a.only is None else tuple(a.only.split(","))
@@ -511,6 +513,11 @@ def main():
     tri_copies = NetView(copy_nets, lambda n: SN.tri_ops(n, K))
     snets = {}
     for name in [n for n in S_NETS if not n.endswith("_s1") and (n in need or n + "_s1" in need)]:
+        saved = os.path.join(a.cache, f"{a.pop}_{seed}_{name}.pt") if a.cache else None
+        if saved and os.path.exists(saved):
+            snets[name] = torch.load(saved, weights_only=False)
+            log(f"loaded {name}")
+            continue
         with TT("train_" + name):
             cfg = "paper" if "_p" in name else "study"
             aug = name.endswith("_aug")
@@ -520,6 +527,9 @@ def main():
                 snets[name] = SN.fit_rem(X, y, tr, va, NET, seed, cfg, NetView(copy_nets) if aug else None)
             else:
                 snets[name] = SN.fit_otp(X, y, tr, va, NET, K, seed, cfg)
+        if saved:
+            torch.save(snets[name], saved + ".tmp")
+            os.replace(saved + ".tmp", saved)
         log(f"trained {name} {TT['train_' + name]:.0f} s")
     del tri_copies
     betas = None
@@ -580,10 +590,24 @@ def main():
         assert pool_all[rank].all() and (n_pay[rank] >= 0).all()
 
     rows = []
-    fh = open(a.out + ".partial", "w")
+    old = {}
+    if a.cache and os.path.exists(a.out + ".partial"):
+        for line in open(a.out + ".partial"):
+            if line.endswith("\n"):
+                r = json.loads(line)
+                old.setdefault((r["attack"], r["strength"]), {})[r["detector"]] = r
+    fh = open(a.out + ".partial.new", "w")
+    for k_, got in list(old.items()):
+        if set(got) == set(req):
+            rows += [got[det] for det in req]
+            fh.write("".join(json.dumps(got[det]) + "\n" for det in req))
+        else:
+            del old[k_]
+    fh.flush()
+    os.replace(a.out + ".partial.new", a.out + ".partial")
     keep = None if a.attacks is None else set(a.attacks.split(","))
     for aname, s in ATTACKS:
-        if keep is not None and aname not in keep:
+        if keep is not None and aname not in keep or (aname, s) in old:
             continue
         tag = f"{aname}@{s}"
         rng = np.random.default_rng([seed, zlib.crc32(aname.encode()), int(round(s * 100))])

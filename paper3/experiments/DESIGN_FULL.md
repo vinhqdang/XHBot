@@ -132,6 +132,16 @@ mechanism of `rem`; TS-AGA is dated 2027; Iannucci et al. arXiv 2610.37970 is by
   4. The prior in `tam` and `vote` is one account split by class share, so that no evidence gives 0.5; accounts without evidence are ordered at random.
   Known and kept: `rem` is trained on at most 15 ties per account and network but scored on all; averaging sampled draws would lower its clean escaped
   payload in Honduras (5.4% to 1.8%) and leaves `shadow` 2 unchanged (63.5% and 63.6%, seed 900).
+- **Settings chosen** (seeds 900 to 902, mean `recal5` escaped payload over the ten conditions of the rule, Honduras | UAE, lower is better;
+  written before seeds 1000 to 1009 were run):
+  - `mps` 56.0 | 8.8 is kept over `mps_p` 59.8 | 8.8.
+  - `otp_s1` 21.5 | 28.4 is kept over `otp_p_s1` 22.9 | 31.1, `otp_p` 38.8 | 75.7 and `otp` 39.5 | 76.3. The first stage alone is not the published
+    method, so the full method `otp` is reported next to it.
+  - `nul10v` 16.0 | 5.8 is kept over `nul3v` 16.5 | 8.6 and the four variants without labels (60.8 to 83.5 | 82.5 to 95.4). `vote` is an addition of this
+    study, so the best variant of the paper itself, `nul10p` 60.8 | 85.4, is reported next to it.
+  - `tam` 49.9 | 6.3 has one setting. `tam_f`, the attacker who also hides in time, gives 77.6 | 56.3.
+  - `rem` and `rem_p`: two UAE seeds are still running; the choice is added here before their full run.
+  H6 and H7 use the chosen rows `mps`, `otp_s1`, `nul10v`, `tam` and the chosen `rem`. The rows `otp`, `nul10p` and `tam_f` are descriptive.
 
 ## Hypotheses (seeds 1000 to 1009, `recal5`, both populations required)
 - **H6** Hiding is not a weakness of our simple model only: for each of `mps`, `rem`, `otp`, `tam`, `nul` escaped payload rises by at least 10 points from clean to
