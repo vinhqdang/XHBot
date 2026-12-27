@@ -16,9 +16,12 @@ passages relevant to the question were read, not the whole paper.
 | La Gatta et al., arXiv 2603.23796 (agent from Kumar et al., WWW 2025) | read | Reinforcement-learning bots trade influence against suspension on an experimental platform of 305 accounts | Detector is a random forest on account features; not measured on real operations |
 | BotVA (IJCAI 2026), BoCloak (2602.00318) | read for paper 2 | Added ties fool graph detectors; BotVA trains against them | Ties are edited directly; the actions that would create them and the content pushed are not modelled |
 | Abdulla et al., arXiv 2612.07266 | read for paper 2 | Budgeted insertion of engagement against misinformation classifiers | Attacks the classifier of a news item, not the detector of accounts |
-| Null model with several indicators (2610.17533), time windows (2609.21959), penetration in recommenders (2607.15114) | abstract only | Detection and measurement of coordination | To be read before the manuscript is written |
+| Silva et al., arXiv 2610.17533 | read in full | Null model conditioned on activity and popularity, several indicators, nine operations, UAE included | No accounts that respond to detection |
+| Panayiotou et al., arXiv 2609.21959 | read in full | Length and stride of the time window, 14 operations, UAE included | No evasion. Our networks use no time window; stated as a limitation |
+| Li et al., arXiv 2607.15114 | read in full | Reach of coordinated content in simulated recommenders | No detector of accounts; adaptive campaigns are stated as not covered |
+| Ariyarathne et al., WebSci 2026 (arXiv 2603.03128) | abstract | Amount of behaviour change as a detection signal | Does not simulate evasion or count content, as far as the abstract shows |
 
-## Gap that the pilot tests
+## Gap that the paper tests
 
 1. Hiding is modelled as **actions** (extra retweets, or fewer pushed retweets). All networks are rebuilt from
    the changed activity. The studies above that add ties edit the network directly.
@@ -33,3 +36,5 @@ effect of removing accounts.
 
 Paper 2 asks when neighbour averaging separates the classes, with theorems on the camouflage ratio. Paper 3
 has no theorem, uses tweet-level records that paper 2 does not use, and measures content. It cites paper 2.
+
+The searches were repeated on 27 December 2026 before writing, with the same outcome. Manuscript: `manuscript/hiding.tex`.
