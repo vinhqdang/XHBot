@@ -32,8 +32,9 @@ import build_io as B  # noqa: E402
 MAX_ITEM, TOPK, CHUNK = 100, 50, 10000
 
 
-def select(S, uids, items, tags, min_tweets=5, campaign_min=10):
-    """Account filtering of build_io.main (campaign match on). Returns (rec, stats)."""
+def select(S, uids, items, tags, min_tweets=5, campaign_min=10, match=True):
+    """Account filtering of build_io.main (campaign match on). Returns (rec, stats).
+    match=False keeps every account with min_tweets tweets, without the hashtag filter."""
     N, R = len(uids), len(S.acc)
     acc, cls = B.nd(S.acc, np.int64), B.nd(S.cls, np.int8)
     tm, fol, fng, cre = (B.nd(S.time, np.float64), B.nd(S.fol, np.float64),
@@ -65,7 +66,7 @@ def select(S, uids, items, tags, min_tweets=5, campaign_min=10):
     rec_camp[pr[camp_tag[ph]]] = True
     acc_camp = np.zeros(N, dtype=bool)
     acc_camp[acc[rec_camp]] = True
-    base = m2 & acc_camp
+    base = m2 & acc_camp if match else m2
 
     valid = np.isfinite(tm) & np.isfinite(fol) & np.isfinite(fng) & np.isfinite(cre)
     vidx = np.nonzero(valid)[0]
@@ -177,12 +178,13 @@ def main():
     ap.add_argument("--good", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--check", help="reference build_io .npz: compare layers, X, y and amp exactly")
+    ap.add_argument("--no-match", action="store_true", help="skip the campaign hashtag filter")
     args = ap.parse_args()
     t0 = time.time()
     st = Counter()
     S, uids, items, tags = B.ingest([(args.bad, B.CLS_BAD), (args.good, B.CLS_GOOD)], st, "user_tweet")
     t1 = time.time()
-    rec, stats = select(S, uids, items, tags)
+    rec, stats = select(S, uids, items, tags, match=not args.no_match)
     del S, uids
     t2 = time.time()
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

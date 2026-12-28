@@ -1,0 +1,203 @@
+detectors: ['adv', 'aug_all', 'aug_no_mid', 'aug_no_random', 'aug_no_shadow', 'mlp', 'mps', 'mps_aug', 'multi', 'nul10p', 'nul10v', 'otp', 'otp_s1', 'rem_p', 'rem_p_aug', 'sage_crt', 'sage_rt', 'sim', 'tam', 'tam_f']
+
+== recal5: points, mean [95% CI] | zero: p, Holm | margin: p, Holm
+hond H1 rise of Multi                                   35.0 [  29.2,  40.8] | 0.0000 0.0000 | >15  0.0000 0.0002
+hond H2 escaped minus accounts missed                   16.0 [  11.6,  20.4] | 0.0000 0.0003 | >5   0.0002 0.0022
+hond H3 removed minus half of the rise (no shadow)       2.9 [  -0.9,   6.8] | 0.1139 0.2278 | >0   0.0569 0.2278
+hond H4 Adv minus Aug                                   13.1 [   7.3,  18.9] | 0.0006 0.0051 | >0   0.0006 0.0069
+hond H5 cover minus added links (abs. margin 10)         5.2 [  -0.4,  10.8] | 0.0667 0.2002 | >10  1.0000 1.0000
+hond H6 rise of MPS                                     65.7 [  61.5,  69.9] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of ReMi                                    50.6 [  46.5,  54.7] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of OTP-1                                   32.8 [  27.6,  38.0] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of Time                                    70.0 [  63.5,  76.4] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of Null-V                                   3.6 [   1.9,   5.3] | 0.0009 0.0057 | >10  1.0000 1.0000
+hond H7 MPS minus Aug                                   55.6 [  48.5,  62.6] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 ReMi minus Aug                                  46.4 [  40.4,  52.4] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 OTP-1 minus Aug                                 22.3 [  15.0,  29.6] | 0.0001 0.0008 | >0   0.0000 0.0006
+hond H7 Time minus Aug                                  62.6 [  55.6,  69.6] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 Null-V minus Aug                                 5.8 [   0.7,  10.8] | 0.0290 0.1159 | >0   0.0145 0.0724
+hond H7 Adv minus Aug                                   13.1 [   7.3,  18.9] | 0.0006 0.0051 | >0   0.0003 0.0038
+hond H8 MPS: removed minus half of the rise             11.7 [   5.3,  18.1] | 0.0026 0.0128 | >0   0.0013 0.0103
+hond H8 ReMi: removed minus half of the rise            12.9 [   9.1,  16.6] | 0.0000 0.0004 | >0   0.0000 0.0002
+uae  H1 rise of Multi                                   63.8 [  59.5,  68.2] | 0.0000 0.0000 | >15  0.0000 0.0000
+uae  H2 escaped minus accounts missed                   37.2 [  33.7,  40.7] | 0.0000 0.0000 | >5   0.0000 0.0000
+uae  H3 removed minus half of the rise (no shadow)      30.5 [  28.1,  33.0] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H4 Adv minus Aug                                   42.6 [  38.5,  46.8] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H5 cover minus added links (abs. margin 10)        31.1 [  21.8,  40.4] | 0.0000 0.0005 | >10  0.0006 0.0069
+uae  H6 rise of MPS                                     24.3 [  15.9,  32.7] | 0.0001 0.0012 | >10  0.0020 0.0137
+uae  H6 rise of ReMi                                    78.0 [  74.6,  81.4] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of OTP-1                                   66.2 [  59.4,  73.0] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of Time                                    14.5 [  11.1,  17.8] | 0.0000 0.0001 | >10  0.0070 0.0419
+uae  H6 rise of Null-V                                  12.1 [  11.0,  13.2] | 0.0000 0.0000 | >10  0.0010 0.0094
+uae  H7 MPS minus Aug                                   22.9 [  14.1,  31.6] | 0.0002 0.0023 | >0   0.0001 0.0017
+uae  H7 ReMi minus Aug                                  76.7 [  72.5,  80.9] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 OTP-1 minus Aug                                 64.8 [  58.1,  71.6] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 Time minus Aug                                  14.1 [  10.6,  17.6] | 0.0000 0.0001 | >0   0.0000 0.0001
+uae  H7 Null-V minus Aug                                12.9 [  11.3,  14.5] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 Adv minus Aug                                   42.6 [  38.5,  46.8] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H8 MPS: removed minus half of the rise             10.7 [   6.4,  14.9] | 0.0003 0.0028 | >0   0.0002 0.0022
+uae  H8 ReMi: removed minus half of the rise             2.9 [  -2.6,   8.3] | 0.2639 0.2639 | >0   0.1320 0.3959
+
+== fpr5: points, mean [95% CI] | zero: p, Holm | margin: p, Holm
+hond H1 rise of Multi                                    8.6 [   1.0,  16.3] | 0.0311 0.1865 | >15  0.9539 1.0000
+hond H2 escaped minus accounts missed                    7.7 [   1.2,  14.2] | 0.0254 0.1776 | >5   0.1867 1.0000
+hond H3 removed minus half of the rise (no shadow)      -2.2 [  -6.7,   2.3] | 0.3017 1.0000 | >0   0.8492 1.0000
+hond H4 Adv minus Aug                                   -1.4 [ -10.4,   7.6] | 0.7391 1.0000 | >0   1.0000 1.0000
+hond H5 cover minus added links (abs. margin 10)        21.4 [  16.9,  25.9] | 0.0000 0.0000 | >10  0.0003 0.0049
+hond H6 rise of MPS                                     62.9 [  56.8,  69.0] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of ReMi                                    40.6 [  29.6,  51.7] | 0.0000 0.0003 | >10  0.0001 0.0015
+hond H6 rise of OTP-1                                    4.1 [  -1.6,   9.8] | 0.1415 0.7074 | >10  0.9777 1.0000
+hond H6 rise of Time                                    38.9 [  31.3,  46.4] | 0.0000 0.0000 | >10  0.0000 0.0001
+hond H6 rise of Null-V                                   2.0 [   1.3,   2.6] | 0.0001 0.0014 | >10  1.0000 1.0000
+hond H7 MPS minus Aug                                   58.4 [  49.4,  67.3] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 ReMi minus Aug                                  42.0 [  31.8,  52.2] | 0.0000 0.0001 | >0   0.0000 0.0001
+hond H7 OTP-1 minus Aug                                 -0.8 [  -5.3,   3.6] | 0.6865 1.0000 | >0   0.6567 1.0000
+hond H7 Time minus Aug                                  37.1 [  30.2,  44.0] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 Null-V minus Aug                                 9.7 [   3.9,  15.5] | 0.0042 0.0334 | >0   0.0021 0.0250
+hond H7 Adv minus Aug                                   -1.4 [ -10.4,   7.6] | 0.7391 1.0000 | >0   0.6305 1.0000
+hond H8 MPS: removed minus half of the rise             18.9 [  10.9,  27.0] | 0.0005 0.0061 | >0   0.0002 0.0042
+hond H8 ReMi: removed minus half of the rise            11.8 [   7.3,  16.3] | 0.0002 0.0034 | >0   0.0001 0.0022
+uae  H1 rise of Multi                                   58.4 [  53.2,  63.5] | 0.0000 0.0000 | >15  0.0000 0.0000
+uae  H2 escaped minus accounts missed                   34.3 [  30.0,  38.6] | 0.0000 0.0000 | >5   0.0000 0.0000
+uae  H3 removed minus half of the rise (no shadow)      28.5 [  25.7,  31.2] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H4 Adv minus Aug                                   38.0 [  34.2,  41.9] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H5 cover minus added links (abs. margin 10)        25.5 [  15.6,  35.4] | 0.0003 0.0036 | >10  0.0064 0.0704
+uae  H6 rise of MPS                                     17.5 [   9.8,  25.3] | 0.0006 0.0078 | >10  0.0280 0.2520
+uae  H6 rise of ReMi                                    74.8 [  70.4,  79.2] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of OTP-1                                   62.4 [  54.2,  70.6] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of Time                                    14.1 [  10.6,  17.6] | 0.0000 0.0001 | >10  0.0128 0.1282
+uae  H6 rise of Null-V                                  12.1 [  11.0,  13.2] | 0.0000 0.0000 | >10  0.0010 0.0146
+uae  H7 MPS minus Aug                                   16.9 [   9.1,  24.6] | 0.0008 0.0088 | >0   0.0004 0.0064
+uae  H7 ReMi minus Aug                                  74.2 [  69.5,  78.8] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 OTP-1 minus Aug                                 61.8 [  53.6,  69.9] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 Time minus Aug                                  14.5 [  10.9,  18.1] | 0.0000 0.0001 | >0   0.0000 0.0001
+uae  H7 Null-V minus Aug                                13.6 [  12.3,  14.9] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 Adv minus Aug                                   38.0 [  34.2,  41.9] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H8 MPS: removed minus half of the rise              7.7 [   3.8,  11.5] | 0.0016 0.0157 | >0   0.0008 0.0117
+uae  H8 ReMi: removed minus half of the rise            11.7 [   5.0,  18.5] | 0.0035 0.0312 | >0   0.0017 0.0225
+
+== recal1: points, mean [95% CI] | zero: p, Holm | margin: p, Holm
+hond H1 rise of Multi                                   47.4 [  40.1,  54.6] | 0.0000 0.0000 | >15  0.0000 0.0000
+hond H2 escaped minus accounts missed                   14.2 [  10.5,  17.8] | 0.0000 0.0002 | >5   0.0001 0.0020
+hond H3 removed minus half of the rise (no shadow)       2.6 [  -3.1,   8.4] | 0.3248 0.9744 | >0   0.1624 1.0000
+hond H4 Adv minus Aug                                   16.4 [   9.9,  22.9] | 0.0003 0.0028 | >0   0.0003 0.0034
+hond H5 cover minus added links (abs. margin 10)         7.6 [  -1.6,  16.8] | 0.0960 0.4800 | >10  1.0000 1.0000
+hond H6 rise of MPS                                     72.7 [  68.7,  76.6] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of ReMi                                    65.1 [  60.4,  69.8] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of OTP-1                                   48.8 [  40.4,  57.2] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of Time                                    78.1 [  71.2,  85.0] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of Null-V                                   9.4 [   7.6,  11.3] | 0.0000 0.0000 | >10  0.7483 1.0000
+hond H7 MPS minus Aug                                   52.0 [  44.7,  59.2] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 ReMi minus Aug                                  48.6 [  43.4,  53.9] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 OTP-1 minus Aug                                 31.9 [  23.2,  40.7] | 0.0000 0.0003 | >0   0.0000 0.0002
+hond H7 Time minus Aug                                  64.6 [  58.1,  71.1] | 0.0000 0.0000 | >0   0.0000 0.0000
+hond H7 Null-V minus Aug                                -2.2 [  -7.7,   3.4] | 0.4058 0.9744 | >0   0.7971 1.0000
+hond H7 Adv minus Aug                                   16.4 [   9.9,  22.9] | 0.0003 0.0028 | >0   0.0001 0.0020
+hond H8 MPS: removed minus half of the rise             -3.3 [ -13.2,   6.7] | 0.4754 0.9744 | >0   0.7623 1.0000
+hond H8 ReMi: removed minus half of the rise             8.1 [   0.3,  15.9] | 0.0434 0.2605 | >0   0.0217 0.1954
+uae  H1 rise of Multi                                   80.8 [  79.6,  82.0] | 0.0000 0.0000 | >15  0.0000 0.0000
+uae  H2 escaped minus accounts missed                   40.2 [  38.8,  41.7] | 0.0000 0.0000 | >5   0.0000 0.0000
+uae  H3 removed minus half of the rise (no shadow)      -5.8 [ -12.8,   1.3] | 0.0967 0.4800 | >0   0.9516 1.0000
+uae  H4 Adv minus Aug                                   31.3 [  22.3,  40.3] | 0.0000 0.0003 | >0   0.0000 0.0004
+uae  H5 cover minus added links (abs. margin 10)        15.7 [  10.2,  21.2] | 0.0001 0.0012 | >10  0.0428 0.3426
+uae  H6 rise of MPS                                     68.0 [  64.4,  71.6] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of ReMi                                    93.2 [  92.0,  94.4] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of OTP-1                                   81.5 [  79.8,  83.2] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of Time                                    77.1 [  74.5,  79.8] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of Null-V                                  74.2 [  68.8,  79.6] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H7 MPS minus Aug                                   23.3 [  11.8,  34.8] | 0.0013 0.0107 | >0   0.0007 0.0073
+uae  H7 ReMi minus Aug                                  48.4 [  38.4,  58.4] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 OTP-1 minus Aug                                 36.7 [  28.4,  45.0] | 0.0000 0.0001 | >0   0.0000 0.0000
+uae  H7 Time minus Aug                                  33.3 [  24.4,  42.3] | 0.0000 0.0002 | >0   0.0000 0.0001
+uae  H7 Null-V minus Aug                                31.6 [  22.9,  40.2] | 0.0000 0.0003 | >0   0.0000 0.0002
+uae  H7 Adv minus Aug                                   31.3 [  22.3,  40.3] | 0.0000 0.0003 | >0   0.0000 0.0002
+uae  H8 MPS: removed minus half of the rise              8.6 [   0.9,  16.3] | 0.0328 0.2299 | >0   0.0164 0.1642
+uae  H8 ReMi: removed minus half of the rise           -29.4 [ -32.8, -26.1] | 0.0000 0.0000 | >0   1.0000 1.0000
+
+== fpr1: points, mean [95% CI] | zero: p, Holm | margin: p, Holm
+hond H1 rise of Multi                                   18.3 [  12.7,  23.9] | 0.0000 0.0007 | >15  0.1078 1.0000
+hond H2 escaped minus accounts missed                   14.6 [   9.6,  19.5] | 0.0001 0.0013 | >5   0.0009 0.0141
+hond H3 removed minus half of the rise (no shadow)      -4.5 [ -11.8,   2.7] | 0.1898 0.9489 | >0   0.9051 1.0000
+hond H4 Adv minus Aug                                    1.2 [  -7.0,   9.4] | 0.7502 1.0000 | >0   0.7502 1.0000
+hond H5 cover minus added links (abs. margin 10)        23.8 [  20.4,  27.1] | 0.0000 0.0000 | >10  0.0000 0.0002
+hond H6 rise of MPS                                     64.8 [  62.0,  67.6] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of ReMi                                    52.4 [  43.2,  61.5] | 0.0000 0.0000 | >10  0.0000 0.0000
+hond H6 rise of OTP-1                                   10.4 [   5.9,  14.8] | 0.0005 0.0054 | >10  0.4298 1.0000
+hond H6 rise of Time                                    48.2 [  34.7,  61.7] | 0.0000 0.0004 | >10  0.0001 0.0012
+hond H6 rise of Null-V                                   6.9 [   5.1,   8.8] | 0.0000 0.0003 | >10  0.9979 1.0000
+hond H7 MPS minus Aug                                   47.4 [  35.3,  59.4] | 0.0000 0.0002 | >0   0.0000 0.0001
+hond H7 ReMi minus Aug                                  39.2 [  28.2,  50.1] | 0.0000 0.0004 | >0   0.0000 0.0002
+hond H7 OTP-1 minus Aug                                 -3.2 [  -9.3,   2.9] | 0.2641 1.0000 | >0   0.8680 1.0000
+hond H7 Time minus Aug                                  38.0 [  24.0,  51.9] | 0.0002 0.0020 | >0   0.0001 0.0016
+hond H7 Null-V minus Aug                                -1.4 [ -10.7,   7.9] | 0.7442 1.0000 | >0   0.6279 1.0000
+hond H7 Adv minus Aug                                    1.2 [  -7.0,   9.4] | 0.7502 1.0000 | >0   0.3751 1.0000
+hond H8 MPS: removed minus half of the rise             16.2 [   7.8,  24.5] | 0.0018 0.0142 | >0   0.0009 0.0141
+hond H8 ReMi: removed minus half of the rise            12.0 [   6.1,  18.0] | 0.0013 0.0117 | >0   0.0006 0.0110
+uae  H1 rise of Multi                                   80.5 [  79.3,  81.6] | 0.0000 0.0000 | >15  0.0000 0.0000
+uae  H2 escaped minus accounts missed                   40.7 [  39.2,  42.1] | 0.0000 0.0000 | >5   0.0000 0.0000
+uae  H3 removed minus half of the rise (no shadow)      -7.2 [ -13.4,  -1.0] | 0.0277 0.1664 | >0   0.9861 1.0000
+uae  H4 Adv minus Aug                                   30.0 [  21.9,  38.2] | 0.0000 0.0003 | >0   0.0000 0.0003
+uae  H5 cover minus added links (abs. margin 10)        15.0 [   9.6,  20.4] | 0.0001 0.0019 | >10  0.0675 0.8097
+uae  H6 rise of MPS                                     68.0 [  63.9,  72.1] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of ReMi                                    93.1 [  91.8,  94.3] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of OTP-1                                   81.1 [  79.4,  82.9] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H6 rise of Time                                    14.8 [  11.0,  18.6] | 0.0000 0.0002 | >10  0.0098 0.1271
+uae  H6 rise of Null-V                                  74.1 [  68.5,  79.8] | 0.0000 0.0000 | >10  0.0000 0.0000
+uae  H7 MPS minus Aug                                   22.2 [  12.0,  32.3] | 0.0008 0.0079 | >0   0.0004 0.0071
+uae  H7 ReMi minus Aug                                  47.2 [  38.2,  56.2] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 OTP-1 minus Aug                                 35.2 [  27.8,  42.6] | 0.0000 0.0000 | >0   0.0000 0.0000
+uae  H7 Time minus Aug                                 -30.1 [ -40.1, -20.1] | 0.0001 0.0012 | >0   1.0000 1.0000
+uae  H7 Null-V minus Aug                                30.4 [  23.3,  37.5] | 0.0000 0.0001 | >0   0.0000 0.0001
+uae  H7 Adv minus Aug                                   30.0 [  21.9,  38.2] | 0.0000 0.0003 | >0   0.0000 0.0002
+uae  H8 MPS: removed minus half of the rise             12.8 [   4.4,  21.2] | 0.0073 0.0512 | >0   0.0037 0.0512
+uae  H8 ReMi: removed minus half of the rise           -29.9 [ -33.3, -26.4] | 0.0000 0.0000 | >0   1.0000 1.0000
+
+== distinct tweets with an unflagged amplifier, escaped, accounts missed (reset 5%)
+hond mlp       clean  pushed_kept  95.5 [ 93.7, 97.3]  escaped  54.0 [ 48.9, 59.0]  missed_payload  33.1 [ 29.5, 36.7]  gen_flag   4.8 [  4.1,  5.6]
+hond mlp       shadow pushed_kept  95.5 [ 93.7, 97.3]  escaped  54.0 [ 48.9, 59.0]  missed_payload  33.1 [ 29.5, 36.7]  gen_flag   4.8 [  4.1,  5.6]
+hond multi     clean  pushed_kept  16.5 [  2.3, 30.7]  escaped   3.4 [  0.8,  6.0]  missed_payload   1.5 [  1.0,  2.0]  gen_flag   5.3 [  4.1,  6.6]
+hond multi     shadow pushed_kept  90.6 [ 87.9, 93.3]  escaped  38.4 [ 32.8, 43.9]  missed_payload  22.4 [ 18.7, 26.0]  gen_flag   5.2 [  4.1,  6.3]
+hond aug_all   clean  pushed_kept  32.0 [ 11.8, 52.2]  escaped   7.9 [  1.6, 14.1]  missed_payload   2.1 [  1.3,  2.9]  gen_flag   5.3 [  4.4,  6.1]
+hond aug_all   shadow pushed_kept  64.3 [ 46.6, 82.0]  escaped  15.6 [  9.2, 22.1]  missed_payload   6.7 [  5.3,  8.1]  gen_flag   4.9 [  3.9,  5.9]
+hond adv       clean  pushed_kept  17.0 [  0.9, 33.1]  escaped   3.2 [  0.4,  5.9]  missed_payload   1.7 [  0.9,  2.5]  gen_flag   5.2 [  4.1,  6.4]
+hond adv       shadow pushed_kept  85.8 [ 81.3, 90.2]  escaped  28.7 [ 24.9, 32.6]  missed_payload  14.7 [ 11.7, 17.7]  gen_flag   5.4 [  4.3,  6.5]
+hond mps       clean  pushed_kept  23.6 [  5.9, 41.2]  escaped   5.5 [  0.7, 10.3]  missed_payload   2.0 [  1.5,  2.6]  gen_flag   5.1 [  4.0,  6.2]
+hond mps       shadow pushed_kept  95.4 [ 93.2, 97.7]  escaped  71.2 [ 66.1, 76.3]  missed_payload  57.9 [ 53.3, 62.5]  gen_flag   5.4 [  4.4,  6.3]
+hond rem_p     clean  pushed_kept  50.1 [ 36.0, 64.2]  escaped  11.4 [  6.4, 16.4]  missed_payload   1.9 [  1.4,  2.3]  gen_flag   5.1 [  4.1,  6.0]
+hond rem_p     shadow pushed_kept  92.3 [ 89.3, 95.4]  escaped  62.0 [ 57.2, 66.9]  missed_payload  46.8 [ 43.1, 50.6]  gen_flag   5.8 [  5.2,  6.5]
+hond otp_s1    clean  pushed_kept  20.2 [  1.4, 38.9]  escaped   5.2 [ -0.3, 10.6]  missed_payload   1.4 [  0.9,  1.9]  gen_flag   5.3 [  3.8,  6.7]
+hond otp_s1    shadow pushed_kept  90.3 [ 87.2, 93.3]  escaped  37.9 [ 31.9, 44.0]  missed_payload  22.1 [ 17.2, 27.0]  gen_flag   5.4 [  3.9,  6.9]
+hond tam       clean  pushed_kept  15.8 [  7.8, 23.8]  escaped   8.3 [  6.8,  9.8]  missed_payload  13.1 [ 11.9, 14.2]  gen_flag   5.3 [  4.2,  6.5]
+hond tam       shadow pushed_kept  86.6 [ 76.8, 96.3]  escaped  78.3 [ 72.1, 84.4]  missed_payload  68.6 [ 62.8, 74.3]  gen_flag   5.3 [  4.4,  6.2]
+hond nul10v    clean  pushed_kept  75.5 [ 64.9, 86.1]  escaped  17.8 [ 12.2, 23.4]  missed_payload  14.2 [ 13.0, 15.5]  gen_flag   4.5 [  3.5,  5.6]
+hond nul10v    shadow pushed_kept  86.9 [ 77.6, 96.2]  escaped  21.4 [ 14.4, 28.5]  missed_payload  12.3 [  8.9, 15.7]  gen_flag   4.8 [  3.7,  6.0]
+hond mps_aug   clean  pushed_kept  46.7 [ 31.5, 61.9]  escaped  11.1 [  5.9, 16.3]  missed_payload   2.8 [  2.1,  3.4]  gen_flag   6.0 [  4.7,  7.3]
+hond mps_aug   shadow pushed_kept  86.6 [ 82.7, 90.4]  escaped  26.7 [ 18.8, 34.5]  missed_payload  13.0 [  7.0, 19.0]  gen_flag   5.6 [  4.8,  6.4]
+hond rem_p_aug clean  pushed_kept  46.2 [ 33.1, 59.3]  escaped   9.9 [  6.0, 13.7]  missed_payload   1.8 [  1.2,  2.3]  gen_flag   5.9 [  4.6,  7.1]
+hond rem_p_aug shadow pushed_kept  83.5 [ 75.0, 92.0]  escaped  23.9 [ 16.7, 31.0]  missed_payload   8.9 [  6.8, 11.1]  gen_flag   5.7 [  4.5,  6.9]
+uae  mlp       clean  pushed_kept  55.5 [ 51.2, 59.7]  escaped  58.6 [ 54.9, 62.4]  missed_payload  33.9 [ 31.5, 36.3]  gen_flag   4.9 [  4.7,  5.2]
+uae  mlp       shadow pushed_kept  55.5 [ 51.2, 59.7]  escaped  58.6 [ 54.9, 62.4]  missed_payload  33.9 [ 31.5, 36.3]  gen_flag   4.9 [  4.7,  5.2]
+uae  multi     clean  pushed_kept   0.2 [ -0.0,  0.4]  escaped   0.1 [ -0.0,  0.2]  missed_payload   0.2 [  0.1,  0.3]  gen_flag   5.1 [  4.9,  5.2]
+uae  multi     shadow pushed_kept  49.3 [ 44.2, 54.5]  escaped  63.9 [ 59.5, 68.3]  missed_payload  26.7 [ 25.2, 28.2]  gen_flag   5.1 [  5.0,  5.3]
+uae  aug_all   clean  pushed_kept   0.0 [  0.0,  0.0]  escaped   0.0 [  0.0,  0.0]  missed_payload   0.2 [  0.1,  0.3]  gen_flag   5.1 [  4.8,  5.3]
+uae  aug_all   shadow pushed_kept   2.7 [  1.0,  4.4]  escaped   1.4 [  0.5,  2.4]  missed_payload   1.6 [  1.0,  2.2]  gen_flag   5.1 [  4.9,  5.4]
+uae  adv       clean  pushed_kept   0.2 [ -0.0,  0.4]  escaped   0.1 [ -0.0,  0.2]  missed_payload   0.2 [  0.1,  0.3]  gen_flag   5.0 [  4.8,  5.2]
+uae  adv       shadow pushed_kept  33.0 [ 28.8, 37.2]  escaped  44.1 [ 40.2, 47.9]  missed_payload  18.0 [ 16.8, 19.2]  gen_flag   5.1 [  4.8,  5.4]
+uae  mps       clean  pushed_kept   0.0 [ -0.0,  0.0]  escaped   0.0 [ -0.0,  0.0]  missed_payload   0.1 [ -0.0,  0.1]  gen_flag   5.0 [  4.7,  5.2]
+uae  mps       shadow pushed_kept  30.5 [ 21.7, 39.3]  escaped  24.3 [ 15.9, 32.7]  missed_payload  12.1 [  8.8, 15.4]  gen_flag   5.0 [  4.8,  5.2]
+uae  rem_p     clean  pushed_kept   0.2 [  0.0,  0.4]  escaped   0.1 [ -0.0,  0.2]  missed_payload   0.1 [  0.0,  0.2]  gen_flag   5.0 [  4.8,  5.2]
+uae  rem_p     shadow pushed_kept  69.6 [ 65.3, 73.9]  escaped  78.1 [ 74.7, 81.5]  missed_payload  35.8 [ 30.3, 41.4]  gen_flag   5.1 [  4.8,  5.3]
+uae  otp_s1    clean  pushed_kept   0.2 [ -0.0,  0.4]  escaped   0.1 [ -0.0,  0.2]  missed_payload   0.2 [  0.1,  0.3]  gen_flag   5.0 [  4.8,  5.2]
+uae  otp_s1    shadow pushed_kept  53.0 [ 46.0, 60.0]  escaped  66.3 [ 59.4, 73.1]  missed_payload  28.8 [ 26.4, 31.3]  gen_flag   5.0 [  4.9,  5.2]
+uae  tam       clean  pushed_kept   1.1 [  0.9,  1.3]  escaped   1.1 [  0.8,  1.3]  missed_payload   2.1 [  1.6,  2.6]  gen_flag   5.2 [  5.0,  5.4]
+uae  tam       shadow pushed_kept  16.7 [ 12.6, 20.9]  escaped  15.5 [ 12.3, 18.8]  missed_payload   9.5 [  7.9, 11.1]  gen_flag   5.1 [  4.9,  5.2]
+uae  nul10v    clean  pushed_kept   4.9 [  4.0,  5.7]  escaped   2.2 [  1.8,  2.6]  missed_payload   7.6 [  6.9,  8.3]  gen_flag   4.9 [  4.6,  5.2]
+uae  nul10v    shadow pushed_kept  28.1 [ 25.6, 30.6]  escaped  14.3 [ 13.0, 15.7]  missed_payload  26.1 [ 24.1, 28.1]  gen_flag   4.9 [  4.6,  5.2]
+uae  mps_aug   clean  pushed_kept   0.0 [ -0.0,  0.1]  escaped   0.0 [ -0.0,  0.0]  missed_payload   0.1 [ -0.0,  0.2]  gen_flag   5.0 [  4.6,  5.3]
+uae  mps_aug   shadow pushed_kept   3.2 [  1.9,  4.4]  escaped   1.5 [  0.8,  2.2]  missed_payload   1.8 [  1.2,  2.3]  gen_flag   5.0 [  4.7,  5.3]
+uae  rem_p_aug clean  pushed_kept   0.1 [ -0.0,  0.1]  escaped   0.0 [ -0.0,  0.1]  missed_payload   0.2 [  0.0,  0.3]  gen_flag   5.0 [  4.8,  5.3]
+uae  rem_p_aug shadow pushed_kept  40.2 [ 36.9, 43.4]  escaped  36.2 [ 30.9, 41.6]  missed_payload   8.4 [  6.7, 10.1]  gen_flag   5.0 [  4.7,  5.3]
+
+== realised budgets: cover retweets added, equal budget relative to proportional
+hond flat/shadow (np.float64(0.4923141286321342), np.float64(0.21766800274561543), np.float64(0.7669602545186529)) shortfall flat [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+uae flat/shadow (np.float64(0.2993108916108156), np.float64(0.21906565938829198), np.float64(0.3795561238333392)) shortfall flat [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
