@@ -1,0 +1,2424 @@
+\documentclass[onecolumn,pdflatex,sn-basic,Numbered]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{thmstylethree}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{remark}[theorem]{Remark}
+
+\raggedbottom
+
+\begin{document}
+
+\title[The Camouflage Ratio]{The Camouflage Ratio: Strategic Tie Formation and the
+       Limits of Structural Detection}
+
+\author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
+
+\author[1]{\fnm{Phuong-Lan} \sur{Nguyen}}
+
+\affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
+
+\presentaddresstxt{Author Google Scholar profiles}
+\presentaddress{Quang-Vinh Dang: \url{https://scholar.google.com/citations?hl=en&user=oLXKzkQAAAAJ&view_op=list_works&sortby=pubdate}\\
+Phuong-Lan Nguyen: not available.}
+
+\abstract{Inferring an actor's attributes from those of its network neighbours rests on
+homophily: neighbours are assumed informative. We ask what happens when an actor
+\emph{chooses} its ties in order to defeat that inference, as automated accounts on
+social platforms do when they form ties to genuine users. We formalise this with one
+structural parameter, the \emph{camouflage ratio} $\rho$, the share of such an actor's
+ties that lead to the other class. First, counting tie ends links $\rho$ to the
+contamination $\eta$ of the majority. For undirected neighbourhoods
+$\eta = c\rho\,\bar d_B/\bar d_H$, where $c$ is the minority-to-majority ratio and
+$\bar d_B,\bar d_H$ are class mean degrees; for directed ties, a one-sided follow
+contaminates only accounts that average over their followers. Second, at equal degree $D$
+and weak attributes, averaging over alters stops improving on attributes alone at
+$\rho^\star=(1-D^{-1/2})/(1+c)$. Such crossovers are known; we express this one in the
+strategic actor's variable and extend it to unequal degrees. Third, discarding suspicious
+ties trades bias against effective degree. On $10{,}199$
+expert-annotated Twitter accounts we estimate $\rho \approx 0.99$ for follows, mentions, replies and
+quotes, and $0.60$ and $0.63$ for shared URLs and hashtags. Under the fitted model and
+these estimates, all recorded relation types lie beyond the crossover. This concerns averaging within the model: trained networks that average an account with its
+neighbours lose accuracy on every relation, whereas a network that keeps the account's own
+attributes separate stays within one point of a network that ignores ties.}
+
+\keywords{Relational inference, Homophily, Strategic tie formation, Multiplexity, Social bots, Stochastic block models}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+One of the oldest uses of relational data is to infer something about an actor from
+the actors it is connected to. The inference rests on \emph{homophily}: if ties are
+formed preferentially between similar actors, then a neighbourhood is informative
+about its centre, and averaging over it estimates the centre's attributes more
+precisely than the centre's own noisy attributes do. Variants of this logic underpin
+network autocorrelation models, peer-influence estimation, and relational
+classification.
+
+This paper asks what happens when an actor \emph{chooses} its ties in order to defeat
+that inference. The setting where this is most consequential, and where labelled data
+exists, is the detection of automated accounts on social platforms. Early generations
+of such accounts formed dense, mutually connected clusters and were consequently easy
+to identify collectively. Contemporary ones do the opposite: they form ties to large
+numbers of genuine users so that their local neighbourhood is statistically
+indistinguishable from a genuine actor's---a strategy known in that literature as
+\emph{relation camouflage}~\citep{dou2020caregnn,cresci2020decade}. The strategy is
+purposive and cheap, and it targets the inferential mechanism rather than any
+particular detector. Detection systems have responded by discarding suspicious ties,
+by treating similar and dissimilar neighbours through separate channels, or by holding
+an actor's own attributes apart from its neighbours'~\citep{dou2020caregnn,he2025bothp},
+and recent detectors combine all three~\citep{dang2026xhbot}. Those designs are
+justified empirically, by ablation. We study, in a stylised model, the
+structural conditions under which the underlying inference works.
+
+We formalise it with one structural parameter, the \emph{camouflage ratio} $\rho$: the
+share of a strategic actor's ties directed at the other class. Two questions then
+have precise answers.
+
+\begin{enumerate}
+    \item \textbf{When is relational information worth using at all?} If camouflage
+    is severe enough, averaging over neighbours must eventually be worse than
+    ignoring the network and using attributes alone. We express where that point lies
+    in quantities that can be measured on labelled data.
+    \item \textbf{Does selectively discarding suspicious ties restore the
+    inference?} Discarding ties is the standard remedy, and it is justified almost
+    entirely by ablation: removing the step costs accuracy on a benchmark. That is
+    not a statement about the conditions under which it works.
+\end{enumerate}
+
+Our analysis is conducted in a contextual stochastic block
+model~\citep{deshpande2018contextual}---a stochastic block model with attributes on
+the nodes---augmented with $\rho$ as an explicit strategic parameter, and we study
+what neighbourhood averaging does to the separation between the two classes as $\rho$
+grows.
+
+\paragraph{What is already known.} We are explicit about priority from the outset.
+For a \emph{balanced} symmetric CSBM, Ma et al.~\citep[Thm.~2]{ma2022homophily}
+already established a closed-form threshold at which aggregation ceases to beat the
+graph-free classifier, and our critical ratio reduces to their condition exactly when
+the two classes are equal in size (Remark~\ref{rem:ma}); related crossover analyses
+appear in~\citep{luan2023when,mao2023demystifying,fountoulakis2023graph}. Nor is class
+imbalance new: Wang et al.~\citep[Thm.~2]{wang2024understanding} give the gain from one
+graph convolution for classes of unequal size, and Ghogho~\citep{ghogho2024revisiting}
+gives the covariance of the aggregate with its mixture term. We therefore claim neither the
+crossover, nor its validity under imbalance, nor the mixture term. What we add is the
+\emph{strategic} reading: endpoint counting ties the contamination of the majority to the
+one quantity the strategic actor controls, separately for directed and undirected ties and
+with unequal degrees; the resulting threshold is stated in that quantity; and we measure
+it relation by relation.
+
+\paragraph{Contributions.}
+
+\begin{itemize}
+    \item \textbf{Endpoint identities for directed and undirected ties.} Every tie from a
+    bot to a human is counted once at each end. For undirected neighbourhoods this forces
+    $\eta = \kappa\rho$ with $\kappa = c\,\bar d_B/\bar d_H$, where $c$ is the bot-to-human ratio and
+    $\bar d_B,\bar d_H$ are the mean degrees; $\eta=c\rho$ is the equal-degree case. For
+    directed ties the same count couples the \emph{out}-ties of one class to the
+    \emph{in}-ties of the other (Proposition~\ref{prop:endpoint}), so whether a bot can
+    contaminate a human depends on which ties the human's neighbourhood is built from.
+    At fixed degrees, a larger share of bots lowers the camouflage each one needs.
+
+    \item \textbf{The crossover in the strategic actor's variable.} Combining these
+    identities with the known crossover gives $\rho^\star$ as a function of prevalence and
+    of the two class degrees (Corollary~\ref{cor:critical}); at equal degrees and weak
+    attributes $\rho^\star = (1 - D^{-1/2})/(1+c)$, which
+    recovers~\citep{ma2022homophily} at $c=1$ and~\citep{baranwal2021graph} at
+    $\rho=0$. We also quantify what the closed form omits. The mixture variance lowers the threshold by
+    a relative amount that we give exactly~\eqref{eq:shift}; it is $11.5\%$ at $D=16$, $c=0.43$
+    and $\|\Delta\|/\sigma=2$, and ranges from below $1\%$ to $44\%$ over the grid of
+    Table~\ref{tab:shift}.
+
+    \item \textbf{What discarding ties can and cannot buy.} Selectively removing
+    suspicious ties is the standard remedy, and we show it is a trade rather than a
+    free improvement: down-weighting ties non-uniformly also reduces the number of
+    ties left to average over, so the benefit is bounded
+    (Proposition~\ref{prop:deff}). We give the tolerance as a closed function of the
+    discriminating power of whatever suspicion score is used, and bound that power
+    from the distribution of attribute discrepancies, which removes the free parameter
+    (Section~\ref{sec:achievable}). On the review networks we measure, a score based on
+    attribute discrepancy alone raises the tolerated camouflage by less than $0.001$ on YelpChi and
+    by $0.03$ on Amazon, which leaves it below the measured camouflage on both; a flawless score would exceed it.
+
+    \item \textbf{Measurement on real networks.} We estimate $\rho$ on a labelled Twitter
+    population, in the recorded direction, against it, for reciprocated ties and for the
+    symmetrised relation. On the \emph{same} accounts $\hat\rho$ is about $0.99$ for social ties
+    and about $0.6$ for shared content, so it is a property of a relation and not of a
+    population. We separate the model's verdict from the behaviour of trained classifiers
+    and report both (Section~\ref{sec:transfer}).
+\end{itemize}
+
+Our aim is not to propose a detector. It is to characterise a structural mechanism
+that limits what ties can reveal, to show that its governing quantities are
+measurable, and to report what they are on real networks. The practical consequence is
+that whether plain averaging over a type of tie is likely to help can be examined on labelled
+data, separately for each type.
+
+
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Inferring attributes from alters}
+\label{sec:related-alters}
+
+The operation we analyse has a long history in network analysis under several names.
+In the network autocorrelation model an actor's outcome is regressed on a weighted
+average of its alters' outcomes, and Leenders~\citep{leenders2002modeling} makes the
+point on which this paper turns: the weight matrix is a substantive modelling
+commitment, not a technical detail, and the conclusions depend on it. Row-normalised
+weights---the natural choice, and the one implicit in most applications---are exactly
+the mean aggregation of Section~\ref{sec:model}. Everett and
+Borgatti~\citep{everett2026alter} give the general matrix formulation of \emph{alter
+composition}, the profile of categories an actor is exposed to through its alters,
+and extend it to overlapping memberships; our camouflage ratio is a two-category
+alter-composition measure, and the question we ask is what happens to it when one
+category chooses its ties.
+
+Two results bear directly on the reliability of this inference.
+Roeling and Nicholls~\citep{roeling2020imputation} impute unobserved attributes from
+network structure and find the procedure sensitive to model misspecification and to
+missingness. V\"or\"os et al.~\citep{voros2019limits} report a negative result of the
+same kind: across five countries, friendship relations turn out to be a poor proxy
+for status attributions, so one relation cannot be substituted for another. Both are
+warnings that neighbour-based inference is conditional rather than automatic; our
+contribution is to give one condition in closed form, for the case where the failure
+is \emph{induced deliberately}.
+
+Homophily is the assumption the inference rests on, and its measurement is a
+developed literature: Bojanowski and Corten~\citep{bojanowski2014measuring}
+survey and axiomatise segregation and homophily indices, and
+McMillan~\citep{mcmillan2022worth} shows that homophily measured on strong and weak
+ties differs in magnitude, so that a single homophily figure for a population can be
+misleading. Noel and Nyhan~\citep{noel2011unfriending} demonstrate the consequence for
+inference, showing that homophily in tie \emph{retention} biases estimates of social
+influence. Recent work continues in both directions: Sch\"u{\ss}ler and
+Fuhse~\citep{schussler2025duality} argue that ties and attributes are mutually
+constituting rather than one being read off the other, which is the conceptual
+counterpart of our question; Espinosa-Rada et al.~\citep{espinosarada2026socioeconomic}
+measure the socioeconomic composition of alters directly; and Tang et
+al.~\citep{tang2026twomode} extend the autoregressive model to two-mode data with a
+core--periphery degree structure, which is the setting our degree correction speaks to.
+Where the network is only partially observed, Ajorlou et
+al.~\citep{ajorlou2025dirichlet} give a sampling estimator for homophily itself.
+Our results are the adversarial limit of this concern: we treat the degree
+of homophily violation as a decision variable of one class rather than a property of
+the population.
+
+\subsection{Multiplexity, and why the analysis is per relation}
+\label{sec:related-multiplex}
+
+That different relations among the same actors have different structure is an early
+observation of social network analysis~\citep{lazega1999multiplexity}, and its methodological
+consequence---that collapsing relations into a single adjacency destroys information,
+while modelling them jointly quickly becomes intractable---is treated directly by
+V\"or\"os and Snijders~\citep{voros2017cluster}. Snijders et
+al.~\citep{snijders2013model} show the stronger version: structure apparently present
+in an advice relation is substantially mediated by the friendship relation beneath
+it. An et al.~\citep{an2026estimating} find the same phenomenon quantitatively, with
+peer effects differing in magnitude between friends and classmates in a multilayer
+setting.
+
+Two recent contributions sharpen the point. Fluer et
+al.~\citep{fluer2026survey} build multiplex models that carry interlayer
+correlation explicitly rather than treating layers as independent, and Chandrasekhar et
+al.~\citep{chandrasekhar2026multiplexing} show that multiplexity can have
+opposite-signed consequences depending on the process running over it---inhibiting
+low-reinforcement diffusion while enhancing high-reinforcement diffusion. In our data
+the size of the camouflage ratio and of the crossover differs between layers, although the verdict does not. Lakdawala et
+al.~\citep{lakdawala2026bonds} meanwhile partition dyads into latent interaction
+regimes, which is a complementary way of admitting that not all ties of a nominal type
+are the same.
+
+This matters for us empirically rather than only in principle.
+Section~\ref{sec:measuring} finds camouflage differing by a factor of about $1.6$
+between relations recorded on the \emph{same} actors, which means our thresholds are
+per-relation quantities and that a procedure pooling relations averages neighbourhoods
+with different compositions and different crossovers.
+
+\subsection{Strategic tie formation}
+\label{sec:related-strategic}
+
+The premise that actors form ties instrumentally, and with an eye to how they will be
+perceived, is established, though studies of it are few. Burt et al.~\citep{burt2021network}
+show experimentally that brokerage position causes attributions of leadership, and
+report participants re-shaping an assigned network to suit their preferences. Shea et
+al.~\citep{shea2019cheater} come closest to our mechanism: actors anticipating
+unethical behaviour activate sparser networks that better conceal it, while those who
+have already acted unethically activate denser ones for support---network structure
+managed as a function of what the actor wants inferred about it. Barone and
+Coscia~\citep{barone2018birds} estimate trustworthiness from mutually inconsistent
+self-reports and find homophily in it, which is both an instance of inferring a
+latent attribute that actors have an incentive to misreport and a demonstration that
+the inference can work.
+
+Nguyen~\citep{nguyen2026agency} adds the most recent instance, treating tie
+formation as strategic behaviour conditional on structural position, and
+Macdonald~\citep{macdonald2026wiretap} shows that covert networks carry
+structural signatures distinct from ordinary collaboration---evidence that concealment
+leaves traces in structure rather than erasing them.
+
+What is absent, so far as we can determine, is the case where the tie portfolio is
+\emph{engineered} to defeat the inference. The nearest work we know of in this strand
+concerns misinformation susceptibility in personal networks~\citep{choi2026who}. We
+take our terminology from social network analysis (alter composition, autocorrelation,
+exposure) and our substantive setting from the detection literature.
+
+Within that detection literature a small strand does measure the structure of such
+populations rather than only classifying them, and it is the strand closest to our
+purpose: Ran et al.~\citep{ran2025identifying} characterise automated accounts by
+motif frequencies across relation types, and Ariyarathne
+et al.~\citep{ariyarathne2026behavior} treat measured behavioural change as the
+discriminating signal in its own right. Two further results establish that camouflage is
+an active and adaptive strategy rather than a fixed property: Pan et
+al.~\citep{pan2026camera} document deliberate mimicry of benign users' content,
+which breaks the assumption that structural and attribute cues agree, and Mukherjee
+et al.~\citep{mukherjee2026optimal} show that detectors relying on aggregation can
+be defeated by rewiring under realistic budget constraints. Our threshold gives, within
+the model, the level of rewiring at which averaging stops paying.
+
+\subsection{Degree heterogeneity and the correction it forces}
+\label{sec:related-degree}
+
+Our edge-endpoint identity requires a degree correction whenever the two classes differ
+in mean degree, and the reason is a long-standing concern in network analysis. Snijders~\citep{snijders1981degree} introduced degree
+variance as an index of graph heterogeneity; Anderson et al.~\citep{anderson1999interaction}
+showed that graph-level indices are systematically confounded by size and density; and
+Krivitsky et al.~\citep{krivitsky2009representing} exhibit networks with identical,
+highly skewed degree distributions but entirely different structure, concluding that
+degree-based accounts cannot by themselves identify structure. Section~\ref{sec:measuring}
+bears this out: in the follow relation automated and genuine accounts differ in mean degree by a factor of more than five, and the
+identity holds only with its degree factor. We carry that factor through the model
+(Definition~\ref{def:ccsbm}), the threshold (Corollary~\ref{cor:critical}) and the
+estimates (Table~\ref{tab:real}).
+
+Kami\'nski et al.~\citep{kaminski2026relationships} extend the concern to
+hypergraphs, finding an association between node degree and hyperedge size in all but a
+small minority of $36$ empirical datasets, so degree is rarely separable from the
+structure one wishes to measure.
+
+The stochastic blockmodel we build on is due to Holland
+et al.~\citep{holland1983stochastic}. Among degree-corrected versions, Yu et
+al.~\citep{yu2018detecting} monitor node propensity in a dynamic degree-corrected
+blockmodel in order to detect anomalous nodes, which is close to our setting in both
+model and purpose. Our model is simpler: it lets the two \emph{classes} differ in degree
+and treats variation within a class through the harmonic mean, without fitting a
+propensity to each node.
+
+\subsection{Analyses of neighbourhood averaging in the machine-learning literature}
+
+
+The contextual stochastic block model~\citep{deshpande2018contextual} couples a
+stochastic block model with Gaussian node attributes and has become the standard
+setting for asking what message passing does to statistical separability. Baranwal
+et al.~\citep{baranwal2021graph} established the central positive result: for a
+two-class CSBM, one graph convolution improves the regime of linear separability by
+a factor of roughly $1/\sqrt{D}$ in the expected degree $D$, and the resulting
+classifier generalises out of distribution to graphs with different edge
+probabilities.
+
+That analysis assumes the generative process is homophilic---inter-class edges arise
+from a fixed, non-adversarial probability---and establishes only the positive side.
+Its follow-ups extend the positive results to multiple
+layers~\citep{baranwal2023effects} and characterise the locally Bayes-optimal
+architecture as one that \emph{interpolates} between an MLP in the low-graph-signal
+regime and a convolution in the high-signal regime~\citep{baranwal2023optimality}.
+Our Corollary~\ref{cor:critical} reduces to the separability gain
+of~\citet{baranwal2021graph} when $\rho = 0$, which calibrates our model against this
+baseline. That line has continued: Duranthon and
+Zdeborov\'a~\citep{duranthon2025statistical} benchmark aggregation against the
+information-theoretic optimum in the same generative model, quantifying how far short it
+falls; Ma et al.~\citep{ma2025attention} show that attention---the closest
+analogue to reweighting ties---helps only when structural noise dominates attribute
+noise and hurts otherwise; and Baranwal~\citep{baranwal2026depth} obtains a sharp
+dichotomy for the value of aggregation depth on sparse graphs, governed by a single
+ratio. Our depth result in Section~\ref{sec:depth} is finite-$D$ and concerns the
+crossover rather than the asymptotic regime, but it points the same way: depth is not
+uniformly beneficial.
+
+\paragraph{The crossover is known; our contribution is its strategic reading.} We state the priority situation plainly, because it determines
+what this paper does and does not claim. A closed-form threshold at which mean
+aggregation becomes worse than the graph-free classifier was established by Ma
+et al.~\citep[Thm.~2]{ma2022homophily} for the \emph{balanced} symmetric CSBM, and
+Corollary~\ref{cor:critical} recovers their condition exactly at $c = 1$
+(Remark~\ref{rem:ma} works the algebra through). Related crossover analyses have
+since appeared: Luan et al.~\citep{luan2023when} compute the Bayes error of
+graph-aware against graph-agnostic classifiers under a homophily parameter with
+per-class variances and degrees, locating the intersection points directly and
+criticising the fixed-classifier comparison used in~\citep{ma2022homophily}; Mao
+et al.~\citep{mao2023demystifying} prove the per-node version, that a GCN beats an
+MLP on homophilic nodes and loses on heterophilic ones \emph{within the same graph};
+and the graph-attention analysis of Fountoulakis
+et al.~\citep{fountoulakis2023graph} both identifies the same signal-deflation
+factor and proves that attention---the closest analogue to soft edge
+pruning---is lower-bounded by the better of convolution and the graph-free
+classifier, while also showing (their Theorems~9 and~13) that no attention
+mechanism separates intra- from inter-class edges in the hard regime.
+
+Two further results come closer still. Wang et al.~\citep{wang2024understanding} analyse one
+graph convolution in a heterophilous stochastic block model with any number of classes,
+unequal class sizes, and mean degrees that may differ between classes; they read incoming
+edges, so the model is directed. Their Theorem~2 states that the convolution multiplies the
+separation-to-noise ratio of a pair of classes by a gain that depends on the two
+neighbourhood label distributions and on the degrees, and that it helps when the gain
+exceeds one up to a vanishing term. For two classes of equal degree $D$ with cross-class
+shares $\rho$ and $\eta$, that gain is $\sqrt D\,|1-\rho-\eta|$, which is our noise-dominated
+condition. Imbalance in the crossover is therefore covered by their result.
+Ghogho~\citep{ghogho2024revisiting} derives the covariance of a weighted sum over
+neighbours, including the variance that comes from the random labels of the neighbours, and
+the deflection of a classifier that keeps the node's own features apart from the sum. The
+mixture term in our Theorem~\ref{thm:error} is the two-class form of his Eq.~(6).
+
+Against this background our claim is narrow. We do not claim the crossover, its
+class-imbalanced form or the mixture variance. We add the following. (i)~In those analyses
+the two mixing shares are separate parameters of a generative process. We use endpoint
+counting to express one through the other, for directed and undirected neighbourhoods and
+for unequal class degrees, which turns the known condition into a threshold on the single
+quantity a strategic class controls and shows how that threshold moves with prevalence.
+(ii)~We quantify how far the mixture variance moves this threshold and where that matters.
+(iii)~We invert the threshold for a pruning rule of given quality, where the closest
+antecedent is the qualitative guarantee for attention in~\citep{fountoulakis2023graph}.
+(iv)~We measure the quantities on labelled accounts.
+
+A parallel literature studies the limits of repeated aggregation. Over-smoothing
+analyses~\citep{li2018deeper,oono2020graph} show node representations converge to
+an uninformative subspace as depth grows, and spectral
+accounts~\citep{nt2019revisiting} characterise graph convolution as a low-pass
+filter. These results concern degradation with \emph{depth} under a fixed graph.
+The effect we analyse is orthogonal: a single layer already suffers signal loss
+when the \emph{topology itself} is adversarial. The two mechanisms compound, but
+our critical ratio is present at $L = 1$.
+
+\subsection{Heterophily in graph learning}
+
+The finding that homophily-assuming GNNs degrade on heterophilic graphs motivated a
+family of architectures that separate ego from neighbour representations, aggregate
+over higher-order neighbourhoods, or combine low- and high-frequency
+signals~\citep{zhu2020beyond,luan2022revisiting}. Ma et al.~\citep{ma2022homophily}
+show in addition that homophily is not strictly necessary: GNNs can succeed on
+heterophilic graphs when inter-class neighbourhood \emph{distributions} are
+sufficiently distinguishable.
+
+That observation matters for our setting, and we take a position on it. Under
+adversarial camouflage the distinguishability Ma et al.\ rely on is precisely what
+the adversary is optimising away: a bot that matches the human neighbourhood
+distribution eliminates the signal their argument requires. The distinction between
+benign heterophily---structured, and therefore exploitable---and adversarial
+heterophily, engineered to be hard to exploit, is in our view the conceptual point
+separating bot detection from general heterophilic node classification. It is a
+distinction about the \emph{provenance} of the inter-class edges, not about the
+algebra of aggregation, which is why our threshold coincides with theirs in the
+balanced case while the interpretation of the parameter differs.
+
+\subsection{Robust aggregation and adversarial topology}
+\label{sec:related-robust}
+
+Camouflage is a contamination phenomenon, and two mature literatures have already
+treated it as one.
+
+The first replaces the mean with a robust estimator. In Byzantine-robust distributed
+learning a fraction of workers report corrupted updates, and aggregation rules such
+as Krum~\citep{blanchard2017machine} and coordinate-wise median or trimmed
+mean~\citep{yin2018byzantine} bound the resulting error. The idea has been imported
+into GNN neighbourhood aggregation directly: Geisler
+et al.~\citep{geisler2020reliable} construct an aggregation with the maximal
+breakdown point of $0.5$, so the bias stays bounded while fewer than half of a
+node's edges are adversarial, and Chen et al.~\citep{chen2021understanding} attribute
+the structural vulnerability of GCNs specifically to the non-robustness of the
+weighted mean, analysed through the breakdown point.
+
+We therefore avoid the term for our own threshold. A breakdown point asks when an
+adversary can drive an estimate arbitrarily far under unbounded contamination;
+$\rho^\star$ is instead a bias--variance crossover under \emph{bounded}
+contamination---human features are not arbitrary---and marks where the $\sqrt{D}$
+variance reduction ceases to pay for the $(1+c)\rho$ bias. The two quantities answer
+different questions, and $\rho^\star$ is the weaker of the two.
+
+The second literature attacks the topology. Nettack~\citep{zugner2018adversarial} and
+Metattack~\citep{zugner2019adversarial} insert or remove edges to flip predictions,
+and defences such as GNNGuard~\citep{zhang2020gnnguard} and
+Pro-GNN~\citep{jin2020graph} filter them, largely heuristically. Two results in this
+line bear directly on ours. Zhu et al.~\citep{zhu2022how} prove the bridge our model
+assumes---that impactful structural attacks on homophilous data necessarily reduce
+homophily---and derive the ego/neighbour-separation design principle from it.
+Mujkanovic et al.~\citep{mujkanovic2022are} show empirically that under adaptive
+attack, defended GNNs can underperform an MLP that ignores the topology outright;
+our Corollary~\ref{cor:critical} can be read as a stylised account of when that
+should be expected for models that average. Certified-robustness work~\citep{bojchevski2019certifiable} is
+orthogonal: it certifies that a prediction is unchanged within a perturbation
+budget, never that the graph has become net-harmful beyond one. Gosch
+et al.~\citep{gosch2023revisiting} come closest in combining a CSBM, an adversary,
+and a Bayes-optimal yardstick, but use it to show GNNs are \emph{over}-robust,
+insensitive past the point of genuine semantic change.
+
+\subsection{Camouflage-resistant detectors}
+
+CARE-GNN~\citep{dou2020caregnn} introduced the camouflage framing to GNN-based fraud
+detection, using a label-aware similarity measure and a reinforcement-learning
+neighbour selector to filter uninformative edges. Bot-detection work has since
+adopted the pattern: BotHP~\citep{he2025bothp} separates ego and neighbour encoders
+to mitigate interaction camouflage, and XHBot~\citep{dang2026xhbot} combines
+spectral edge pruning, tri-channel aggregation, and contrastive disentanglement.
+
+These methods are validated by ablation. An ablation establishes that removing a
+component costs accuracy on a particular benchmark; it does not establish the
+\emph{range of conditions} under which the component helps. The present
+paper supplies such conditions, within a stylised model, for pruning and for repeated averaging. The
+result on edge scoring applies to any pruning rule based on feature discrepancy.
+
+
+
+\section{The Camouflage-CSBM}
+\label{sec:model}
+
+We first fix what a tie is, because the counting argument that drives the paper depends on
+it, and then define a two-class contextual stochastic block model with a parameter
+controlling how strongly bots attach to humans.
+
+\subsection{Ties, readers and alters}
+\label{sec:ties}
+
+A recorded relation is a finite set $\mathcal{R}$ of ordered pairs $(u,v)$, read as ``$u$ acts
+on $v$'': $u$ follows, mentions, replies to or quotes $v$. The act is directed and belongs to
+$u$. An aggregation rule turns the relation into neighbourhoods. We call the account whose
+neighbourhood is averaged the \emph{reader} and the members of the neighbourhood its
+\emph{alters}. A directed relation supports four neighbourhoods:
+\begin{align}
+    \mathcal{N}^{\mathrm{out}}(v) &= \{u : (v,u)\in\mathcal{R}\}, &
+    \mathcal{N}^{\mathrm{in}}(v) &= \{u : (u,v)\in\mathcal{R}\}, \nonumber\\
+    \mathcal{N}^{\mathrm{rec}}(v) &= \mathcal{N}^{\mathrm{out}}(v)\cap\mathcal{N}^{\mathrm{in}}(v), &
+    \mathcal{N}^{\mathrm{sym}}(v) &= \mathcal{N}^{\mathrm{out}}(v)\cup\mathcal{N}^{\mathrm{in}}(v).
+    \label{eq:views}
+\end{align}
+Their sizes are the out-degree, the in-degree, the number of reciprocated ties and the
+number of distinct partners. A tie is \emph{one-sided} if it belongs to exactly one of the first two.
+The out- and in-neighbourhoods are \emph{directed} views. The reciprocated and symmetrised
+neighbourhoods are \emph{symmetric} views: $u$ is an alter of $v$ exactly when $v$ is an alter
+of $u$. A co-occurrence relation, such as having shared the same URL, is undirected and has
+only one, symmetric, view.
+
+For a view $a$, let $d^a_v = |\mathcal{N}^a(v)|$ and let $\bar d^a_B, \bar d^a_H$ be its mean over
+bots and over humans. Let $\rho^a$ be the share of all alters of bots that are human, and
+$\eta^a$ the share of all alters of humans that are bots, both as ratios of sums over the
+class.
+
+\begin{proposition}[Endpoint identities]
+\label{prop:endpoint}
+Let $c$ be the bot-to-human ratio. For every finite relation without self-ties,
+\begin{equation}
+    \eta^{\mathrm{in}} = c\,\frac{\bar d^{\,\mathrm{out}}_B}{\bar d^{\,\mathrm{in}}_H}\,\rho^{\mathrm{out}},
+    \qquad
+    \eta^{\mathrm{out}} = c\,\frac{\bar d^{\,\mathrm{in}}_B}{\bar d^{\,\mathrm{out}}_H}\,\rho^{\mathrm{in}},
+    \label{eq:directed-balance}
+\end{equation}
+and for every symmetric view
+\begin{equation}
+    \eta = \kappa\,\rho, \qquad \kappa = c\,\frac{\bar d_B}{\bar d_H},
+    \label{eq:sym-balance}
+\end{equation}
+whenever the denominators are positive.
+\end{proposition}
+
+\begin{proof}
+Count the pairs $(u,v)\in\mathcal{R}$ with $u$ a bot and $v$ a human. From the bots' side there
+are $|\mathcal{B}|\,\bar d^{\,\mathrm{out}}_B\,\rho^{\mathrm{out}}$ of them, and from the humans' side
+$|\mathcal{H}|\,\bar d^{\,\mathrm{in}}_H\,\eta^{\mathrm{in}}$. Equating the two gives the first
+identity, and counting the pairs from humans to bots gives the second. In a symmetric view
+the pairs (reader, alter) are closed under reversal, so the numbers of bot--human and human--bot pairs
+are equal: $|\mathcal{B}|\,\bar d_B\,\rho = |\mathcal{H}|\,\bar d_H\,\eta$.
+\end{proof}
+
+The identities are accounting facts and need no generative model. They say what a one-sided
+tie does. If a bot follows a human who does not follow back, the bot enters
+the human's in-neighbourhood and symmetrised neighbourhood, but not the human's out-neighbourhood.
+Camouflage chosen through a bot's own acts, $\rho^{\mathrm{out}}$, therefore contaminates humans who are
+read through their followers. It leaves untouched humans who are read through the accounts they
+follow, because $\eta^{\mathrm{out}}$ is set by whom humans choose to follow. The
+statement that camouflage necessarily contaminates the other class holds for
+symmetric views and for the in-view, and not for the out-view.
+
+\subsection{The generative model}
+
+\begin{definition}[Camouflage-CSBM]
+\label{def:ccsbm}
+Let $\mathcal{V}$ be a set of $N$ nodes partitioned into bots $\mathcal{B}$ and
+humans $\mathcal{H}$, with bot prevalence $\pi_B = |\mathcal{B}|/N \in (0,1)$ and
+bot-to-human ratio $c = \pi_B/(1-\pi_B)$. Each node $v$ carries a feature vector
+\begin{equation}
+    \mathbf{x}_v \sim \mathcal{N}(\boldsymbol{\mu}_{y_v},\, \sigma^2 I_d),
+    \qquad y_v \in \{\mathrm{B}, \mathrm{H}\},
+\end{equation}
+and we write $\Delta = \boldsymbol{\mu}_{\mathrm{B}} - \boldsymbol{\mu}_{\mathrm{H}}$
+for the class-mean gap. Fix one of the views in~\eqref{eq:views}. In that view a bot has
+$D_B$ alters and a human has $D_H$. Alters are drawn independently: a bot's alter is human
+with probability $\rho$ (the \emph{camouflage ratio}) and a bot otherwise; a human's alter
+is a bot with probability $\eta$ and a human otherwise.
+\end{definition}
+
+The two mixing parameters are not free. In a symmetric view, \eqref{eq:sym-balance} gives the
+\emph{edge-balance identity}
+\begin{equation}
+    \eta(\rho) \;=\; \kappa\,\rho, \qquad \kappa = c\,\frac{D_B}{D_H},
+    \qquad\text{so that}\quad \eta = c\,\rho \;\text{ when } D_B = D_H .
+    \label{eq:balance}
+\end{equation}
+In a directed view, $\eta$ is fixed by the \emph{opposite} view of the other class through~\eqref{eq:directed-balance},
+and it enters the results below as a separate parameter.
+
+\paragraph{Which results assume equal degrees.}
+Proposition~\ref{prop:deflation}, Theorem~\ref{thm:error} and the general form of
+Corollary~\ref{cor:critical} hold for unequal $D_B$ and $D_H$, and we apply them to data in that
+form. The simpler closed forms, all numbers computed at a single $D$, and the results on pruning and depth
+assume a symmetric view with $D_B = D_H = D$, hence $\kappa = c$.
+Section~\ref{sec:measuring} states which estimator enters each empirical quantity.
+
+\begin{assumption}[Symmetry and regularity]
+\label{as:tree}
+Definition~\ref{def:ccsbm} samples each actor's alters independently, and the single-layer
+results hold for any pair $(\rho,\eta)$, directed or not. Symmetry of the tie relation is used
+in two places. It is needed whenever $\eta$ is replaced by $\kappa\rho$ or $c\rho$, because
+that substitution counts each tie at both of its ends. Section~\ref{sec:depth} also needs
+it, so that $v \in \mathcal{N}(u)$ whenever
+$u \in \mathcal{N}(v)$, which is what makes~\eqref{eq:backtrack} hold, and requires in addition that
+the neighbourhood be locally tree-like with branching $D$, so that the number of actors at
+distance $j$ is $N_j = D(D-1)^{j-1}$. The latter is standard for sparse networks in which
+short cycles are rare. We take $\rho \le 1/\kappa$, so that $\eta \le 1$; at equal degrees this
+holds automatically whenever the strategic class is the minority.
+\end{assumption}
+
+\begin{remark}[Modelling choices]
+Independent neighbour sampling at fixed size $D$ makes the analysis exact and is
+the discrete analogue of the degree-concentration assumptions used
+in~\citep{baranwal2021graph}. Isotropic within-class covariance and a common degree within each class are
+simplifications; Section~\ref{sec:limitations} discusses what changes without them.
+We read $\rho$ as an \emph{adversarial} parameter chosen by the attacker,
+and not as a fixed property of the generative process, which is how the model is used differently from the standard CSBM. The attacker
+sets $\rho$ fully only where it controls all of its ties, that is, in the out-view.
+\end{remark}
+
+\paragraph{Aggregation operator.}
+We analyse one round of mean aggregation, the canonical homophilic operator,
+\begin{equation}
+    \mathbf{h}_v \;=\; \frac{1}{|\mathcal{N}(v)|}\sum_{u \in \mathcal{N}(v)} \mathbf{x}_u ,
+    \label{eq:meanagg}
+\end{equation}
+which isolates the effect of neighbourhood averaging from the confounds of learned
+weights and nonlinearity. Because all the quantities we need are governed by the
+projection onto the discriminant direction, define
+$\mathbf{w} = \Delta/\|\Delta\|$ and $t_v = \mathbf{w}^\top \mathbf{h}_v$.
+
+\paragraph{Baseline for comparison.}
+The natural point of reference is the graph-free classifier, which uses
+$\mathbf{x}_v$ directly. For two isotropic Gaussians with equal priors its Bayes
+error is
+\begin{equation}
+    \varepsilon_{\mathrm{raw}} \;=\; \Phi\!\left(-\frac{\|\Delta\|}{2\sigma}\right),
+    \label{eq:rawerr}
+\end{equation}
+with $\Phi$ the standard normal CDF. The question driving Section~\ref{sec:theory}
+is when aggregation beats~\eqref{eq:rawerr} and when it does not.
+
+
+
+\section{Theory}
+\label{sec:theory}
+
+\subsection{Camouflage deflates the signal}
+
+We first quantify what aggregation does to the class signal.
+
+\begin{proposition}[Signal deflation]
+\label{prop:deflation}
+Under Definition~\ref{def:ccsbm} with mean aggregation~\eqref{eq:meanagg}, the
+expected post-aggregation separation along the discriminant direction is
+\begin{equation}
+    \delta(\rho) \;=\; \mathbb{E}[t_v \mid y_v = \mathrm{B}]
+                     - \mathbb{E}[t_u \mid y_u = \mathrm{H}]
+                \;=\; \bigl(1 - \rho - \eta(\rho)\bigr)\,\|\Delta\| ,
+    \label{eq:deflation}
+\end{equation}
+for any view. In a symmetric view the edge-balance identity~\eqref{eq:balance} gives
+$\delta(\rho) = \bigl(1 - (1+\kappa)\rho\bigr)\|\Delta\|$, which is
+$\bigl(1 - (1+c)\rho\bigr)\|\Delta\|$ at equal degrees.
+\end{proposition}
+
+\begin{proof}
+Centre the projection so that $\mathbf{w}^\top\boldsymbol{\mu}_{\mathrm{B}} =
++\|\Delta\|/2$ and $\mathbf{w}^\top\boldsymbol{\mu}_{\mathrm{H}} = -\|\Delta\|/2$.
+For a bot $v$, each of its alters is human with probability $\rho$, so by
+linearity
+$\mathbb{E}[t_v] = (1-\rho)\tfrac{\|\Delta\|}{2} + \rho\bigl(-\tfrac{\|\Delta\|}{2}\bigr)
+= \tfrac{\|\Delta\|}{2}(1-2\rho)$.
+Symmetrically $\mathbb{E}[t_u] = -\tfrac{\|\Delta\|}{2}(1-2\eta)$ for a human $u$.
+Subtracting gives $\tfrac{\|\Delta\|}{2}\bigl[(1-2\rho)+(1-2\eta)\bigr] =
+(1-\rho-\eta)\|\Delta\|$. Substituting~\eqref{eq:balance} yields the second form.
+\end{proof}
+
+Two consequences are worth stating. In a symmetric view the separation vanishes at
+$\rho_{\mathrm{null}} = 1/(1+\kappa)$, where the two classes have identical
+post-aggregation means and averages carry no class information through their location. And
+the deflation is linear in $\rho$ with slope $(1+\kappa)\|\Delta\|$, so at fixed degrees a higher bot
+prevalence makes averaging more fragile. Prevalence is usually
+treated as a class-imbalance nuisance; here it is also a robustness parameter.
+Low bot degree works the other way: as $D_B/D_H$ falls, $\kappa$ falls and $\rho_{\mathrm{null}}$ moves towards one.
+
+The noise term requires more care than the signal term.
+
+\begin{theorem}[Post-aggregation error]
+\label{thm:error}
+Under Definition~\ref{def:ccsbm}, the projected statistics are asymptotically
+Gaussian with separation $\delta(\rho)$ from~\eqref{eq:deflation} and per-class
+variances
+\begin{equation}
+    s_{\mathrm{B}}^2 = \frac{\sigma^2 + \rho(1-\rho)\|\Delta\|^2}{D_B},
+    \qquad
+    s_{\mathrm{H}}^2 = \frac{\sigma^2 + \eta(1-\eta)\|\Delta\|^2}{D_H}.
+    \label{eq:variances}
+\end{equation}
+Defining the post-aggregation signal-to-noise ratio
+\begin{equation}
+    \mathrm{SNR}(\rho) \;=\; \frac{|\delta(\rho)|}{s_{\mathrm{B}} + s_{\mathrm{H}}},
+    \label{eq:snr}
+\end{equation}
+the balanced error of the variance-equalised linear rule is
+$\Phi(-\mathrm{SNR}(\rho))$ in this Gaussian approximation. For the approximating Gaussians it is an
+upper bound on the balanced Bayes error, tight when $s_{\mathrm{B}} = s_{\mathrm{H}}$. If degrees
+vary within a class independently of composition, the pooled variances are~\eqref{eq:variances} with $1/D_B$ and
+$1/D_H$ replaced by the class means of $1/d_v$, that is, with $D_B$ and $D_H$ read as
+\emph{harmonic} mean degrees. The ratio $D_B/D_H$ in $\kappa$ comes from counting ties and always uses
+arithmetic means.
+\end{theorem}
+
+\begin{remark}[What this quantity is, and is not]
+\label{rem:not-bayes}
+Three clarifications, since the distinction matters for how the comparisons below
+should be read. (i) When $s_{\mathrm{B}} \neq s_{\mathrm{H}}$ the likelihood ratio of
+two unequal-variance Gaussians is quadratic, so the Bayes rule is an interval and
+$\Phi(-\mathrm{SNR})$ is the error of the equal-error-rate \emph{threshold} rule, an
+upper bound. That bound is loose in one direction, but at finite $D$ it is not the
+dominant approximation: the central limit theorem is. The aggregate is exactly a
+mixture of $D+1$ Gaussians, and $\Phi(-\mathrm{SNR})$ \emph{under}-states its error
+by $41\%$ relative at $\rho = 0.1$, $18\%$ at $\rho = 0.2$ and $5\%$ at
+$\rho = 0.3$ (Table~\ref{tab:deflation}), while the attribute-only baseline is exact
+because raw attributes are exactly Gaussian. Comparisons therefore \emph{overstate}
+how much aggregation helps, and are optimistic rather than conservative. The
+crossover itself is barely affected---exact $0.4642$ against $0.4644$---but the
+direction should not be misreported.
+(ii) The criterion is \emph{balanced} error, weighting the two classes equally, not
+the prior-weighted risk, because with unequal classes a
+prior-weighted criterion rewards predicting the majority class and would
+obscure the effect being measured. At $D=16$, $\pi_B=0.3$ the two differ little in
+practice ($\rho^\star = 0.4644$ balanced against $0.4694$ prior-weighted), but the
+choice should be explicit. (iii) The absolute value in~\eqref{eq:snr} is necessary:
+without it the expression exceeds $1/2$ once $\rho$ passes the point where
+$\delta$ changes sign, which no error probability may do. With it,
+$\Phi(-\mathrm{SNR})$ correctly records that strongly anti-correlated neighbourhoods
+are informative again---the effect made explicit in~\eqref{eq:window}.
+\end{remark}
+
+\begin{proof}
+Condition on a single neighbour of a bot. Its projected feature equals
+$\pm\|\Delta\|/2$ according to a Bernoulli$(\rho)$ draw, plus independent
+$\mathcal{N}(0,\sigma^2)$ noise. By the law of total variance, the mean component
+contributes $\|\Delta\|^2\rho(1-\rho)$ and the noise contributes $\sigma^2$, so each
+neighbour has variance $\sigma^2 + \rho(1-\rho)\|\Delta\|^2$. The $D_B$ neighbours are
+independent, so averaging divides the variance by $D_B$, giving $s_{\mathrm{B}}^2$;
+the human case is identical with $\eta$ and $D_H$ in place of $\rho$ and $D_B$. If the degree $d_v$ is random and
+independent of the draws, the conditional mean does not depend on it, so the variance
+is the expectation of the conditional variance, which replaces $1/D_B$ by
+$\mathbb{E}[1/d_v]$. Asymptotic normality of
+$t_v$ follows from the central limit theorem as the degree grows. For two equal-prior
+Gaussians with common standard deviation $s$ and mean gap $\delta$, the
+likelihood-ratio test thresholds at the midpoint and attains error
+$\Phi(-\delta/2s)$, which is~\eqref{eq:snr} when $s_{\mathrm{B}} = s_{\mathrm{H}} = s$.
+\end{proof}
+
+\begin{remark}
+The mixture term $\rho(1-\rho)\|\Delta\|^2$ is easy to miss: a calculation that
+models only the additive noise obtains $\sigma^2/D$ and therefore
+\emph{under}-estimates the post-aggregation error, most severely at intermediate
+$\rho$ where the mixture variance peaks. The term is not new~\citep{ghogho2024revisiting}.
+In Section~\ref{sec:validation} the resulting standard deviation agrees with simulation to
+within $8\times10^{-4}$.
+\end{remark}
+
+\subsection{The critical camouflage ratio}
+
+We can now answer the deployment question directly.
+
+\begin{corollary}[Critical camouflage ratio]
+\label{cor:critical}
+In the approximation of Theorem~\ref{thm:error}, the variance-equalised rule on aggregated
+features has a lower balanced error than the graph-free
+classifier~\eqref{eq:rawerr} if and only if $\mathrm{SNR}(\rho) > \|\Delta\|/(2\sigma)$.
+Let $\rho^\star$ be the smallest $\rho$ at which equality holds in a symmetric view; aggregation
+helps for $\rho < \rho^\star$. In the noise-dominated regime
+$\sigma^2 \gg \rho(1-\rho)\|\Delta\|^2,\ \eta(1-\eta)\|\Delta\|^2$ this takes the closed form
+\begin{equation}
+    \rho^\star \;=\; \frac{1 - \tfrac12\bigl(D_B^{-1/2} + D_H^{-1/2}\bigr)}{1+\kappa},
+    \qquad \kappa = c\,\frac{D_B}{D_H},
+    \label{eq:critical-general}
+\end{equation}
+which at equal degrees $D_B = D_H = D$ is
+\begin{equation}
+    \rho^\star \;=\; \frac{1 - D^{-1/2}}{1+c}.
+    \label{eq:critical}
+\end{equation}
+In a directed view, where $\eta$ is not a function of $\rho$, the same regime gives the
+condition $|1-\rho-\eta| > \tfrac12(D_B^{-1/2} + D_H^{-1/2})$ for aggregation to help.
+\end{corollary}
+
+\begin{proof}
+The ``if and only if'' is immediate from monotonicity of $\Phi$. At $\rho=0$ the ratio exceeds one whenever $D_B,D_H>1$, so by continuity it
+does so up to the first equality. In the
+noise-dominated regime the mixture terms in~\eqref{eq:variances} are negligible, so
+$s_{\mathrm{B}} + s_{\mathrm{H}} \approx \sigma(D_B^{-1/2} + D_H^{-1/2})$. Setting
+$|1-\rho-\eta|\,\|\Delta\|/(s_{\mathrm{B}}+s_{\mathrm{H}})$ equal to $\|\Delta\|/(2\sigma)$
+gives $|1-\rho-\eta| = \tfrac12(D_B^{-1/2} + D_H^{-1/2})$; substituting
+$\eta = \kappa\rho$ and solving for the smaller root yields~\eqref{eq:critical-general}.
+\end{proof}
+
+Unequal degrees move the threshold in two ways. When bots have fewer ties than humans, $\kappa < c$
+raises $\rho^\star$, because each human sees fewer bots, while the smaller $D_B$ lowers it, because
+the bot's own average is noisier. Either effect can dominate, so the equal-degree formula is not
+a bound in either direction.
+
+At equal degrees, \eqref{eq:critical} says three things. First, at $\rho = 0$ the condition reduces to
+$\mathrm{SNR}_{\mathrm{agg}}/\mathrm{SNR}_{\mathrm{raw}} = \sqrt{D}$: aggregation
+improves separability by $\sqrt{D}$, recovering the $1/\sqrt{D}$ gain established
+by Baranwal et al.~\citep{baranwal2021graph} and confirming our model is calibrated
+against the known homophilic baseline. Second, $\rho^\star$ increases with $D$, so
+averaging over densely connected accounts tolerates more camouflage than averaging over
+sparse ones. Third, $\rho^\star$ decreases in $c$: as bots become more prevalent at fixed degree,
+the camouflage each of them needs to cancel the benefit of averaging shrinks.
+
+\begin{remark}[Relation to known crossovers]
+\label{rem:ma}
+For a symmetric CSBM with two classes and intra- and
+inter-class edge probabilities $p$ and $q$, Ma et al.~\citep[Thm.~2]{ma2022homophily}
+prove that a node is less often misclassified after aggregation than before whenever
+$\deg(i) > (p+q)^2/(p-q)^2$. Their inter-class neighbour fraction is
+$\rho = q/(p+q)$, so $(p-q)/(p+q) = 1-2\rho$ and their condition rearranges to
+$\sqrt{D}\,|1-2\rho| > 1$, whose first root is $\rho = (1 - D^{-1/2})/2$. This is
+exactly~\eqref{eq:critical} at $c = 1$.
+
+\emph{Is~\eqref{eq:critical} more than their threshold with $2$ replaced by $1+c$?} In the
+noise-dominated, equal-degree case it is not. Algebraically that is the whole difference, and the
+imbalanced condition $\sqrt D\,|1-\rho-\eta|>1$ behind it is already contained in Theorem~2 of
+Wang et al.~\citep{wang2024understanding}. The replacement does have content of its own in one
+respect: it rests on $\eta = c\rho$, which is a constraint on ties and not a
+modelling choice, and which makes prevalence enter a threshold on the actor's own behaviour. Beyond
+that special case three things change.
+(i)~With unequal degrees the threshold is~\eqref{eq:critical-general}, which is not a rescaling of
+the balanced one, since $D_B$ and $D_H$ enter both the numerator and $\kappa$. The gain of
+Wang et al.\ also allows unequal degrees, but weights the two label distributions by $\sqrt{D_B}$ and $\sqrt{D_H}$; the
+two expressions agree at equal degrees and differ otherwise.
+(ii)~With $c \neq 1$ the classes deflate by different amounts, so the midpoint between the
+aggregated class means moves. The boundary that Ma et al.\ hold fixed at the midpoint of the raw
+means is optimal in their symmetric case and not here. We compare the errors of rules
+adapted to each representation, in line with the criticism of Luan et al.~\citep{luan2023when}.
+(iii)~Outside the noise-dominated regime the mixture variance, absent from the covariance used
+in~\citep{ma2022homophily}, lowers the threshold by the amount in Remark~\ref{rem:shift}.
+\end{remark}
+
+\begin{remark}[How the mixture variance moves the threshold]
+\label{rem:shift}
+Take equal degrees, let $r = \|\Delta\|/\sigma$, let $\rho^\star_{\mathrm{nd}}$ be the closed
+form~\eqref{eq:critical}, and let $\rho^\star$ solve the exact
+condition. Write
+\begin{equation*}
+    M = \tfrac12\Bigl[\sqrt{1+\rho^\star(1-\rho^\star)r^2}
+          + \sqrt{1+c\rho^\star(1-c\rho^\star)r^2}\Bigr] \;\ge\; 1
+\end{equation*}
+for the factor by which the mixture term inflates the average standard deviation at the
+crossover. The exact condition reads $1-(1+c)\rho^\star = M/\sqrt D$, and therefore
+\begin{equation}
+    1 - \frac{\rho^\star}{\rho^\star_{\mathrm{nd}}} \;=\; \frac{M-1}{\sqrt D - 1} .
+    \label{eq:shift}
+\end{equation}
+The shift is always downward. It vanishes as $r \to 0$ or $D \to \infty$, grows with the
+attribute separation $r$, and depends on $c$ only through $M$, which is a weak dependence. The often-quoted
+size of a correction is thus a property of a configuration. At $D = 16$, $\pi_B = 0.3$
+($c \approx 0.43$) and $r = 2$ the threshold moves from $0.5250$ to $0.4644$, or $11.5\%$; over
+$r \in \{1,2,3\}$, $D \in \{4,16,64\}$ and three prevalences the shift runs from $0.9\%$ to $44.2\%$
+(Table~\ref{tab:shift}).
+\end{remark}
+
+\begin{remark}[Reading the threshold]
+\label{rem:practical}
+In that configuration a bot that directs a little under half of its undirected ties at genuine users has removed the
+advantage of averaging over neighbours compared with using attributes alone. It has not removed
+all information from the neighbourhood, which happens at $\rho_{\mathrm{null}} = 0.70$, and
+the statement concerns a rule that sees only the average. What detectors
+that also keep an account's own attributes do is an empirical question, taken up in
+Section~\ref{sec:transfer}.
+\end{remark}
+
+\subsection{Spectral edge pruning provably extends the operating regime}
+\label{sec:sgtr-theory}
+
+The spectral tie-scoring rule of \citet{dang2026xhbot} scores each edge by a learned function of the feature
+discrepancy $(\mathbf{x}_u - \mathbf{x}_v)^2$, motivated by the per-edge
+decomposition of the Dirichlet energy $\mathbf{f}^\top L \mathbf{f} =
+\sum_{(u,v)\in\mathcal{E}} (f_u-f_v)^2$. The following lemma shows this quantity is
+the right statistic: it separates camouflage from genuine edges by exactly the
+squared class gap, independently of the feature dimension.
+
+\begin{lemma}[Energy separability]
+\label{lem:energy}
+Under Definition~\ref{def:ccsbm}, for a within-class edge $(u,v)$ and a
+cross-class (camouflage) edge $(u',v')$,
+\begin{equation}
+    \mathbb{E}\bigl\|\mathbf{x}_u - \mathbf{x}_v\bigr\|^2 = 2d\sigma^2,
+    \qquad
+    \mathbb{E}\bigl\|\mathbf{x}_{u'} - \mathbf{x}_{v'}\bigr\|^2 = \|\Delta\|^2 + 2d\sigma^2,
+\end{equation}
+so the expected energy gap is exactly $\|\Delta\|^2$.
+\end{lemma}
+
+\begin{proof}
+For a within-class edge both endpoints share a mean, so
+$\mathbf{x}_u - \mathbf{x}_v \sim \mathcal{N}(0, 2\sigma^2 I_d)$ and the expected
+squared norm is $2d\sigma^2$. For a cross-class edge
+$\mathbf{x}_{u'} - \mathbf{x}_{v'} \sim \mathcal{N}(\Delta, 2\sigma^2 I_d)$, and
+$\mathbb{E}\|Z\|^2 = \|\mathbb{E}Z\|^2 + \mathrm{tr}\,\mathrm{Cov}(Z)$ gives
+$\|\Delta\|^2 + 2d\sigma^2$.
+\end{proof}
+
+The gap is a \emph{location} shift that does not grow with $d$, whereas the common
+term $2d\sigma^2$ does; the score is therefore informative but increasingly noisy in
+high dimension, which is precisely why XHBot learns a projection rather than using
+the raw quadratic form. We now quantify the benefit of acting on this score.
+
+\begin{theorem}[spectral tie scoring raises the tolerated camouflage]
+\label{thm:sgtr}
+Suppose soft pruning multiplies camouflage edge weights by $(1-\bar e_c)$ and
+within-class edge weights by $(1-\bar e_w)$ in expectation, with
+$\bar e_c > \bar e_w$. Then weighted aggregation behaves as unweighted aggregation
+at the \emph{effective} camouflage ratio
+\begin{equation}
+    \rho_{\mathrm{eff}}(\rho)
+    \;=\; \frac{\rho(1-\bar e_c)}{\rho(1-\bar e_c) + (1-\rho)(1-\bar e_w)}
+    \;<\; \rho .
+    \label{eq:rhoeff}
+\end{equation}
+Consequently, with $\bar e_w = 0$, the detector tolerates true camouflage up to
+\begin{equation}
+    \rho^\star_{\mathrm{prune}}
+    \;=\; \frac{\rho^\star}{\rho^\star + (1-\bar e_c)(1-\rho^\star)}
+    \;\geq\; \rho^\star,
+    \label{eq:rhostarsgtr}
+\end{equation}
+with equality if and only if $\bar e_c = 0$.
+\end{theorem}
+
+\noindent
+Equation~\eqref{eq:rhostarsgtr} accounts only for the change in neighbourhood
+\emph{composition}. It therefore appears to imply
+$\rho^\star_{\mathrm{prune}} \to 1$ as $\bar e_c \to 1$: that a sufficiently good
+pruner tolerates any camouflage whatsoever. That conclusion is false, and
+Section~\ref{sec:achievable} shows why. Down-weighting edges non-uniformly also
+reduces the \emph{effective degree}, and hence forfeits part of the $\sqrt{D}$
+variance reduction that made aggregation worthwhile in the first place. Once that
+cost is included the naive reading fails, though not in the direction it first
+appears: Proposition~\ref{cor:ceiling} shows there is no hard ceiling at all, because
+a perfect pruner leaves the aggregate unbiased. What changes is the \emph{rate} at
+which the advantage thins out, and the fact that the operating point must be chosen on
+a detection trade-off rather than by pushing $\bar e_c \to 1$.
+
+\begin{proof}
+Weighted mean aggregation computes $\sum_e w_e \mathbf{x}_{u_e} / \sum_e w_e$. In
+expectation a fraction $\rho$ of a bot's edges are camouflage edges carrying weight
+$(1-\bar e_c)$ and $(1-\rho)$ are within-class edges carrying $(1-\bar e_w)$;
+normalising gives the weight share~\eqref{eq:rhoeff} on human neighbours, which is
+exactly the role $\rho$ plays in Proposition~\ref{prop:deflation}. The inequality
+$\rho_{\mathrm{eff}} < \rho$ follows since $\bar e_c > \bar e_w$ makes the numerator
+shrink faster than the denominator. For~\eqref{eq:rhostarsgtr}, set
+$\rho_{\mathrm{eff}}(\rho) = \rho^\star$ with $\bar e_w = 0$ and solve: writing
+$\beta = 1-\bar e_c$, the equation $\rho\beta = \rho^\star(\rho\beta + 1 - \rho)$
+rearranges to $\rho[\beta(1-\rho^\star) + \rho^\star] = \rho^\star$, giving the
+stated form. Monotonicity in $\bar e_c$ and the limits are immediate.
+\end{proof}
+
+Under the composition-only form, a pruning module that attenuates camouflage edges by $75\%$ on
+average lifts the tolerated camouflage from $0.53$ to $0.82$ at $D=16$,
+$\pi_B = 0.3$; Section~\ref{sec:validation-ext} gives the corrected value. The theorem also clarifies what pruning cannot do. Because
+$\rho_{\mathrm{eff}} \to 1$ as $\rho \to 1$ for any fixed $\bar e_c < 1$, no
+pruning rule with imperfect discrimination defeats a maximally camouflaged
+adversary; the spectral rule buys operating range, not immunity.
+
+\begin{remark}[What is new here, and what is not]
+\label{rem:sgtr-priority}
+The \emph{mechanism} in~\eqref{eq:rhoeff}---that edge reweighting acts by rescaling
+the effective inter-class edge share, so that weights enter only through the products
+of weight and edge rate---is not new. Weiss~\citep[Thm.~2]{weiss2026cost} proves the
+corresponding statement for cost-sensitive aggregation with within- and
+cross-class weights $w_+ > w_-$, and shows the class-mean direction is preserved iff
+$w_+/w_- > q/p$; our~\eqref{eq:rhoeff} is that identity with $w_+ = 1-\bar e_w$ and
+$w_- = 1-\bar e_c$. The observation that only a perfect discriminator tolerates
+arbitrary heterophily is the contrapositive of the same condition. The related
+guarantee for graph attention in~\citep{fountoulakis2023graph} is qualitative but
+similar in spirit.
+
+What~\eqref{eq:rhostarsgtr} adds is the \emph{inversion}: composing that rescaling
+with the finite-$D$ threshold of Corollary~\ref{cor:critical} to obtain a bound on the
+\emph{adversary's} budget as an explicit function of pruner quality $\bar e_c$. This
+is a short derivation, and we present it as a corollary of two known ingredients
+rather than as an independent discovery. Its value is operational: $\bar e_c$ is
+measurable for a deployed pruner, so~\eqref{eq:rhostarsgtr} gives the operating range that a pruner
+of that quality would have in the model. We note also
+that~\citep{weiss2026cost} works in the dense regime where degree effects are absorbed
+into $O(1/n)$, which removes the $D^{-1/2}$ term that our threshold depends on; the
+finite-$D$ setting is therefore necessary for a statement of this form.
+\end{remark}
+
+\subsection{What pruning quality is achievable, and what it costs}
+\label{sec:achievable}
+
+Theorem~\ref{thm:sgtr} takes the pruner's quality $\bar e_c$ as given. Two things
+are then missing: whether a given $\bar e_c$ is attainable at all by a
+feature-based score, and what is given up in exchange. We supply both, which
+removes the free parameter and corrects the limit noted above.
+
+\paragraph{Only the retained-weight ratio matters.}
+Write $a = 1-\bar e_c$ and $b = 1-\bar e_w$ for the surviving weight on camouflage
+and within-class edges. Weighted mean aggregation is invariant to a common rescaling
+of all weights, so $a$ and $b$ enter only through the ratio
+\begin{equation}
+    \theta \;=\; a/b \;\in\; (0,1] ,
+    \label{eq:theta}
+\end{equation}
+which we call the \emph{retained-weight ratio}; $\theta = 1$ is no pruning and
+$\theta = 0$ is perfect pruning. This is the same quantity that governs the
+cost-sensitive condition $w_+/w_- > q/p$ of~\citep{weiss2026cost}. In terms of
+$\theta$, the effective camouflage ratio of Theorem~\ref{thm:sgtr} is
+$\rho_{\mathrm{eff}} = \rho\theta/(\rho\theta + 1-\rho)$.
+
+\begin{proposition}[Pruning forfeits effective degree]
+\label{prop:deff}
+A weighted mean of $D$ unit-variance terms has the variance of an unweighted mean
+of
+\begin{equation}
+    D_{\mathrm{eff}}
+    \;=\; D\,\frac{\bigl[(1-\rho) + \rho\theta\bigr]^2}
+                   {(1-\rho) + \rho\theta^{2}}
+    \;\leq\; D
+    \label{eq:deff}
+\end{equation}
+terms, with equality if and only if $\theta = 1$.
+
+Pruning acts on \emph{both} ends of a camouflage edge, so the human side is
+rescaled too and its cross-class share becomes
+$\eta_{\mathrm{eff}} = \eta\theta/(\eta\theta + 1-\eta)$ with $\eta = c\rho$. Note
+that $\eta_{\mathrm{eff}} \neq c\,\rho_{\mathrm{eff}}$ unless $c=1$ or $\theta=1$:
+the edge-balance identity holds for the \emph{raw} ratios and is not preserved by
+pruning. Writing
+$\lambda_{\mathrm{eff}} = 1 - \rho_{\mathrm{eff}} - \eta_{\mathrm{eff}}$ and
+$D^{B}_{\mathrm{eff}}, D^{H}_{\mathrm{eff}}$ for~\eqref{eq:deff} evaluated at $\rho$
+and at $\eta$ respectively, pruned aggregation beats the graph-free classifier if and
+only if
+\begin{equation}
+    \frac{|\lambda_{\mathrm{eff}}|}
+         {\sqrt{\tfrac12\bigl(1/D^{B}_{\mathrm{eff}} + 1/D^{H}_{\mathrm{eff}}\bigr)}}
+    \;>\; 1 .
+    \label{eq:pruned-condition}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The variance of $\sum_e w_e z_e / \sum_e w_e$ for independent unit-variance $z_e$ is
+$\sum_e w_e^2/(\sum_e w_e)^2$, so the variance-equivalent count is
+$(\sum_e w_e)^2/\sum_e w_e^2$. Substituting $\rho D$ edges of weight $a$ and
+$(1-\rho)D$ of weight $b$, and cancelling $b^2$, gives~\eqref{eq:deff}; the
+inequality is Cauchy--Schwarz, with equality iff the weights are constant.
+Combining with Proposition~\ref{prop:deflation} applied at $\rho_{\mathrm{eff}}$
+yields~\eqref{eq:pruned-condition}.
+\end{proof}
+
+This resolves a degeneracy that~\eqref{eq:rhostarsgtr} alone does not. Uniform
+attenuation ($\theta = 1$, any common scale) leaves both $\rho_{\mathrm{eff}}$ and
+$D_{\mathrm{eff}}$ unchanged and so achieves exactly nothing, as it must; and
+aggressive pruning is now penalised rather than free.
+
+\begin{proposition}[A perfect pruner never loses, but its benefit thins out]
+\label{cor:ceiling}
+Under perfect pruning every retained neighbour shares the node's label, so the
+retained count is $K \sim \mathrm{Bin}(D, 1-\rho)$ and the aggregate is
+\emph{unbiased} with variance $\sigma^2/K$. Consequently, for every $\rho<1$,
+pruned aggregation is never worse than the graph-free classifier: it is strictly
+better on the event $\{K\geq2\}$, and ties when $K\in\{0,1\}$. The fraction of \emph{strategic actors}
+that strictly benefit is
+\begin{equation}
+    \Pr[K \geq 2] \;=\; 1 - \rho^{D} - D(1-\rho)\rho^{D-1},
+    \label{eq:benefit}
+\end{equation}
+and the variance-equivalent degree is $1/\mathbb{E}[1/K \mid K\geq1]$, not
+$\mathbb{E}[K]$.
+\end{proposition}
+
+\begin{proof}
+With all camouflage edges removed the surviving neighbours are same-class, so their
+mean has the node's own class mean as its expectation: the bias is zero regardless of
+$\rho$. Conditional on $K=k\geq1$ the variance is $\sigma^2/k \leq \sigma^2$, with
+strict inequality iff $k\geq2$; nodes with $K=0$ have no neighbourhood and fall back
+on their own features, tying exactly. Since $K$ is Binomial, $\Pr[K\leq1]$ is the sum
+of its first two terms, giving~\eqref{eq:benefit}. That the variance-equivalent
+degree is the harmonic rather than arithmetic mean follows because the variance of a
+mean of $K$ terms is $\sigma^2\mathbb{E}[1/K]$, and
+$\mathbb{E}[1/K] \geq 1/\mathbb{E}[K]$ by Jensen.
+\end{proof}
+
+\begin{remark}[A tempting but incorrect ceiling]
+\label{rem:no-ceiling}
+Substituting the \emph{mean} retained count $D(1-\rho)$
+into~\eqref{eq:deff} yields $D_{\mathrm{eff}} = D(1-\rho)$ and hence the clean-looking
+conclusion that even perfect pruning requires $\rho < 1-1/D$. That is wrong, and
+instructively so. The substitution replaces a random $K$ by its mean in a quantity
+that depends on $1/K$, and it is applied in precisely the regime where the
+replacement is least defensible: at $\rho = 1-1/D$ and $D=16$ we have
+$\mathbb{E}[K] = 1.00$ exactly, yet $1/\mathbb{E}[1/K \mid K\geq1] = 1.29$, and $36\%$ of
+nodes have $K=0$. Proposition~\ref{cor:ceiling} shows the qualitative conclusion
+inverts: there is no hard ceiling. What does happen as $\rho \to 1$ is that the
+\emph{proportion} of nodes for which the graph carries any information at all decays;
+a useful summary is the point at which half of the strategic actors still benefit,
+which is $\rho = 0.897$ at $D=16$ and $0.974$ at $D=64$.
+\end{remark}
+
+\paragraph{Achievable $\theta$.}
+It remains to bound $\theta$ from below. The spectral rule scores an edge by the feature
+discrepancy $s_{uv} = \|\mathbf{x}_u - \mathbf{x}_v\|^2$, whose law under the CSBM
+is exactly
+\begin{align}
+    s &\sim 2\sigma^2\chi^2_{d}
+    \quad\text{(within class)}, \nonumber\\
+    s &\sim 2\sigma^2\chi^2_{d}\!\left(\tfrac{r^2}{2}\right)
+    \quad\text{(camouflage)},
+    \label{eq:scorelaw}
+\end{align}
+with $r = \|\Delta\|/\sigma$ and $\chi^2_d(\lambda)$ the noncentral chi-square. Any
+threshold rule therefore has an operating point $(\bar e_w, \bar e_c)$ on the ROC
+of~\eqref{eq:scorelaw}, and $\theta$ is the ratio of its complements. In the
+large-$d$ Gaussian approximation the discriminability index is
+\begin{equation}
+    \omega \;=\; \frac{\|\Delta\|^2}{2\sigma^2\sqrt{2d}}
+            \;=\; \frac{r^2}{2\sqrt{2d}} ,
+    \label{eq:kappa}
+\end{equation}
+so $\bar e_c \approx \Phi(\Phi^{-1}(\bar e_w) + \omega)$.
+
+Two consequences follow. First, $\bar e_w \to 0$ forces $\bar e_c \to 0$: there is no
+threshold that removes camouflage edges without also removing genuine ones, so the
+idealisation $\bar e_w = 0$ used in~\eqref{eq:rhostarsgtr} is not attainable and the
+joint form is required. Second, because $\omega$ scales as $d^{-1/2}$, the raw
+discrepancy score \emph{degrades} as the feature dimension grows---the two score
+distributions concentrate and overlap. This is the formal content of the remark that
+motivates learning a projection: mapping to $k \ll d$ dimensions while preserving
+$\|\Delta\|$ multiplies $\omega$ by $\sqrt{d/k}$.
+
+\paragraph{The soft-weight and hard-threshold models must not be mixed.}
+Equation~\eqref{eq:deff} assigns every camouflage edge the same weight $a$ and every
+genuine edge the same $b$, so it is invariant to a common rescaling and depends only
+on $\theta$. A \emph{threshold} rule is different: it deletes edges outright, so the
+neighbourhood shrinks in absolute terms and the effective degree is
+\begin{equation}
+    D^{\mathrm{hard}}_{\mathrm{eff}}
+    = D\bigl[(1-\rho)(1-\bar e_w) + \rho\,(1-\bar e_c)\bigr] ,
+    \label{eq:deff-hard}
+\end{equation}
+which collapses as $\bar e_w \to 1$. Optimising the operating point under the
+scale-invariant model~\eqref{eq:deff} while reading $(\bar e_w, \bar e_c)$ off a
+threshold ROC is therefore inconsistent, and the inconsistency is not benign: it
+rewards discarding almost every genuine edge at no modelled cost, so the apparent
+optimum runs to $\bar e_w \to 1$ and no interior solution exists. We therefore
+optimise~\eqref{eq:deff-hard} together with the ROC of~\eqref{eq:scorelaw}, which has
+a genuine interior optimum and is stable under enlargement of the search domain.
+The resulting tolerance depends only on $(D, c, r, d)$, all measurable.
+Section~\ref{sec:validation} reports the values, which are considerably less
+flattering to raw-discrepancy pruning than the inconsistent pairing suggests.
+
+\subsection{Depth}
+\label{sec:depth}
+
+Everything so far concerns a single layer. Since deployed detectors stack two or
+more, we record how the picture changes. The analysis requires care, because the
+obvious recursion---each layer multiplying the separation by $\lambda$---is
+\emph{not} what mean aggregation does.
+
+\paragraph{Mean aggregation backtracks.}
+On a $D$-regular tree, two rounds of neighbourhood averaging give
+\begin{equation}
+    \mathbf{h}^{(2)}_v
+    = \frac{1}{D^2}\sum_{u\in\mathcal{N}(v)}\sum_{w\in\mathcal{N}(u)}\mathbf{x}_w
+    = \frac{1}{D}\,\mathbf{x}_v
+      + \Bigl(1-\frac{1}{D}\Bigr)\overline{\mathbf{x}}_{2\text{-hop}} ,
+    \label{eq:backtrack}
+\end{equation}
+because $v \in \mathcal{N}(u)$ for every $u \in \mathcal{N}(v)$: the walk can step
+back. The ego node therefore receives weight exactly $1/D$, and it carries
+\emph{undeflated} signal. A recursion that propagates only outwards describes the
+\emph{non-backtracking} operator, not $L$ rounds of mean aggregation, and the
+tree-like assumption does not license the substitution---the backtracking term is
+present on an infinite tree. We therefore work with the true operator
+$P = D^{-1}A$.
+
+\begin{theorem}[Depth]
+\label{thm:depth}
+Let $q^{(L)}_j$ be the probability that an $L$-step simple random walk from $v$ on
+the $D$-regular tree ends at distance $j$, and $N_j = D(D-1)^{j-1}$ ($N_0=1$) the
+number of nodes at that distance. Then, in the noise-dominated regime,
+\begin{equation}
+    \frac{\mathrm{SNR}_L}{\mathrm{SNR}_{\mathrm{raw}}}
+    \;=\;
+    \frac{\bigl|\sum_j q^{(L)}_j \lambda^{j}\bigr|}
+         {\sqrt{\sum_j \bigl(q^{(L)}_j\bigr)^2 / N_j}},
+    \qquad \lambda = 1-(1+c)\rho .
+    \label{eq:depth-exact}
+\end{equation}
+The label sequence along the walk is a two-state Markov chain with second
+eigenvalue $\lambda$, which is why the depth-$j$ contribution is deflated by
+$\lambda^{j}$ rather than by $\lambda^{L}$.
+\end{theorem}
+
+\begin{proof}
+Deferred to Appendix~\ref{app:depth}.
+\end{proof}
+
+At $L=1$, $q_1 = 1$ and $N_1 = D$, so~\eqref{eq:depth-exact} reduces to
+$|\lambda|\sqrt D$ and recovers Corollary~\ref{cor:critical}. For $L \geq 2$ it does
+not factorise, and two consequences follow.
+
+First, \textbf{the crossover is not depth-independent}. Solving
+\eqref{eq:depth-exact} $= 1$ at $D=16$, $\pi_B = 0.3$ gives
+$\rho^\star_1 = 0.525$, $\rho^\star_2 = 0.587$, $\rho^\star_3 = 0.553$,
+$\rho^\star_4 = 0.576$, $\rho^\star_5 = 0.557$. Every value for $L\geq2$ exceeds the
+single-layer threshold, so \textbf{depth buys tolerance to camouflage}.
+
+The mechanism is that backtracking retains weight at distances $j < L$, which are
+deflated by $\lambda^{j}$ rather than by $\lambda^{L}$; the ego term $j=0$
+of~\eqref{eq:backtrack} is the extreme case, being undeflated entirely. It is worth
+being precise about this, because the ego term is \emph{not} present at every layer:
+the tree is bipartite, so $q^{(L)}_0 = 0$ for all odd $L$. At $L=3$ the ego weight is
+zero, yet $\rho^\star_3 = 0.553$ still exceeds $\rho^\star_1$---there the gain comes
+from mass returned to distance $1$ ($q^{(3)}_1 = 0.121$). The oscillation in $L$ is
+this parity: even $L$ admits an ego term, odd $L$ does not.
+
+Two qualifications matter. Deleting the ego term at $L=2$ and renormalising drops the
+crossover from $0.587$ to $0.522$, so at even depths it does carry most of the effect.
+And the benefit is specific to the camouflaged regime: backtracking \emph{costs}
+separability when camouflage is absent, since the retained near-origin mass is
+over-weighted noise. At $\rho=0$ the SNR ratios are $4.00, 11.49, 29.73, 72.91$ for
+$L=1,\dots,4$ against $4.00, 15.49, 60.0, 232.4$ for a non-backtracking walk. Depth
+under backtracking therefore trades peak separability at low $\rho$ for a higher
+crossover---a bias--variance trade rather than a free gain, and one that favours
+architectures able to tune the ego weight rather than inherit it at
+$1/D$~\citep{zhu2020beyond,zhu2022how}.
+
+Second, the harmful region is \emph{bounded above}. Only $|\lambda|$ enters, so at
+$L=1$ aggregation is harmful precisely on the window
+\begin{equation}
+    \rho \;\in\;
+    \left(\frac{1 - D^{-1/2}}{1+c},\;\; \frac{1 + D^{-1/2}}{1+c}\right)
+    \cap (0,1] ,
+    \label{eq:window}
+\end{equation}
+and helps again above it: a bot with $\rho \to 1$ attaches almost exclusively to
+humans, so its neighbourhood is strongly \emph{anti}-correlated with its label and
+informative once more, with the orientation reversed. We claim no novelty for this.
+It is the second root of the same inequality
+$\sqrt{D}\,|1-2\rho| > 1$ that Remark~\ref{rem:ma} attributes to
+Ma et al.~\citep{ma2022homophily}, whose symmetry in $|p-q|$ those authors discuss
+directly, and the resulting ``intermediate heterophily is worst'' phenomenon is the
+mid-homophily pitfall named by Luan et al.~\citep{luan2023when}. We record it because
+it locates the most damaging strategy at $\rho_{\mathrm{null}}$, which is not always
+maximal camouflage. At equal degrees $\rho_{\mathrm{null}} = 1/(1+c)$ is intermediate. When bots have far
+fewer ties than humans, however, $\kappa$ is small, $\rho_{\mathrm{null}} = 1/(1+\kappa)$ is close to
+one, and near-complete camouflage is close to the worst case; Section~\ref{sec:measuring} finds this
+for the social relations. The upper edge at unequal degrees is
+$[1 + \tfrac12(D_B^{-1/2}+D_H^{-1/2})]/(1+\kappa)$, and no ``helps again'' regime exists when it
+exceeds $1$.
+
+\subsection{Implications for automated detection}
+\label{sec:implications}
+
+The three results above are statements about network structure, but they bear directly
+on how automated accounts are detected in practice, and it is worth making the
+connection explicit because the current literature addresses these mechanisms
+architecturally rather than by measurement.
+
+Detectors built on neighbourhood aggregation now routinely include a module that
+down-weights or removes suspicious ties, a second aggregation channel for
+dissimilar neighbours, or an explicit separation of an actor's own attributes from its
+neighbours'~\citep{dou2020caregnn,he2025bothp,dang2026xhbot}. Each of these is
+justified in the literature by an ablation: removing the module costs accuracy on a
+benchmark. Our analysis gives a stylised account of why and when such devices help.
+
+Tie-discarding modules are the case analysed in Section~\ref{sec:achievable}, and the
+analysis is less encouraging than the ablations suggest: discarding ties trades bias
+against the number of ties left to average over, so its benefit is bounded by the quality of the underlying suspicion score, and on the networks we measure a score
+based on attribute discrepancy alone does not restore inference
+(Section~\ref{sec:further}). Separating an actor's own attributes from its
+neighbours' is, by Theorem~\ref{thm:depth}, a way of making explicit and tunable a
+term that iterated averaging already supplies at the fixed weight $1/D$---which
+suggests that the device matters most at low degree and high
+camouflage, where that fixed weight is least appropriate. And because
+camouflage differs by a factor of about $1.6$ across relation types within one
+population, a detector that pools relations into a single adjacency mixes
+neighbourhoods with different crossovers; our thresholds apply per relation.
+
+We draw one methodological conclusion. Because $\rho$, $\eta$, the class degrees and the
+attribute separation can all be estimated from labelled data, the question of whether plain
+averaging over a given relation is likely to help can be examined before
+fitting a network model, and per relation. The answer concerns averaging and is not a
+forecast of the accuracy of a particular detector, as Section~\ref{sec:transfer} shows.
+
+\section{Numerical Validation}
+\label{sec:validation}
+
+Every closed form in Section~\ref{sec:theory} is checked against Monte-Carlo
+simulation of Definition~\ref{def:ccsbm}. Our purpose here is verification of the
+analysis, not a performance claim: the results below establish that the derivations
+are correct, and say nothing on their own about accuracy on real bot graphs.
+Section~\ref{sec:transfer} examines trained classifiers separately.
+
+\paragraph{Protocol.}
+Unless stated otherwise we use $\pi_B = 0.3$ ($c \approx 0.4286$),
+$\|\Delta\| = 2$, $\sigma = 1$, and $D_B = D_H = D = 16$, drawing $4\times 10^5$ nodes per class
+per configuration ($1.5 \times 10^6$ for the crossover sweep). Errors are computed
+by exhaustive threshold search over the empirical distributions, so the reported
+figures are attained minima rather than plug-in estimates.
+Appendix~\ref{app:repro} records the remaining numerical choices.
+
+\subsection{Deflation and error}
+
+Table~\ref{tab:deflation} compares Proposition~\ref{prop:deflation} and
+Theorem~\ref{thm:error} against simulation. Separation matches to within
+$1.8\times 10^{-3}$ and the standard deviation---including the mixture term that a
+naive calculation omits---to within $8\times 10^{-4}$ across the whole range.
+Figure~\ref{fig:deflation} shows the same agreement graphically.
+
+\begin{table}[t]
+\centering
+\caption{Theory versus simulation for signal deflation and balanced error
+($\pi_B = 0.3$, $\|\Delta\|=2$, $\sigma=1$, $D=16$).}
+\label{tab:deflation}
+\scriptsize
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+& & \multicolumn{2}{c}{separation $\delta$} & \multicolumn{2}{c}{$s_{\mathrm{B}}$} & error \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$\rho$ & $\eta$ & theory & sim. & theory & sim. & thy / sim. \\
+\midrule
+0.00 & 0.000 & 2.0000 & 2.0000 & 0.2500 & 0.2499 & 0.00003 / 0.00003 \\
+0.10 & 0.043 & 1.7143 & 1.7142 & 0.2915 & 0.2918 & 0.00113 / 0.00160 \\
+0.20 & 0.086 & 1.4286 & 1.4283 & 0.3202 & 0.3204 & 0.00925 / 0.01095 \\
+0.30 & 0.129 & 1.1429 & 1.1441 & 0.3391 & 0.3391 & 0.03698 / 0.03895 \\
+0.40 & 0.171 & 0.8571 & 0.8586 & 0.3500 & 0.3499 & 0.09785 / 0.09898 \\
+0.50 & 0.214 & 0.5714 & 0.5696 & 0.3536 & 0.3528 & 0.19898 / 0.19974 \\
+0.60 & 0.257 & 0.2857 & 0.2864 & 0.3500 & 0.3500 & 0.33734 / 0.33680 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/theory_deflation.png}
+    \caption{Theory versus simulation. (a) Post-aggregation separation decays
+    linearly in $\rho$ exactly as Proposition~\ref{prop:deflation} predicts.
+    (b) Balanced error against the attribute-only baseline; the predicted critical ratio
+    $\rho^\star = 0.464$ coincides with the crossing point.}
+    \label{fig:deflation}
+\end{figure}
+
+\subsection{The critical ratio}
+
+The central prediction is Corollary~\ref{cor:critical}. Solving
+$\mathrm{SNR}(\rho) = \|\Delta\|/(2\sigma)$ numerically at $D=16$ gives
+$\rho^\star = 0.4644$. Sweeping $\rho$ in steps of $0.01$ with $1.5\times 10^6$
+samples per point, aggregation beats raw features at $\rho = 0.46$
+($\varepsilon = 0.1545$ against $\varepsilon_{\mathrm{raw}} = 0.1587$) and loses at
+$\rho = 0.47$ ($\varepsilon = 0.1648$). The measured crossover therefore lies in
+$[0.46, 0.47]$, containing the predicted value.
+
+Table~\ref{tab:critical} separates the two forms of the corollary. The exact
+crossover differs from the closed form~\eqref{eq:critical} at moderate SNR, as
+expected, since~\eqref{eq:critical} drops the mixture variance. Re-running the
+exact solver in the noise-dominated regime it was derived for ($\|\Delta\| = 0.2$,
+$\sigma = 1$) recovers the closed form to within $1.2\times10^{-3}$ at every degree,
+confirming that the discrepancy is the stated approximation and not an error.
+
+\begin{table}[t]
+\centering
+\caption{Critical camouflage ratio: closed form~\eqref{eq:critical} against the
+exact SNR crossover, at moderate and low SNR.}
+\label{tab:critical}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$D$ & closed form & exact ($r=2$) & exact (low SNR) \\
+\midrule
+4  & 0.3500 & 0.2604 & 0.3488 \\
+9  & 0.4667 & 0.3913 & 0.4657 \\
+16 & 0.5250 & 0.4644 & 0.5243 \\
+25 & 0.5600 & 0.5102 & 0.5594 \\
+64 & 0.6125 & 0.5807 & 0.6121 \\
+\botrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:shift} shows when the mixture variance matters. The relative shift follows
+\eqref{eq:shift} to machine precision. It is a few per cent at $r=1$ or at large $D$ and exceeds
+$20\%$ at small $D$ with $r \ge 2$, and it changes little with $c$. The $11.5\%$ quoted for
+$D=16$, $c=0.43$, $r=2$ is one cell of this table.
+
+\begin{table}[t]
+\centering
+\caption{How far the mixture variance moves the crossover, at equal degrees. For each $D$: the closed
+form~\eqref{eq:critical} (nd), the exact crossover, and the relative shift in per cent.}
+\label{tab:shift}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{$D=4$} & \multicolumn{3}{c}{$D=16$} & \multicolumn{3}{c}{$D=64$}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+$r$ & $c$ & nd & exact & shift & nd & exact & shift & nd & exact & shift\\
+\midrule
+1 & 0.11 & 0.450 & 0.419 & 6.9 & 0.675 & 0.659 & 2.3 & 0.788 & 0.781 & 0.9 \\
+ & 0.43 & 0.350 & 0.322 & 8.1 & 0.525 & 0.508 & 3.3 & 0.613 & 0.604 & 1.5 \\
+ & 1.00 & 0.250 & 0.229 & 8.5 & 0.375 & 0.361 & 3.6 & 0.438 & 0.430 & 1.7 \\\addlinespace
+2 & 0.11 & 0.450 & 0.348 & 22.6 & 0.675 & 0.617 & 8.6 & 0.788 & 0.762 & 3.3 \\
+ & 0.43 & 0.350 & 0.260 & 25.6 & 0.525 & 0.464 & 11.5 & 0.613 & 0.581 & 5.2 \\
+ & 1.00 & 0.250 & 0.184 & 26.5 & 0.375 & 0.329 & 12.4 & 0.438 & 0.412 & 5.8 \\\addlinespace
+3 & 0.11 & 0.450 & 0.272 & 39.6 & 0.675 & 0.559 & 17.1 & 0.788 & 0.734 & 6.8 \\
+ & 0.43 & 0.350 & 0.199 & 43.2 & 0.525 & 0.411 & 21.7 & 0.613 & 0.551 & 10.1 \\
+ & 1.00 & 0.250 & 0.139 & 44.2 & 0.375 & 0.289 & 22.9 & 0.438 & 0.389 & 11.0 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\paragraph{Unequal degrees.}
+We also simulate Definition~\ref{def:ccsbm} with different class degrees ($c = 0.43$, $r=2$, $10^6$ nodes per class,
+best threshold found by search). For $(D_B,D_H) = (16,16)$, $(8,40)$, $(4,20)$ and $(32,16)$ the simulated
+crossovers are $0.464$, $0.647$, $0.530$ and $0.382$. The exact criterion of Theorem~\ref{thm:error} gives $0.464$, $0.614$,
+$0.485$ and $0.380$, and the noise-dominated form~\eqref{eq:critical-general} gives $0.525$, $0.685$, $0.588$
+and $0.424$. Using~\eqref{eq:critical} at $D = D_B$ and ignoring $D_H$ would give $0.525$, $0.453$, $0.350$ and
+$0.576$, which is wrong by up to $0.19$ and in both directions. When humans have five times the
+degree of bots the exact criterion is below the simulated crossover by $0.03$ to $0.05$, because the
+variance-equalised rule is not the best threshold when the two spreads differ. It errs towards
+declaring averaging harmful, so for the real data we also report an error minimised over thresholds
+(Section~\ref{sec:measuring}).
+
+Figure~\ref{fig:critical} plots both curves against degree. The tolerated
+camouflage rises steeply for sparsely connected accounts and flattens as $D$ grows,
+so in the model averages over small neighbourhoods are the first to lose their advantage.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.72\linewidth]{figures/theory_critical_ratio.png}
+    \caption{Critical camouflage ratio against neighbourhood size, at equal degrees. Below the lower
+    curve, averaging over alters improves on attributes alone; between the curves it is
+    actively harmful; above the upper edge $(1+D^{-1/2})/(1+c)$ the neighbourhood is
+    strongly anti-correlated with the label and informative again with the orientation
+    reversed. The closed form is the noise-dominated limit of the exact crossover, and
+    the upper edge exceeds $1$---so that no reversal regime exists---whenever
+    $c < D^{-1/2}$.}
+    \label{fig:critical}
+\end{figure}
+
+\subsection{The tie-scoring rule}
+
+Lemma~\ref{lem:energy} predicts expected squared discrepancies of $2d\sigma^2$ and
+$\|\Delta\|^2 + 2d\sigma^2$. At $d = 8$, $\sigma = 1$, $\|\Delta\| = 2$ these are
+$16$ and $20$; simulation over $2\times10^5$ edge samples gives $16.005$ and
+$20.005$, an error below $0.03\%$.
+
+For Theorem~\ref{thm:sgtr} we verify the closed
+form~\eqref{eq:rhostarsgtr} by round-trip: substituting
+$\rho^\star_{\mathrm{prune}}$ back into $\rho_{\mathrm{eff}}$ must return
+$\rho^\star$. The maximum absolute deviation over
+$\bar e_c \in \{0.25, 0.5, 0.75, 0.9\}$ is $1.1\times 10^{-16}$, i.e.\ machine
+precision. Table~\ref{tab:sgtr} reports the resulting tolerance gains, and
+Figure~\ref{fig:sgtr} plots the full curve.
+
+\begin{table}[t]
+\centering
+\caption{Effect of the spectral rule attenuation on tolerated camouflage under the
+composition-only form~\eqref{eq:rhostarsgtr} ($D=16$, $\pi_B=0.3$, baseline
+$\rho^\star = 0.525$). These values ignore both the effective-degree cost and the
+correct $\eta_{\mathrm{eff}}$; Section~\ref{sec:validation-ext} gives the figures
+we stand behind. The table is retained only to show the size of the two corrections.}
+\label{tab:sgtr}
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$\bar e_c$ & $\rho_{\mathrm{eff}}$ at $\rho = 0.4$ & $\rho^\star_{\mathrm{prune}}$ \\
+\midrule
+0.00 & 0.4000 & 0.5250 \\
+0.25 & 0.3333 & 0.5957 \\
+0.50 & 0.2500 & 0.6885 \\
+0.75 & 0.1429 & 0.8155 \\
+0.90 & 0.0625 & 0.9170 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.78\linewidth]{figures/theory_pruning_tolerance.png}
+    \caption{Tolerated camouflage against the attenuation applied to camouflage ties.
+    The solid curve is the corrected analysis (Proposition~\ref{prop:deff}, with
+    $\eta_{\mathrm{eff}}$ as in~\eqref{eq:pruned-condition}); the dotted curve is the
+    composition-only form~\eqref{eq:rhostarsgtr}. The correction is \emph{upward} over
+    the plotted range: treating the majority side correctly matters more than the
+    effective-degree penalty. The curve is truncated at $\bar e_c = 0.9$ deliberately.
+    Equation~\eqref{eq:deff} replaces the random retained count by its mean, which is
+    defensible while many ties survive but is exactly the substitution
+    Remark~\ref{rem:no-ceiling} shows to be invalid as $\bar e_c \to 1$; that limit is
+    governed instead by Proposition~\ref{cor:ceiling}, which says perfect pruning never
+    loses. The dash-dotted line marks where half of the \emph{strategic actors} still
+    retain enough ties to benefit; majority actors are barely affected.}
+    \label{fig:sgtr}
+\end{figure}
+
+\subsection{The extensions: achievable pruning and depth}
+\label{sec:validation-ext}
+
+The effective-degree formula~\eqref{eq:deff} matches Monte-Carlo variance to
+within $0.5\%$ for $\theta \geq 0.5$. At $\theta = 0$ it is off by $7.3\%$
+($8.00$ predicted against $7.41$ measured at $\rho=0.5$, $D=16$), and the cause is
+not sampling: it is Jensen's inequality on $\mathbb{E}[1/K]$ for the random retained
+count $K$, exactly the effect quantified in Remark~\ref{rem:no-ceiling}. Under
+perfect pruning the variance-equivalent degree is $1.29$ rather than the $1.00$ that
+$\mathbb{E}[K]$ predicts at $\rho = 1-1/D$, $D=16$, and $35.6\%$ of nodes retain no
+neighbour at all; the proportion still benefiting falls to one half at
+$\rho = 0.897$ ($D=16$) and $0.974$ ($D=64$).
+
+Correcting $\eta_{\mathrm{eff}}$ as in~\eqref{eq:pruned-condition} raises the
+tolerances relative to the $c\,\rho_{\mathrm{eff}}$ substitution: at $D=16$,
+$\pi_B=0.3$ we obtain $0.609$, $0.715$, $0.847$ and $0.928$ for
+$\bar e_c = 0.25, 0.5, 0.75, 0.9$, against $0.594$, $0.679$, $0.788$ and $0.869$
+under the incorrect form. The error was therefore pessimistic, and by up to six
+percentage points.
+
+For depth we evaluate~\eqref{eq:depth-exact} directly, iterating the
+distance recursion for the walk profile and summing the weighted contributions. The weight profile $\sum_j (q^{(L)}_j)^2/N_j$ exceeds the
+non-backtracking value $D^{-L}$ by factors of $1.94$, $4.63$, $12.3$ and $35.0$ at
+$L = 2,\dots,5$, which is the quantitative size of the term
+that~\eqref{eq:backtrack} restores. The resulting crossovers are
+$\rho^\star_1 = 0.5250$, $\rho^\star_2 = 0.5868$, $\rho^\star_3 = 0.5528$,
+$\rho^\star_4 = 0.5756$ and $\rho^\star_5 = 0.5567$: every multi-layer value lies
+above the single-layer one, so depth increases the tolerated camouflage, and the
+crossover is \emph{not} depth-independent.
+
+\subsection{Measuring the camouflage ratio on real graphs}
+\label{sec:measuring}
+
+The theory is parameterised by $\rho$, which has so far been a modelling device. We
+now estimate it. TwiBot-20 and TwiBot-22 require author approval for access, which we
+did not have. We therefore use \textbf{MGTAB}~\citep{shi2023mgtab}, an openly
+distributed Twitter dataset of $10{,}199$ expert-annotated accounts
+($2{,}748$ automated, $7{,}451$ genuine; $c = 0.369$) in which \emph{every} account
+carries a label, so that all ties are between labelled actors and the measurement is
+not diluted by unlabelled alters. MGTAB records seven relations on the same
+population, which lets us separate the social layer (following, friendship, mention,
+reply, quote) from a content-coordination layer (shared URLs, shared hashtags). We also use the
+two review networks of Dou et al.~\citep{dou2020caregnn} as a contrast case,
+reported in the prose below rather than in Table~\ref{tab:real}; these are not social
+ties and we draw no structural conclusion from them, but they carry the attribute
+information needed to evaluate the tie-scoring bound of
+Section~\ref{sec:achievable}.
+
+\paragraph{A negative result on the canonical benchmark.}
+It is worth recording why we do not use cresci-2015 or cresci-2017, the
+longest-standing bot benchmarks. In the openly distributed preprocessed release,
+cresci-2017 contains \emph{no} interpersonal ties at all: all $6{,}637{,}615$ of its
+edges are account-to-tweet postings. cresci-2015 does contain following and
+friendship ties, but only $0.41\%$ of the $1.29$ million accounts they span are
+labelled, and the labelled-to-labelled subgraph reduces to $4{,}275$ ties with the
+mixing pattern $3{,}823$ genuine--genuine, $373$ automated--automated and just
+$\mathbf{79}$ cross-class. Only $698$ of $3{,}351$ automated accounts ($20.8\%$) have
+any labelled tie, the median such account has degree $0$, and the median camouflage
+ratio is therefore $0$. A quantity resting on $79$ ties cannot support a
+distributional claim, and we obtained the same counts from a second, independently
+preprocessed release of the same data, so this is a property of the dataset rather
+than of one pipeline. We report it because it explains a gap in the literature: the
+benchmark most used for bot detection cannot be used to measure the structural
+mechanism the field attributes to bots.
+
+\paragraph{What a tie is in MGTAB, and in our estimates.}
+The dataset paper defines follower, friend, mention, reply and quote as directed relations and the two
+co-occurrence relations as undirected~\citep{shi2023mgtab}. An arc of the friend relation from $A$ to $B$ means that $A$ follows $B$;
+an arc of the follower relation from $A$ to $B$ means that $A$ is followed by $B$. The two are
+therefore records of the same act, following, made from its two ends, and ``friend'' does not mean a
+reciprocated tie. The data agree: after reversal, $95.7\%$ of the follower arcs also occur among the
+friend arcs. We therefore
+report the follow relation once, as the union of both records, and keep the separate records
+only for comparison. The recorded relations thus describe six distinct kinds of tie. We orient all arcs so that $u$ acts on $v$, drop self-ties, and form
+the four neighbourhoods of~\eqref{eq:views}. The symmetrised neighbourhood is the one
+used by detectors that treat the graph as undirected.
+
+\paragraph{Estimators.}
+Three choices need to be explicit.
+(i)~$\hat\rho$ is the mean over bots with at least one alter of the share of their alters that are
+human, and $\hat\eta$ is the corresponding mean over humans. These weight accounts equally, as an
+error rate over accounts does, and they enter the criterion.
+(ii)~The degrees in the criterion are the class-specific harmonic means over the same accounts, following Theorem~\ref{thm:error}.
+(iii)~The identities of Proposition~\ref{prop:endpoint} hold for ratios of sums and arithmetic mean degrees, and are
+checked with those. The same quantities give $\hat\kappa$, which enters $\rho^\star$ for symmetric views.
+The criterion itself uses the \emph{measured} $\hat\eta$ and does not impose $\eta = \kappa\rho$. No other degree
+correction is applied: we do not fit a degree-corrected block model.
+
+Intervals are $95\%$ percentile intervals from $200$ bootstrap resamples of accounts within each
+class, with $r$ drawn from its twelve split estimates (Section~\ref{sec:r-estimate}). They
+reflect variation between accounts but not the dependence created by shared ties, and are likely to be too narrow.
+Table~\ref{tab:real} reports the symmetric views and Table~\ref{tab:directed} the views that depend on direction.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Camouflage estimated on MGTAB, symmetrised neighbourhoods ($10{,}199$ accounts, $c = 0.369$). \emph{Bots} is
+the number of automated accounts with at least one tie. $\hat\rho$ and $\hat\eta$ are means of per-account
+shares, $D_B/D_H$ harmonic mean degrees, $\hat\kappa = c\,\bar d_B/\bar d_H$. $\rho^\star$ is the exact crossover of
+Theorem~\ref{thm:error} with $\eta=\hat\kappa\rho$, and the last column is
+$\mathrm{SNR}/\mathrm{SNR}_{\mathrm{raw}}$ at the measured $(\hat\rho,\hat\eta)$, both at $r=2.24$. A
+ratio below $1$ means that, in the fitted model, averages separate the classes less well than own attributes.
+Brackets are $95\%$ bootstrap intervals.}
+\label{tab:real}
+\begin{tabular}{@{}lrrcccccc@{}}
+\toprule
+Relation & ties & bots & $\hat\rho$ & $\hat\eta$ & $D_B/D_H$ & $\hat\kappa$ & $\rho^\star$ & SNR ratio \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{social layer}}\\
+follow (both) & 331{,}251 & 2{,}475 & 0.989 [.987, .991] & 0.032 & 4.1 / 7.6 & 0.065 & 0.415 & 0.05 [.04, .05] \\
+\quad followers rec. & 231{,}829 & 1{,}973 & 0.969 [.963, .975] & 0.041 & 2.4 / 5.5 & 0.040 & 0.305 & 0.02 [.01, .03] \\
+\quad friends rec. & 327{,}035 & 2{,}468 & 0.989 [.986, .991] & 0.033 & 4.1 / 7.5 & 0.066 & 0.412 & 0.05 [.04, .06] \\
+mention & 107{,}794 & 1{,}765 & 0.994 [.991, .997] & 0.022 & 2.6 / 3.5 & 0.078 & 0.264 & 0.03 [.02, .03] \\
+reply & 20{,}700 & 330 & 0.991 [.982, .999] & 0.009 & 1.4 / 2.4 & 0.019 & 0.135 & 0.00 [.00, .01] \\
+quote & 20{,}536 & 686 & 0.999 [.998, 1.0] & 0.014 & 1.6 / 2.7 & 0.051 & 0.168 & 0.02 [.02, .02] \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{content-coordination layer}}\\
+shared URL & 263{,}800 & 1{,}823 & 0.595 [.581, .607] & 0.195 & 4.3 / 4.3 & 0.262 & 0.295 & 0.31 [.29, .33] \\
+shared hashtag & 300{,}000 & 2{,}358 & 0.627 [.620, .634] & 0.279 & 26.2 / 24.1 & 0.364 & 0.526 & 0.33 [.30, .36] \\
+\botrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{The same estimates when the direction of the act is kept. \emph{Out} averages over the accounts the
+reader acts on, \emph{in} over the accounts that act on the reader. \emph{Entries} counts (reader, alter) pairs. The error column is the balanced error of the best
+threshold on the average, computed in the fitted model from each account's own degree and
+composition; own attributes give $0.13$. Views with fewer than $50$ tied bots are described in the text.}
+\label{tab:directed}
+\begin{tabular}{@{}lrrccccc@{}}
+\toprule
+View & entries & bots & $\hat\rho$ & $\hat\eta$ & $D_B/D_H$ & SNR ratio & error \\
+\midrule
+follow, out & 425{,}863 & 2{,}466 & 0.993 [.991, .995] & 0.010 & 4.0 / 6.8 & 0.01 [.00, .01] & 0.46 \\
+follow, in & 425{,}863 & 1{,}229 & 0.935 [.925, .946] & 0.056 & 1.8 / 4.5 & 0.01 [.00, .03] & 0.42 \\
+follow, reciprocated & 189{,}224 & 1{,}028 & 0.966 [.957, .974] & 0.019 & 1.7 / 3.6 & 0.02 [.01, .03] & 0.43 \\
+mention, out & 110{,}868 & 1{,}752 & 0.997 [.995, .998] & 0.002 & 2.6 / 3.2 & 0.00 [.00, .01] & 0.48 \\
+mention, in & 110{,}868 & 108 & 0.837 [.782, .900] & 0.073 & 1.2 / 2.6 & 0.09 [.03, .15] & 0.41 \\
+reply, out & 22{,}327 & 308 & 0.996 [.986, 1.0] & 0.003 & 1.4 / 2.2 & 0.00 [.00, .01] & 0.46 \\
+quote, out & 20{,}901 & 685 & 0.999 [.997, 1.0] & 0.000 & 1.6 / 2.4 & 0.00 [.00, .00] & 0.47 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\paragraph{Direction matters for contamination, not for the verdict.}
+In the follow relation, bots direct $99.3\%$ of their follows at humans. The effect on humans depends on
+the view. Bots make up $9.3\%$ of all followers of humans, but only $1.4\%$ of the accounts that humans
+follow (ratios of sums). This is the asymmetry that~\eqref{eq:directed-balance} describes: a bot can place
+itself among a human's followers by its own act, and not among the accounts the human follows.
+Most bot--human follows are one-sided. A detector that reads each account
+through the accounts it follows is thus better protected on the human side than the
+symmetrised analysis suggests. In the model this does not rescue averaging, because the bots' own out-neighbourhoods
+are almost entirely human as well, and the separation $1-\hat\rho-\hat\eta$ stays near zero
+in every view. Reciprocated follows show the same pattern ($\hat\rho = 0.966$), so the high camouflage ratio is not
+produced by one-sided follows alone.
+
+Four further views rest on few bots: reciprocated mentions ($25$ bots), received replies ($40$), reciprocated replies
+($10$) and received quotes ($7$) have SNR ratios of at most $0.13$. Reciprocated quotes are the only view
+with a ratio above one ($1.07$), and they involve two bots who quote each other. We draw no conclusion from
+any of these.
+
+\subsection{Estimating the attribute separation}
+\label{sec:r-estimate}
+
+The criterion depends on $r = \|\Delta\|/\sigma$, and this quantity is easy to
+overstate. The obvious plug-in---$\|\Delta\|$ from the class-mean difference and
+$\sigma$ from the mean per-dimension variance---gives $r = 13.0$ on MGTAB's $788$
+attributes. That figure is not usable: it implies an attribute-only error of
+$\Phi(-6.5) \approx 4\times10^{-11}$, i.e.\ that the attributes classify the
+population essentially perfectly and the question of whether the network helps does
+not arise. A held-out linear discriminant on the same attributes attains a balanced
+error of $0.123$. The discrepancy is the isotropy assumption: the per-dimension
+standard deviations span a factor of $28$, so a single pooled $\sigma$ is not
+meaningful, while $\|\Delta\|^2$ accumulates small differences over many correlated
+coordinates.
+
+We therefore calibrate $r$ from the achievable error rather than from the moments,
+taking $r = -2\Phi^{-1}(\text{balanced error})$. One split gives an error of $0.123$ and $r = 2.32$. Over twelve random splits
+the mean is $r = 2.24$ with standard deviation $0.07$ and range $2.15$ to $2.36$, and we use the mean throughout
+Tables~\ref{tab:real} and~\ref{tab:directed}; it corresponds to an error of $0.13$. At $r = 13$ the mixture term
+$\rho(1-\rho)\|\Delta\|^2$ would reach $1.7\sigma^2$ even on the follow relation. At $r = 2.24$ it is about $0.05\sigma^2$ there but
+$1.2\sigma^2$ on the two content relations, so the noise-dominated form is unsuitable for the latter
+and we use the exact criterion everywhere. Any application of these thresholds should report $r$
+and how it was obtained.
+
+\paragraph{Within the fitted model, every recorded relation type lies beyond the crossover.}
+In Table~\ref{tab:real} every SNR ratio is below $1$ at the measured $(\hat\rho,\hat\eta)$, which is the direct test, and $\hat\rho$ exceeds $\rho^\star$ in every row.
+The column $\rho^\star$ uses the identity $\eta=\hat\kappa\rho$, which holds for ratios of sums, whereas $\hat\rho$ and $\hat\eta$ are means of shares; replacing the slope $\hat\kappa$ by
+$\hat\eta/\hat\rho$ moves $\rho^\star$ by at most $0.03$ and leaves the comparison unchanged. The margin is large for the social relations
+($\hat\rho$ between $0.969$ and $0.999$ against $\rho^\star$ between $0.135$ and $0.415$) and
+smallest for shared hashtags ($0.627$ against $0.526$). Under the exact criterion the harmful interval has an upper edge below one only for
+shared hashtags, at $0.925$, and $\hat\rho$ is inside it. The verdict is conditional on the
+model of Definition~\ref{def:ccsbm}, on $r = 2.24$ and on these estimates. It is stable under the following changes: every value
+of $r$ among the twelve splits; ratios of sums in place of means of shares (largest ratio $0.41$); and an
+error minimised over thresholds that uses each account's own degree and composition, which is
+at least $0.32$ in every view with $50$ or more bots, against $0.13$ for own attributes. With the equal-degree model
+$\eta = c\rho$ and the median bot degree the ratios at $r=2.24$ are larger, between $0.29$ and
+$0.80$, and still below one. The gap between the two sets shows how much the equal-degree assumption matters for
+magnitudes here.
+
+The reason for the low ratios is that $\hat\kappa$ is small. Bots have far fewer ties than humans, so
+$\rho_{\mathrm{null}} = 1/(1+\hat\kappa)$ lies between $0.93$ and $0.98$ for the social relations, close to the measured
+$\hat\rho$: the neighbourhoods of bots and of humans are both almost entirely human, and their averages carry
+little information about the class.
+
+\paragraph{The layers differ in composition.}
+On every social relation the median automated account has no automated alter in the symmetrised view.
+Bots hold $6.1\%$ of the tie ends in the follow relation, but only $1.0\%$ of the alters of bots are
+bots: $212$ automated--automated ties against
+$40{,}263$ automated--genuine ones. On the content relations the sign reverses. Bots hold $20.8\%$ and $26.7\%$ of the
+tie ends for shared URLs and hashtags, and $29.1\%$ and $35.2\%$ of the alters of bots are bots
+($15{,}963$ and $28{,}203$ ties). Relative to a benchmark in which ties ignore class but respect degree, these accounts
+avoid one another where ties are social and concentrate where content is shared.
+The four social ratios are $1.58$ to $1.68$ times the content ones. The shared-hashtag relation contains exactly $300{,}000$
+ties, which suggests that the release truncates it; its composition should be read with that in mind.
+
+\subsection{Does the verdict carry over to trained classifiers?}
+\label{sec:transfer}
+
+The crossover compares two errors \emph{inside} a model: a threshold rule on neighbour averages and a
+threshold rule on own attributes. It does not predict the accuracy of a detector. To see what carries
+over, we train classifiers on MGTAB. This analysis was added after the measurements above were known and
+is exploratory.
+
+We use ten stratified splits ($70/20/10$). First, one linear classifier is trained on three fixed inputs,
+for accounts with at least one tie: own attributes, the mean over symmetrised alters, and both side by side.
+Second, we train two-layer networks on all accounts: one that averages an account together with its alters
+at each layer, in the manner of a graph convolutional network (GCN)~\citep{kipf2017semi}; one that keeps the
+account's representation apart from the average of its alters, in the manner of
+GraphSAGE~\citep{hamilton2017inductive}; and a multilayer perceptron (MLP) that ignores ties and reaches a macro-F1 of $86.7$.
+Table~\ref{tab:transfer} reports the results.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Model verdict and trained classifiers on MGTAB, symmetrised neighbourhoods, means over ten splits. \emph{Own} is the balanced accuracy
+(\%) of a linear classifier on own attributes. \emph{Average only} and \emph{side by side} are differences from it, in points,
+when the input is the average over alters or both inputs. The last two columns are differences in macro-F1, in points, from the MLP
+that ignores ties.}
+\label{tab:transfer}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & model & \multicolumn{3}{c}{linear, balanced accuracy} & \multicolumn{2}{c}{networks, macro-F1}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Relation & SNR ratio & own & average only & side by side & GCN & GraphSAGE \\
+\midrule
+follow (both) & 0.05 & 89.6 & $-11.1$ & $+0.3$ & $-6.3$ & $+0.9$ \\
+\quad followers rec. & 0.02 & 90.2 & $-14.9$ & $-0.9$ & $-6.0$ & $+0.3$ \\
+\quad friends rec. & 0.05 & 89.7 & $-11.1$ & $+0.3$ & $-6.2$ & $+0.7$ \\
+mention & 0.03 & 90.1 & $-16.0$ & $-1.0$ & $-6.3$ & $0.0$ \\
+reply & 0.00 & 89.1 & $-19.7$ & $-3.1$ & $-2.1$ & $-0.7$ \\
+quote & 0.02 & 90.3 & $-20.9$ & $-0.2$ & $-4.9$ & $-0.4$ \\
+shared URL & 0.31 & 88.3 & $-18.3$ & $-1.2$ & $-8.0$ & $+0.2$ \\
+shared hashtag & 0.33 & 89.3 & $-20.0$ & $-1.0$ & $-11.0$ & $+0.5$ \\
+\botrule
+\end{tabular}
+\end{table}
+
+The verdict carries over to classifiers that see only averages. They lose $11$ to $21$ points on every relation. The GCN-type network, which mixes the account
+into the average, loses $2$ to $11$ points, in all ten splits on every relation. It carries over weakly or not at all to
+classifiers that keep own attributes apart. Side by side, the linear classifier is between $3.1$ points worse and
+$0.3$ better, and the GraphSAGE-type network is between $0.7$ points worse and $0.9$ better than the MLP. This is what theory leads one to
+expect: when own attributes are retained as separate inputs, an ideal rule can ignore an uninformative average, and
+the deflection can only increase~\citep[Eq.~(17)]{ghogho2024revisiting}. The model is also a poor guide to
+magnitudes: it predicts an error above $0.32$ for averages, while the linear classifier on averages errs on roughly $21$ to $31\%$ of accounts (balanced), since
+real attributes of alters carry more information than one Gaussian direction, and the ordering of
+relations by SNR ratio does not match the ordering of losses.
+
+Keeping direction changes little. For a linear classifier on the friend record, the average over accounts followed
+costs $13.9$ points, over followers $17.1$ and over reciprocated ties $18.1$, against $11.1$ for the symmetrised
+average; for outgoing mentions, replies and quotes the cost is $20.3$, $25.5$ and $22.8$. Side by side the differences are between $-2.6$ and $+0.3$. The accounts
+with a tie differ between views, so the figures are not a ranking of views.
+
+The benchmark's authors report a consistent picture in the preprint of the dataset
+paper~\citep[Table~5]{shi2023preprint}: with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
+below several classifiers that use attributes only (up to $87.7$), while some heterogeneous graph networks score above them
+(up to $90.4$). Our results therefore do not show that
+ties are useless for detecting bots. They show that plain averaging over them is harmful on this population.
+
+\subsection{Further measurements}
+\label{sec:further}
+
+\paragraph{What attribute-based tie scoring achieves.}
+Section~\ref{sec:achievable} bounds the tolerance attainable by a threshold rule on
+attribute discrepancy; we report the values here, calibrating $r$ on these networks the
+same way as on MGTAB, from the balanced error of a held-out linear discriminant.
+Both networks are undirected, and we use the equal-degree form at the median degree. The calibration matters, because the moment-based plug-in disagrees with it in \emph{both} directions:
+on YelpChi it gives $1.17$ against a held-out $1.05$, and on Amazon $2.04$ against
+$2.65$. Reporting a single method for all three datasets is the only defensible choice.
+
+On YelpChi \texttt{homo} ($c=0.170$, $\tilde D=158$, $d=32$) the optimum moves the
+tolerance from $0.7867$ to $0.7870$; on Amazon \texttt{homo} ($c=0.074$, $\tilde D=145$,
+$d=25$) from $0.8539$ to $0.8808$. Both remain below the measured $\hat\rho$ of $0.805$
+and $0.897$, so attribute-discrepancy scoring does not restore the inference on either
+network---but we note the margins are not large, $0.018$ and $0.016$ respectively, and
+that the Amazon margin halves under the corrected calibration. A modestly better score
+would close it. The optimum is interior: it falls to zero as $\bar e_w \to 1$, because a
+threshold rule that discards nearly every tie leaves nothing to average, and it is
+stable under enlarging the search domain, which the scale-invariant soft-weight model
+of~\eqref{eq:deff} is not.
+
+These two tolerances are computed in the noise-dominated regime, unlike the MGTAB
+figures in Table~\ref{tab:real}, which use the exact criterion. At these networks'
+$\hat\rho$ the mixture term is $0.17\sigma^2$ (YelpChi) and $0.65\sigma^2$ (Amazon), so
+the approximation is loose; the exact criterion gives slightly lower tolerances
+($0.782$ and $0.855$), which does not change the conclusion. We
+report the noise-dominated values because they are the ones the closed form yields, and
+flag the discrepancy rather than let it pass silently.
+
+\paragraph{The quantities belong to relations.} The MGTAB relations are recorded
+on the \emph{same} $10{,}199$ accounts, and both $\hat\rho$ and the crossover differ
+substantially between them. A procedure that pools relations into a single adjacency
+mixes neighbourhoods with different compositions and thresholds, which is the concrete
+form of the concern raised by V\"or\"os and Snijders~\citep{voros2017cluster} and by
+Snijders et al.~\citep{snijders2013model}: the quantity is a property of a relation,
+not of a population.
+
+\paragraph{The identities on data.}
+\label{sec:balance-check}
+On the symmetrised follow relation, \eqref{eq:sym-balance} predicts $\eta = 0.0648$ from $\rho$, $c$ and the mean
+degrees, and the measured value agrees to machine precision. The directed identities
+\eqref{eq:directed-balance} do as well: on the friend record, $\eta^{\mathrm{in}} = 0.0950$ follows from the out-ties of
+bots, and $\eta^{\mathrm{out}} = 0.0126$ from their in-ties. This is not evidence for the model. The identities
+are accounting facts that hold on \emph{any} graph, provided $\rho$, $\eta$ and the mean
+degrees are estimated as ratios of sums, matching the sums the derivation counts; the check validates the code
+and the reading of direction. The equal-degree form $\eta = c\rho$ would predict $0.365$, because automated accounts have mean
+degree $14.8$ against $83.5$ for genuine ones, so the degree factor is $0.177$.
+
+The choice of estimator matters. Computing $\hat\eta$ as a
+\emph{mean of per-node ratios}, while predicting it from a \emph{ratio of means},
+yields $0.032$ against a predicted $0.067$ and the appearance of a factor-of-two
+failure. The discrepancy is entirely an artefact of mixing the two estimators, com\-pounded
+by averaging degrees over connected nodes only. Since a mean of ratios weights
+low-degree actors equally with hubs, the two estimators diverge exactly in proportion
+to within-class degree skew, which on this population is severe. The practical
+guidance is that~\eqref{eq:sym-balance} is a constraint an analyst can \emph{check} on
+their own data, and a failed check indicates an estimator mismatch or
+mishandled direction rather than a violated identity.
+
+\paragraph{Caveat.}
+The criterion is derived for a CSBM with Gaussian features, isotropic within classes, independent alters,
+and a single relation. Real graphs violate all of these: shares and degrees vary within classes and are correlated,
+features are neither Gaussian nor isotropic, ties close triangles, and relations interact. The
+numbers above locate these relations approximately in the model and are not a
+certified verdict. MGTAB is one population, collected by breadth-first search from $100$ seed
+accounts active in one debate~\citep{shi2023preprint}, and automated accounts there need not resemble those elsewhere. Measuring $\rho$ on TwiBot
+is a natural next step. The estimator is a direct count, and on synthetic
+graphs with a planted camouflage ratio it recovers that ratio.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{From heuristic to criterion}
+
+The practical value of Corollary~\ref{cor:critical} is that it converts a design
+intuition into a quantity that can be estimated where labels are available. The inputs are the
+class degrees $D_B$ and $D_H$, the bot-to-human ratio $c$, and the feature signal-to-noise
+ratio $\|\Delta\|/\sigma$, and the output is
+a threshold on camouflage beyond which, in the model, averaging over neighbours is worse than using
+attributes alone. The threshold depends on degree, so it can be evaluated per cohort: averages over
+large neighbourhoods keep their advantage at camouflage levels at which averages over small ones
+have lost it.
+
+The analysis also isolates a coupling. Because
+$\eta = \kappa\rho$ in symmetric neighbourhoods, bot prevalence enters the critical ratio directly: if the
+bot population doubles at unchanged degrees, the camouflage at which averaging stops paying falls. Class imbalance is normally treated
+as a training-time nuisance to be fixed by resampling; \eqref{eq:critical} shows it
+is also a structural parameter, and resampling does not change it. For a detector that
+reads humans through the accounts they choose to follow, the contamination of humans is not set by the bots'
+own follows but by whom humans follow (Proposition~\ref{prop:endpoint}).
+
+\subsection{What the theory does and does not license}
+
+We are deliberate about the boundaries of these claims.
+
+The results characterise \emph{one round of mean aggregation} in a stylised
+generative model. They explain why homophilic message passing fails under
+camouflage, and they give qualitative orderings within the model: larger neighbourhoods are safer, and
+higher prevalence at fixed degrees is more dangerous. They do not predict the accuracy of a trained
+network on a real bot graph. Our simulations verify
+algebra and are not empirical evidence about any platform. The empirical evidence is the
+measurement of Section~\ref{sec:measuring}, whose verdict is a statement about the fitted model, and the
+trained classifiers of Section~\ref{sec:transfer}, which agree with it for averaging and depart from it
+once own attributes are kept apart.
+
+Three specific gaps deserve naming. First, the single-relation restriction is real: our measurements show camouflage
+differs by a factor of about $1.6$ across relations of the same graph
+(Table~\ref{tab:real}), and a multi-relational treatment would need to model how a
+detector pools them. Second, although Section~\ref{sec:depth} extends the analysis
+to $L$ layers, it does so in the noise-dominated regime and on a regular tree; a
+treatment that keeps the mixture terms at depth, that allows directed ties, and that handles the finite graphs
+where receptive fields saturate, is open. Third, Section~\ref{sec:achievable} bounds
+the achievable pruning quality from the feature distributions but treats the scorer
+as a fixed threshold rule; bounding what a \emph{learned} scorer attains, as a
+function of sample size and hypothesis class, is a natural next step.
+
+\subsection{Limitations of the generative model}
+\label{sec:limitations}
+
+The camouflage-CSBM makes five simplifications, each of which trades realism for
+tractability.
+
+\emph{Isotropic, equal-covariance features.} Real account features are neither
+isotropic nor identically dispersed across classes. Anisotropy would replace
+$\|\Delta\|/\sigma$ with a Mahalanobis distance throughout; the structure of the
+results survives, but $\rho^\star$ becomes direction-dependent.
+
+\emph{Degree.} Social graphs are heavy-tailed. The model lets the two classes differ in degree and
+absorbs variation within a class through the harmonic mean, which is right for the pooled variance of an average when
+degree is independent of composition. It is not a degree-corrected block model: it does not
+represent hubs attracting ties, or a dependence of $\rho$ on degree. Applying~\eqref{eq:critical} at an
+arithmetic mean degree overstates robustness for the low-degree majority. The simple closed form and the results on
+pruning and depth are stated for equal degrees only.
+
+\emph{Direction.} The single-layer results cover directed neighbourhoods through $(\rho,\eta)$, but the depth result
+requires symmetric ties, and we do not analyse detectors that combine in- and out-neighbourhoods.
+
+\emph{Independent neighbour sampling.} We ignore triadic closure and community
+structure, both prominent in real follow graphs. Correlated neighbourhoods reduce
+the effective sample size in the averaging step, which inflates the variance
+in~\eqref{eq:variances} and lowers $\rho^\star$; in this respect our thresholds are
+optimistic.
+
+\emph{A single homogeneous relation.} Production detectors operate on
+heterogeneous graphs with several edge types. The analysis extends per-relation,
+and the interesting question---how an adversary should allocate a fixed camouflage
+budget across relations---follows naturally from~\eqref{eq:critical} but is beyond
+the present scope.
+
+\subsection{An adversarial reading}
+
+Finally, the theory can be read from the attacker's side. Within the model, Corollary~\ref{cor:critical} gives the
+camouflage needed to remove the advantage of averaging, and
+Theorem~\ref{thm:sgtr} tells them how much more is needed against a pruning
+defence. That the achievable tie score is far weaker than a flawless one on the networks we
+measure, moving the tolerance by less than $0.001$ on one of them and $0.03$ on the other, suggests that pruning on attribute
+discrepancy is not a permanent fix; the defence buys operating range, and an adversary
+willing to spend ties can exceed it. Treating $\rho$ as a
+strategic variable rather than a nuisance parameter---and analysing the resulting
+game between detector and adversary---strikes us as the most promising direction
+this line of work opens.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We studied what happens to inference from network neighbours when one class of actors chooses its ties to defeat it.
+That a level of cross-class mixing exists beyond which mean aggregation is worse than discarding the graph
+is due to Ma et al.~\citep{ma2022homophily}; its extension to unequal class sizes is contained in the work of
+Wang et al.~\citep{wang2024understanding}; and the bounded harmful window was discussed as the mid-homophily pitfall by Luan
+et al.~\citep{luan2023when}. We add a strategic reading of that condition. Endpoint counting expresses the
+contamination of the majority through the camouflage ratio $\rho$, and it does so differently for
+undirected neighbourhoods, where $\eta = c\rho\,\bar d_B/\bar d_H$, and for directed ones, where a bot's
+out-ties contaminate only readers who average over their in-ties. The resulting threshold,
+$\rho^\star = (1-D^{-1/2})/(1+c)$ at equal degrees and weak attributes, has a version for unequal degrees and an exact
+expression for the shift caused by the mixture variance. Pruning trades bias against effective degree, and
+backtracking raises the crossover with depth.
+
+On MGTAB we estimate $\hat\rho \approx 0.99$ for follows, mentions, replies and quotes, and $0.60$ and $0.63$ for
+shared URLs and hashtags. Under the fitted model and these estimates, every recorded relation type lies beyond
+the crossover, whether ties are symmetrised or read in either direction, with the exception of one view that rests on two bots. Trained classifiers confirm the
+harm for models that average an account with its neighbours. For models that keep the account's
+own attributes apart it is small or absent. The criterion is therefore a statement about averaging. Extending it to directed ties at
+depth, to several relations at once, and to learned pruning remains open.
+
+
+
+\backmatter
+
+\section*{Statements and Declarations}
+
+\subsection*{Funding}
+The authors declare that no funds, grants, or other support were received during the
+preparation of this manuscript.
+
+\subsection*{Conflict of interest/Competing interests}
+The authors declare that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\subsection*{Ethics approval and consent to participate}
+This study is a secondary analysis of a publicly released, de-identified dataset of social-media accounts. We
+collected no data, had no contact with account holders, and performed no annotation.
+\textbf{[AUTHORS TO COMPLETE BEFORE SUBMISSION: state either the name of the committee and the reference number of the
+approval or exemption, or that no review was sought and why institutional rules did not require one.]}
+
+\emph{Account-level privacy.} The released files contain numerical account attributes, embeddings of tweets, ties between row
+indices and labels. They contain no account names, platform identifiers or tweet text, and we neither have nor sought a mapping from rows to
+accounts. We did not attempt to identify any account. The article and the result files report aggregates over accounts only.
+
+\emph{Annotators.} The labels were produced by the authors of MGTAB. According to the dataset paper, nine
+annotators worked for four months, with an average Fleiss' $\kappa$ of $0.823$ for the bot label~\citep{shi2023preprint}. The release that we used contains
+one final label per account. We received no individual annotations and no information about
+annotators, so there is no annotator data for us to protect or disclose.
+
+\subsection*{Consent for publication}
+Not applicable.
+
+\subsection*{Data availability}
+All data are third-party datasets that we did not generate.
+
+\emph{MGTAB}~\citep{shi2023mgtab} is distributed by its authors through
+\url{https://github.com/GraphDetec/MGTAB} under a Creative Commons
+Attribution--NonCommercial--NoDerivatives 4.0 licence. We do not redistribute the attribute or tie files.
+To repeat the analysis, a reader downloads the standard release from that page and converts
+its tensors with \texttt{prepare\_mgtab.py} into the single file that our scripts read; no request to us is needed. Account identifiers are not
+part of the release, so we cannot supply them; rows can be matched across analyses by their index in the release.
+The annotation procedure is described in the dataset paper; questions about annotation guidelines should be directed to its authors.
+
+\emph{Derived statistics.} Files with all aggregate quantities behind Tables~\ref{tab:real}--\ref{tab:transfer} (counts, camouflage ratios,
+degrees, criteria, bootstrap intervals and scores per split) are in the code repository.
+
+\emph{Other data.} The two review
+networks are those of \citet{dou2020caregnn} and are openly downloadable. The
+cresci-2015 and cresci-2017 collections referred to in
+Section~\ref{sec:measuring} are likewise public. TwiBot-20 and TwiBot-22 require
+permission from their authors, which we did not obtain and which is why they are not
+analysed here.
+
+\subsection*{Materials availability}
+Not applicable.
+
+\subsection*{Code availability}
+All code is available at \url{https://github.com/vinhqdang/XHBot}. Directory \texttt{paper2/theory} contains:
+\begin{itemize}
+\item \texttt{csbm\_validation.py}, \texttt{refine\_and\_thca.py}: simulations and closed-form checks, Tables~\ref{tab:deflation}, \ref{tab:critical} and~\ref{tab:sgtr};
+\item \texttt{shift\_table.py}: Table~\ref{tab:shift} and the simulation with unequal degrees;
+\item \texttt{extensions2.py}, \texttt{corrections.py}: pruning and depth, Section~\ref{sec:validation-ext};
+\item \texttt{prepare\_mgtab.py}, \texttt{directed\_degree.py}: preprocessing, handling of direction and all estimators, Tables~\ref{tab:real} and~\ref{tab:directed};
+\item \texttt{r\_splits.py}: calibration of $r$;
+\item \texttt{review\_tolerance.py}: the review networks, Section~\ref{sec:further}.
+\end{itemize}
+Directory \texttt{paper2/experiments} contains the classifiers of Section~\ref{sec:transfer}: \texttt{run\_inputs.py} and
+\texttt{run\_directed\_inputs.py} for the linear ones and \texttt{run\_relations.py} for the networks, with their records.
+
+\subsection*{Author contribution}
+Quang-Vinh Dang: conceptualization, methodology, formal analysis, software,
+validation, writing -- original draft, writing -- review and editing. Phuong-Lan
+Nguyen: methodology, formal analysis, investigation, validation, writing -- review
+and editing.
+
+\begin{appendices}
+
+\section{Deferred proofs}
+\label{app:proofs}
+
+This appendix gives in full the proofs that are compressed or omitted in the main
+text. Throughout, ties are symmetric and degrees equal; $\pi_B$ is the bot prevalence, $c = \pi_B/(1-\pi_B)$,
+$\eta = c\rho$, $\lambda = 1-(1+c)\rho$, features are $\mathbf{x}_v \sim
+\mathcal{N}(\boldsymbol\mu_{y_v}, \sigma^2 I_d)$ with
+$\Delta = \boldsymbol\mu_B - \boldsymbol\mu_H$, and $D$ is the neighbourhood size.
+
+\subsection{The equal-degree edge-balance identity}
+\label{app:balance}
+
+Proposition~\ref{prop:endpoint} proves the identities for any relation. We spell out the special case used in the
+closed forms. Let every node have $D$ alters in a symmetric view. The $\pi_B N$ bots have $\pi_B N D$ alters in total,
+of which $\pi_B N D\rho$ are human. Because the view is symmetric, each of these bot--human pairs also appears from
+the human's side, so the $(1-\pi_B)N$ humans, who have $(1-\pi_B)ND$ alters, have $\pi_B N D \rho$ bots among them.
+Hence
+\[
+    \eta \;=\; \frac{\pi_B N D \rho}{(1-\pi_B) N D}
+        \;=\; \frac{\pi_B}{1-\pi_B}\,\rho \;=\; c\rho .
+\]
+The step ``also appears from the human's side'' is where symmetry enters. For a directed relation the same pairs are
+out-ties of bots and in-ties of humans, and the count links $\rho^{\mathrm{out}}$ to $\eta^{\mathrm{in}}$. The identity does not depend on
+how bots choose \emph{which} humans to attach to. It presumes $\rho \leq 1/c$, which is automatic when
+$\pi_B \leq 1/2$. The adversary influences $\rho$ and thereby induces $\eta$ on
+the other class, and the two coincide only when the classes are balanced ($c=1$).
+
+\subsection{Proof of the depth result (Theorem~\ref{thm:depth})}
+\label{app:depth}
+
+\begin{proof}
+Project onto $\hat{\mathbf{u}} = \Delta/\|\Delta\|$. Write $P = D^{-1}A$ for the
+simple-random-walk operator on the $D$-regular tree, so that $L$ rounds of mean
+aggregation produce $\mathbf{h}^{(L)} = P^{L}\mathbf{x}$. Crucially $P$ is
+\emph{not} supported on the $L$-sphere: since $v \in \mathcal{N}(u)$ whenever
+$u \in \mathcal{N}(v)$, the walk backtracks, and $P^L e_v$ places mass at every
+distance $j \le L$ of the same parity as $L$, together with $j=0$ when $L$ is even.
+
+\emph{Weights.} By symmetry all nodes at distance $j$ carry equal weight, so if
+$q^{(L)}_j$ denotes the probability that an $L$-step walk ends at distance $j$, each
+such node has weight $q^{(L)}_j/N_j$ with $N_j = D(D-1)^{j-1}$ and $N_0 = 1$. The
+distance process is the birth--death chain that steps outward with probability
+$(D-1)/D$ and inward with probability $1/D$ from any $j\ge1$, and outward with
+certainty from $j=0$; iterating it gives $q^{(L)}$.
+
+\emph{Signal.} Along a path in the tree the labels form a two-state Markov chain with
+transition matrix $\begin{pmatrix} 1-\rho & \rho\\ \eta & 1-\eta\end{pmatrix}$, whose
+eigenvalues are $1$ and $\lambda = 1-\rho-\eta = 1-(1+c)\rho$. Hence for a node at
+distance $j$,
+$\mathbb{E}[s_w \mid y_v = B] - \mathbb{E}[s_w \mid y_v = H] = \lambda^{j}\|\Delta\|$,
+and summing against the weights gives
+$\Delta_L = \|\Delta\|\sum_j q^{(L)}_j \lambda^{j}$. Note this is \emph{not}
+$\lambda^L\|\Delta\|$: the $j<L$ terms are deflated less, and the $j=0$ term not at
+all.
+
+\emph{Noise.} For independent $\mathcal{N}(0,\sigma^2)$ noise,
+\begin{align*}
+  \operatorname{Var}\bigl(\mathbf{h}^{(L)}_v\bigr)
+  &= \sigma^2\bigl\|P^Le_v\bigr\|^2
+  = \sigma^2\sum_j N_j \bigl(q^{(L)}_j/N_j\bigr)^2 \\
+  &= \sigma^2\sum_j \bigl(q^{(L)}_j\bigr)^2 / N_j .
+\end{align*}
+Dividing signal by noise and normalising by
+$\mathrm{SNR}_{\mathrm{raw}} = \|\Delta\|/(2\sigma)$ gives~\eqref{eq:depth-exact};
+the absolute value is required because $\sum_j q_j\lambda^j$ can be negative.
+At $L=1$, $q_1=1$ and $N_1=D$, recovering $|\lambda|\sqrt{D}$.
+\end{proof}
+
+\begin{remark}[Why the naive recursion fails, and by how much]
+Propagating the deflation as $\Delta_{l+1} = \lambda\Delta_l$ and the variance as
+$V_{l+1} = V_l/D$ describes the \emph{non-backtracking} walk, and yields
+$\mathrm{SNR}_L/\mathrm{SNR}_{\mathrm{raw}} = (\lambda\sqrt D)^L$ and a
+depth-independent crossover. Both conclusions are artefacts. The true weight
+concentration $\sum_j (q^{(L)}_j)^2/N_j$ exceeds $D^{-L}$ by factors of $1.94$,
+$4.63$, $12.3$ and $35.0$ at $L = 2,3,4,5$ for $D = 16$, and the crossover moves from
+$0.525$ at $L=1$ to $0.587$ at $L=2$. The direction is intuitive once stated: mass retained at distance $j<L$ is deflated
+only by $\lambda^{j}$, so backtracking raises the crossover. It does so at a cost,
+however: at $\rho=0$ the same retained mass is over-weighted noise, and the
+non-backtracking walk attains a strictly higher SNR ($60.0$ against $29.7$ at $L=3$,
+$D=16$). Backtracking trades separability in the homophilous regime for tolerance in
+the camouflaged one. A
+simulation that averages over the $D^L$ leaves of a tree reproduces the naive
+recursion exactly and therefore cannot detect this error; one must simulate $P^L$.
+\end{remark}
+
+\subsection{Exact law of the edge score}
+\label{app:score}
+
+\begin{lemma}
+For an edge $(u,v)$ let $s_{uv} = \|\mathbf{x}_u - \mathbf{x}_v\|^2$. Then
+$s \sim 2\sigma^2\chi^2_d$ if $y_u = y_v$, and
+$s \sim 2\sigma^2\chi^2_d(r^2/2)$ with $r = \|\Delta\|/\sigma$ otherwise. In
+particular $\mathbb{E}[s \mid \text{camouflage}] - \mathbb{E}[s \mid \text{within}]
+= \|\Delta\|^2$, and the ratio of the gap to the within-class standard deviation is
+$\omega = r^2/(2\sqrt{2d})$.
+\end{lemma}
+
+\begin{proof}
+Write $\mathbf{z} = \mathbf{x}_u - \mathbf{x}_v$. If $y_u = y_v$ then
+$\mathbf{z} \sim \mathcal{N}(0, 2\sigma^2 I_d)$, so
+$\|\mathbf{z}\|^2/(2\sigma^2) \sim \chi^2_d$. If $y_u \neq y_v$ then
+$\mathbf{z} \sim \mathcal{N}(\pm\Delta, 2\sigma^2 I_d)$ and
+$\|\mathbf{z}\|^2/(2\sigma^2)$ is noncentral chi-square with $d$ degrees of freedom
+and noncentrality $\|\Delta\|^2/(2\sigma^2) = r^2/2$.
+
+For the moments, $\mathbb{E}[\chi^2_d] = d$ and
+$\mathbb{E}[\chi^2_d(\nu)] = d + \nu$, so the means are $2\sigma^2 d$ and
+$2\sigma^2 d + \|\Delta\|^2$, giving the stated gap. Since
+$\operatorname{Var}(\chi^2_d) = 2d$, the within-class variance of $s$ is
+$4\sigma^4\cdot 2d$, whose square root is $2\sigma^2\sqrt{2d}$; dividing the gap by
+it gives $\omega = \|\Delta\|^2/(2\sigma^2\sqrt{2d}) = r^2/(2\sqrt{2d})$.
+
+The $d^{-1/2}$ dependence is the concentration phenomenon: the gap between the two
+score distributions grows like $\|\Delta\|^2$ while their spread grows like
+$\sqrt{d}$, so a fixed feature separation becomes progressively harder to detect
+from raw squared distances as the ambient dimension increases.
+\end{proof}
+
+\section{Computational details}
+\label{app:repro}
+
+Every closed form reported in the paper is checked against Monte-Carlo simulation of
+Definition~\ref{def:ccsbm}, and every empirical quantity is computed directly from the
+released data. For completeness we record the numerical choices.
+
+Simulations draw $4\times10^{5}$ nodes per class per configuration, raised to
+$1.5\times10^{6}$ for the crossover sweep, and errors are obtained by exhaustive
+threshold search over the empirical distributions rather than by a plug-in formula, so
+the reported values are attained minima. Edge-score laws are evaluated exactly from the
+central and non-central $\chi^2$ distributions rather than by their Gaussian
+approximation, which is used only where stated. The depth quantities require the
+distance profile of an $L$-step walk on the $D$-regular tree; we obtain it by iterating
+the birth--death recursion of Appendix~\ref{app:depth} to the required depth, which is
+exact for the values of $L$ reported. Optimisations over a pruning operating point are
+solved by bounded scalar minimisation on the logit of $\bar e_w$, and we verify that the
+optimum is interior by re-solving on progressively wider domains; the reported values
+are stable under that enlargement.
+
+For MGTAB, arcs are oriented from the acting account, duplicate arcs and self-ties are removed, and the neighbourhoods
+of~\eqref{eq:views} are formed from the result; the symmetrised one treats a tie as present if it is recorded in
+either direction. Estimators are those listed in Section~\ref{sec:measuring}. In each view, accounts without an alter are excluded
+from $\hat\rho$, $\hat\eta$ and the harmonic mean degrees, and included, with degree zero, in the arithmetic mean degrees of the identities.
+The attribute separation $r$ is calibrated, for every dataset, from the
+balanced error of a linear discriminant fitted on a random $70\%$ of accounts and
+evaluated on the remainder. The decision threshold is the one that minimises that error on the
+evaluation part, which slightly favours attributes; for MGTAB we average $r$ over twelve splits.
+
+The networks of Section~\ref{sec:transfer} have $64$ hidden units and dropout $0.5$, and are trained for $200$
+epochs with Adam, learning rate $0.01$, weight decay $5\times10^{-4}$ and class-weighted cross-entropy; the epoch with the best validation macro-F1 is
+used. Attributes are standardised on the training part. The linear classifiers use the same settings without a hidden layer.
+
+All computations use double-precision floating point and standard scientific Python
+libraries. The theory and measurement scripts run in minutes on a single CPU core.
+
+\end{appendices}
+
+\begin{thebibliography}{99}
+
+\bibitem[Ajorlou et al.(2025)]{ajorlou2025dirichlet}
+Ajorlou, H., Mateos, G., Ruiz, L., 2025. Dirichlet meets Horvitz and Thompson: estimating homophily in large networks via sampling. In: 2025 59th Asilomar Conference on Signals, Systems, and Computers. IEEE, pp. 1109-1113. doi:10.1109/IEEECONF67917.2025.11443313
+
+\bibitem[An et al.(2026)]{an2026estimating}
+An, W., Estrada, P., Estrada, J., Jacho-Chavez, D., 2026. Estimating peer influence in multilayer networks. Soc Networks.86:252-65. doi:10.1016/j.socnet.2026.03.003
+
+\bibitem[Anderson et al.(1999)]{anderson1999interaction}
+Anderson, B.S., Butts, C., Carley, K., 1999. The interaction of size and density with graph-level indices. Soc Networks.21(3):239-67. doi:10.1016/S0378-8733(99)00011-8
+
+\bibitem[Ariyarathne et al.(2026)]{ariyarathne2026behavior}
+Ariyarathne, I., Ariyarathne, G., Flammini, A., Menczer, F., Nwala, A., 2026. Behavior change as a signal for identifying social media manipulation. In: Proceedings of the 18th ACM Web Science Conference (WebSci '26). ACM, pp. 349-358. doi:10.1145/3795766.3799748
+
+\bibitem[Baranwal et al.(2021)]{baranwal2021graph}
+Baranwal, A., Fountoulakis, K., Jagannath, A., 2021. Graph convolution for semi-supervised classification: improved linear separability and out-of-distribution generalization. In: Proceedings of the 38th International Conference on Machine Learning (ICML 2021). PMLR.139:684-93.
+
+\bibitem[Baranwal et al.(2023a)]{baranwal2023effects}
+Baranwal, A., Fountoulakis, K., Jagannath, A., 2023a. Effects of graph convolutions in multi-layer networks. In: Proceedings of the 11th International Conference on Learning Representations (ICLR 2023).
+
+\bibitem[Baranwal et al.(2023b)]{baranwal2023optimality}
+Baranwal, A., Fountoulakis, K., Jagannath, A., 2023b. Optimality of message-passing architectures for sparse graphs. In: Advances in Neural Information Processing Systems 36 (NeurIPS 2023).
+
+\bibitem[Baranwal(2026)]{baranwal2026depth}
+Baranwal, A.R., 2026. The value of depth in message passing on sparse graphs: a Kesten--Stigum dichotomy. arXiv preprint arXiv:2607.16676.
+
+\bibitem[Barone and Coscia(2018)]{barone2018birds}
+Barone, M., Coscia, M., 2018. Birds of a feather scam together: trustworthiness homophily in a business network. Soc Networks.54:228-37. doi:10.1016/j.socnet.2018.01.009
+
+\bibitem[Blanchard et al.(2017)]{blanchard2017machine}
+Blanchard, P., El Mhamdi, E.M., Guerraoui, R., Stainer, J., 2017. Machine learning with adversaries: Byzantine tolerant gradient descent. In: Advances in Neural Information Processing Systems 30 (NeurIPS 2017). p. 118-28.
+
+\bibitem[Bojanowski and Corten(2014)]{bojanowski2014measuring}
+Bojanowski, M., Corten, R., 2014. Measuring segregation in social networks. Soc Networks.39:14-32. doi:10.1016/j.socnet.2014.04.001
+
+\bibitem[Bojchevski and G\"unnemann(2019)]{bojchevski2019certifiable}
+Bojchevski, A., G\"unnemann, S., 2019. Certifiable robustness to graph perturbations. In: Advances in Neural Information Processing Systems 32 (NeurIPS 2019).
+
+\bibitem[Burt et al.(2021)]{burt2021network}
+Burt, R.S., Reagans, R.E., Volvovsky, H.C., 2021. Network brokerage and the perception of leadership. Soc Networks.65:33-50. doi:10.1016/j.socnet.2020.09.002
+
+\bibitem[Chandrasekhar et al.(2026)]{chandrasekhar2026multiplexing}
+Chandrasekhar, A.G., Chaudhary, V., Golub, B., Jackson, M.O., 2026. Multiplexing in networks and diffusion. Proc. Natl. Acad. Sci. U.S.A. 123, e2534923123. doi:10.1073/pnas.2534923123
+
+\bibitem[Chen et al.(2021)]{chen2021understanding}
+Chen, L., Li, J., Peng, Q., Liu, Y., Zheng, Z., Yang, C., 2021. Understanding structural vulnerability in graph convolutional networks. In: Proceedings of the 30th International Joint Conference on Artificial Intelligence (IJCAI 2021). p. 2249-55. doi:10.24963/ijcai.2021/310
+
+\bibitem[Choi and Young(2026)]{choi2026who}
+Choi, E.C., Young, L.E., 2026. Who you know, what you believe, what you share: personal networks and health misinformation susceptibility. Soc Networks.87:163-72. doi:10.1016/j.socnet.2026.06.008
+
+\bibitem[Cresci(2020)]{cresci2020decade}
+Cresci, S., 2020. A decade of social bot detection. Commun ACM.63(10):72-83. doi:10.1145/3409116
+
+\bibitem[Dang et al.(2026)]{dang2026xhbot}
+Dang, Q.-V., Nguyen, P.-L., Le, D., Dinh, M.N., 2026. XHBot: eXplainable heterophily-aware graph neural networks for social bot detection. EAI Endorsed Trans AI Robotics [Internet]. 2026 Jul 7 [cited 2026 Jul 31];5. Available from: \url{https://publications.eai.eu/index.php/airo/article/view/12969}
+
+\bibitem[Deshpande et al.(2018)]{deshpande2018contextual}
+Deshpande, Y., Sen, S., Montanari, A., Mossel, E., 2018. Contextual stochastic block models. In: Advances in Neural Information Processing Systems 31 (NeurIPS 2018). p. 8590-602.
+
+\bibitem[Dou et al.(2020)]{dou2020caregnn}
+Dou, Y., Liu, Z., Sun, L., Deng, Y., Peng, H., Yu, P.S., 2020. Enhancing graph neural network-based fraud detectors against camouflaged fraudsters. In: Proceedings of the 29th ACM International Conference on Information and Knowledge Management (CIKM 2020). ACM. doi:10.1145/3340531.3411903
+
+\bibitem[Duranthon and Zdeborov\'a(2025)]{duranthon2025statistical}
+Duranthon, O., Zdeborov\'a, L., 2025. Statistical physics analysis of graph neural networks: approaching optimality in the contextual stochastic block model. Phys. Rev. X 15, 041026. doi:10.1103/lfxj-hbsk
+
+\bibitem[Espinosa-Rada et al.(2026)]{espinosarada2026socioeconomic}
+Espinosa-Rada, A., Bargsted, M., Ortiz Ruiz, F., 2026. Socioeconomic homogeneity in acquaintance networks: occupational prestige, education, and intergenerational mobility. Soc. Networks 86, 342-353. doi:10.1016/j.socnet.2026.04.012
+
+\bibitem[Everett and Borgatti(2026)]{everett2026alter}
+Everett, M.G., Borgatti, S.P., 2026. Alter composition with overlapping group memberships. Soc Networks.85:80-8. doi:10.1016/j.socnet.2025.12.001
+
+\bibitem[Fluer et al.(2026)]{fluer2026survey}
+Fluer, A., Laga, I., Graham, L., Almirol, E., Meyer, M., Schneider, J.A., Cummins, B., 2026. From survey data to social multiplex models: incorporating interlayer correlation from multiple data sources. Soc. Networks 86, 104-119. doi:10.1016/j.socnet.2026.01.005
+
+\bibitem[Fountoulakis et al.(2023)]{fountoulakis2023graph}
+Fountoulakis, K., Levi, A., Yang, S., Baranwal, A., Jagannath, A., 2023. Graph attention retrospective. J Mach Learn Res.24(246):1-52. Available from: \url{https://jmlr.org/papers/volume24/22-125/22-125.pdf}
+
+\bibitem[Geisler et al.(2020)]{geisler2020reliable}
+Geisler, S., Z\"ugner, D., G\"unnemann, S., 2020. Reliable graph neural networks via robust aggregation. In: Advances in Neural Information Processing Systems 33 (NeurIPS 2020).
+
+\bibitem[Ghogho(2024)]{ghogho2024revisiting}
+Ghogho, M., 2024. Revisiting neighborhood aggregation in graph neural networks for node classification using statistical signal processing. arXiv preprint arXiv:2407.15284.
+
+\bibitem[Gosch et al.(2023)]{gosch2023revisiting}
+Gosch, L., Geisler, S., Sturm, D., Charpentier, B., Z\"ugner, D., G\"unnemann, S., 2023. Revisiting robustness in graph machine learning. In: Proceedings of the 11th International Conference on Learning Representations (ICLR 2023).
+
+\bibitem[Hamilton et al.(2017)]{hamilton2017inductive}
+Hamilton, W.L., Ying, R., Leskovec, J., 2017. Inductive representation learning on large graphs. In: Advances in Neural Information Processing Systems 30 (NeurIPS 2017). arXiv:1706.02216.
+
+\bibitem[He et al.(2025)]{he2025bothp}
+He, B., Jiang, X., Wu, Q., Liu, H., Yang, Y., Liao, Y., 2025. Boosting bot detection via heterophily-aware representation learning and prototype-guided cluster discovery. In: Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2025). ACM. doi:10.1145/3711896.3736862
+
+\bibitem[Holland et al.(1983)]{holland1983stochastic}
+Holland, P.W., Laskey, K.B., Leinhardt, S., 1983. Stochastic blockmodels: first steps. Soc Networks.5(2):109-37. doi:10.1016/0378-8733(83)90021-7
+
+\bibitem[Jin et al.(2020)]{jin2020graph}
+Jin, W., Ma, Y., Liu, X., Tang, X., Wang, S., Tang, J., 2020. Graph structure learning for robust graph neural networks. In: Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2020). ACM. p. 66-74. doi:10.1145/3394486.3403049
+
+\bibitem[Kami\'nski et al.(2026)]{kaminski2026relationships}
+Kami\'nski, B., Pra{\l}at, P., Wojnarowicz, A., Zawisza, M., 2026. Relationships between node degrees and hyperedge sizes in empirical hypergraphs. Soc. Networks 87, 119-134. doi:10.1016/j.socnet.2026.06.004
+
+\bibitem[Kipf and Welling(2017)]{kipf2017semi}
+Kipf, T.N., Welling, M., 2017. Semi-supervised classification with graph convolutional networks. In: International Conference on Learning Representations (ICLR 2017). arXiv:1609.02907.
+
+\bibitem[Krivitsky et al.(2009)]{krivitsky2009representing}
+Krivitsky, P.N., Handcock, M.S., Raftery, A.E., Hoff, P.D., 2009. Representing degree distributions, clustering, and homophily in social networks with latent cluster random effects models. Soc Networks.31(3):204-13. doi:10.1016/j.socnet.2009.04.001
+
+\bibitem[Lakdawala et al.(2026)]{lakdawala2026bonds}
+Lakdawala, R., Leenders, R., Mulder, J., 2026. Not all bonds are created equal: dyadic latent class models for relational event data. Soc. Networks 87, 135-151. doi:10.1016/j.socnet.2026.06.006
+
+\bibitem[Lazega and Pattison(1999)]{lazega1999multiplexity}
+Lazega, E., Pattison, P.E., 1999. Multiplexity, generalized exchange and cooperation in organizations: a case study. Soc Networks.21(1):67-90. doi:10.1016/S0378-8733(99)00002-7
+
+\bibitem[Leenders(2002)]{leenders2002modeling}
+Leenders, R.T.h.A.J., 2002. Modeling social influence through network autocorrelation: constructing the weight matrix. Soc Networks.24(1):21-47. doi:10.1016/S0378-8733(01)00049-1
+
+\bibitem[Li et al.(2018)]{li2018deeper}
+Li, Q., Han, Z., Wu, X.M., 2018. Deeper insights into graph convolutional networks for semi-supervised learning. In: Proceedings of the 32nd AAAI Conference on Artificial Intelligence (AAAI 2018). p. 3538-45. doi:10.1609/aaai.v32i1.11604
+
+\bibitem[Luan et al.(2022)]{luan2022revisiting}
+Luan, S., Hua, C., Lu, Q., Zhu, J., Zhao, M., Zhang, S., et al., 2022. Revisiting heterophily for graph neural networks. In: Advances in Neural Information Processing Systems 35 (NeurIPS 2022).
+
+\bibitem[Luan et al.(2023)]{luan2023when}
+Luan, S., Hua, C., Lu, Q., Zhu, J., Zhao, M., Zhang, S., et al., 2023. When do graph neural networks help with node classification? Investigating the impact of homophily principle on node distinguishability. In: Advances in Neural Information Processing Systems 36 (NeurIPS 2023).
+
+\bibitem[Ma et al.(2022)]{ma2022homophily}
+Ma, Y., Liu, X., Shah, N., Tang, J., 2022. Is homophily a necessity for graph neural networks? In: International Conference on Learning Representations (ICLR 2022).
+
+\bibitem[Ma et al.(2025)]{ma2025attention}
+Ma, Z., Zhang, Q., Zhou, B., Zhang, Y., Hu, S., Wang, Z., 2025. Graph attention is not always beneficial: a theoretical analysis of graph attention mechanisms via contextual stochastic block models. In: Proceedings of the 42nd International Conference on Machine Learning (ICML 2025). arXiv:2412.15496.
+
+\bibitem[Macdonald(2026)]{macdonald2026wiretap}
+Macdonald, M., 2026. Wiretap surveillance of criminal networks does not resemble other types of collaborative networks. Soc. Networks 87, 12-23. doi:10.1016/j.socnet.2026.05.002
+
+\bibitem[Mao et al.(2023)]{mao2023demystifying}
+Mao, H., Chen, Z., Jin, W., Han, H., Ma, Y., Zhao, T., et al., 2023. Demystifying structural disparity in graph neural networks: can one size fit all? In: Advances in Neural Information Processing Systems 36 (NeurIPS 2023).
+
+\bibitem[McMillan(2022)]{mcmillan2022worth}
+McMillan, C., 2022. Worth the weight: conceptualizing and measuring strong versus weak tie homophily. Soc Networks.68:139-47. doi:10.1016/j.socnet.2021.06.003
+
+\bibitem[Mujkanovic et al.(2022)]{mujkanovic2022are}
+Mujkanovic, F., Geisler, S., G\"unnemann, S., Bojchevski, A., 2022. Are defenses for graph neural networks robust? In: Advances in Neural Information Processing Systems 35 (NeurIPS 2022).
+
+\bibitem[Mukherjee et al.(2026)]{mukherjee2026optimal}
+Mukherjee, K., Alom, Z., Ngo, T.G.B., Akcora, C.G., Kantarcioglu, M., 2026. Optimal transport-guided adversarial attacks on graph neural network-based bot detection. arXiv preprint arXiv:2602.00318. To appear, Proceedings of the 43rd International Conference on Machine Learning (ICML 2026).
+
+\bibitem[Nguyen(2026)]{nguyen2026agency}
+Nguyen, Q.T., 2026. Agency within structure: strategic behavior and network position in explaining premium buyer access in global buyer--seller networks. Soc. Networks 87, 188-209. doi:10.1016/j.socnet.2026.07.004
+
+\bibitem[Noel and Nyhan(2011)]{noel2011unfriending}
+Noel, H., Nyhan, B., 2011. The `unfriending' problem: the consequences of homophily in friendship retention for causal estimates of social influence. Soc Networks.33(3):211-8. doi:10.1016/j.socnet.2011.05.003
+
+\bibitem[NT and Maehara(2019)]{nt2019revisiting}
+NT, H., Maehara, T., 2019. Revisiting graph neural networks: all we have is low-pass filters. arXiv preprint. doi:10.48550/arXiv.1905.09550
+
+\bibitem[Oono and Suzuki(2020)]{oono2020graph}
+Oono, K., Suzuki, T., 2020. Graph neural networks exponentially lose expressive power for node classification. In: International Conference on Learning Representations (ICLR 2020).
+
+\bibitem[Pan et al.(2026)]{pan2026camera}
+Pan, J., Liu, Y., Zheng, Y., Chi, L., Liew, A.W.C., Pan, S., 2026. CAMERA: adapting to semantic camouflage in unsupervised text-attributed graph fraud detection. arXiv preprint arXiv:2605.20032. Accepted, IJCAI 2026.
+
+\bibitem[Ran et al.(2025)]{ran2025identifying}
+Ran, Y., Xiao, J., Xu, X.K., 2025. Identifying social bots via heterogeneous motifs based on na\"ive Bayes model. IEEE Trans. Inf. Forensics Secur. 20, 12754-12766. doi:10.1109/TIFS.2025.3635006
+
+\bibitem[Roeling and Nicholls(2020)]{roeling2020imputation}
+Roeling, M.P., Nicholls, G.K., 2020. Imputation of attributes in networked data using Bayesian autocorrelation regression models. Soc Networks.62:24-32. doi:10.1016/j.socnet.2020.02.005
+
+\bibitem[Sch\"u{\ss}ler and Fuhse(2025)]{schussler2025duality}
+Sch\"u{\ss}ler, A., Fuhse, J.A., 2025. The duality of network ties and attributes. Soc. Networks 83, 186-198. doi:10.1016/j.socnet.2025.07.002
+
+\bibitem[Shea et al.(2019)]{shea2019cheater}
+Shea, C.T., Lee, J., Menon, T., Im, D.-K., 2019. Cheater's hide and seek: strategic cognitive network activation during ethical decision making. Soc Networks.58:143-55. doi:10.1016/j.socnet.2019.03.005
+
+\bibitem[Shi et al.(2023)]{shi2023preprint}
+Shi, S., Qiao, K., Chen, J., Yang, S., Yang, J., Song, B., et al., 2023. MGTAB: a multi-relational graph-based Twitter account detection benchmark. arXiv preprint arXiv:2301.01123v2.
+
+\bibitem[Shi et al.(2025)]{shi2023mgtab}
+Shi, S., Qiao, K., Liu, Z., Yang, J., Chen, C., Chen, J., et al., 2025. MGTAB: a multi-relational graph-based Twitter account detection benchmark. Neurocomputing.647:130490. doi:10.1016/j.neucom.2025.130490
+
+\bibitem[Snijders et al.(2013)]{snijders2013model}
+Snijders, T.A.B., Lomi, A., Torl\'o, V.J., 2013. A model for the multiplex dynamics of two-mode and one-mode networks, with an application to employment preference, friendship, and advice. Soc Networks.35(2):265-76. doi:10.1016/j.socnet.2012.05.005
+
+\bibitem[Snijders(1981)]{snijders1981degree}
+Snijders, T.A.B., 1981. The degree variance: an index of graph heterogeneity. Soc Networks.3(3):163-74. doi:10.1016/0378-8733(81)90014-9
+
+\bibitem[Tang et al.(2026)]{tang2026twomode}
+Tang, H., Mi, M., Ma, Y., Yang, H., Wang, F., 2026. Two-mode network autoregressive model for network analysis with core nodes. Soc. Networks 86, 75-87. doi:10.1016/j.socnet.2026.01.004
+
+\bibitem[V\"or\"os and Snijders(2017)]{voros2017cluster}
+V\"or\"os, A., Snijders, T.A.B., 2017. Cluster analysis of multiplex networks: defining composite network measures. Soc Networks.49:93-112. doi:10.1016/j.socnet.2017.01.002
+
+\bibitem[V\"or\"os et al.(2019)]{voros2019limits}
+V\"or\"os, A., Block, P., Boda, Z., 2019. Limits to inferring status from friendship relations. Soc Networks.59:77-97. doi:10.1016/j.socnet.2019.05.007
+
+\bibitem[Wang et al.(2024)]{wang2024understanding}
+Wang, J., Guo, Y., Yang, L., Wang, Y., 2024. Understanding heterophily for graph neural networks. In: Proceedings of the 41st International Conference on Machine Learning (ICML 2024). PMLR 235:50489-50529.
+
+\bibitem[Weiss(2026)]{weiss2026cost}
+Weiss, E., 2026. Cost-sensitive neighborhood aggregation for heterophilous graphs: when does per-edge routing help? arXiv preprint. doi:10.48550/arXiv.2603.24291
+
+\bibitem[Yin et al.(2018)]{yin2018byzantine}
+Yin, D., Chen, Y., Kannan, R., Bartlett, P., 2018. Byzantine-robust distributed learning: towards optimal statistical rates. In: Proceedings of the 35th International Conference on Machine Learning (ICML 2018). PMLR 80. p. 5650-9.
+
+\bibitem[Yu et al.(2018)]{yu2018detecting}
+Yu, L., Woodall, W.H., Tsui, K.-L., 2018. Detecting node propensity changes in the dynamic degree corrected stochastic block model. Soc Networks.54:209-27. doi:10.1016/j.socnet.2018.03.004
+
+\bibitem[Z\"ugner and G\"unnemann(2019)]{zugner2019adversarial}
+Z\"ugner, D., G\"unnemann, S., 2019. Adversarial attacks on graph neural networks via meta learning. In: Proceedings of the 7th International Conference on Learning Representations (ICLR 2019).
+
+\bibitem[Z\"ugner et al.(2018)]{zugner2018adversarial}
+Z\"ugner, D., Akbarnejad, A., G\"unnemann, S., 2018. Adversarial attacks on neural networks for graph data. In: Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2018). ACM. p. 2847-56. doi:10.1145/3219819.3220078
+
+\bibitem[Zhang and Zitnik(2020)]{zhang2020gnnguard}
+Zhang, X., Zitnik, M., 2020. GNNGuard: defending graph neural networks against adversarial attacks. In: Advances in Neural Information Processing Systems 33 (NeurIPS 2020).
+
+\bibitem[Zhu et al.(2020)]{zhu2020beyond}
+Zhu, J., Yan, Y., Zhao, L., Heimann, M., Akoglu, L., Koutra, D., 2020. Beyond homophily in graph neural networks: current limitations and effective designs. In: Advances in Neural Information Processing Systems 33 (NeurIPS 2020).
+
+\bibitem[Zhu et al.(2022)]{zhu2022how}
+Zhu, J., Jin, J., Loveland, D., Schaub, M.T., Koutra, D., 2022. How does heterophily impact the robustness of graph neural networks? Theoretical connections and practical implications. In: Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2022). ACM. p. 2637-47. doi:10.1145/3534678.3539418
+
+\end{thebibliography}
+
+\end{document}
