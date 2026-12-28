@@ -19,12 +19,10 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A government may praise itself on social media under its own name. The problem begins when it does so through hundreds of accounts that
-pose as independent citizens: readers then see public support that does not exist, and experiments show that such simulated support can shift opinions.
-Such accounts can be found by linking those that retweet the same content. But if they also retweet what ordinary users share, they become linked to ordinary users. If detectors are not tested against this behaviour, a platform may believe that it has removed a campaign while much of it still circulates. We measure this risk. In tweet records of two
+\abstract{A government may praise itself on social media under its own name. The problem begins when it uses hundreds of accounts that pose as independent citizens: readers see public support that does not exist, and experimental evidence shows that such simulated support can shift opinions.
+Such accounts can be found by linking those that retweet the same content. But if they also retweet what ordinary users share, they become linked to ordinary users. If detectors are not tested against this behaviour, a platform may believe that it has removed a campaign while much of it still circulates. In tweet records of two
 operations disclosed by Twitter, from Honduras and the United Arab Emirates, we let accounts add such cover retweets, rebuild all networks, and compute the
-\emph{escaped payload}: the share of the campaign's retweets issued by accounts that the detector misses. When the threshold is adjusted so that 5\% of genuine
-accounts are always flagged, two cover retweets per campaign retweet raise the escaped payload of a graph neural network from 3\% to 38\% and from 0.1\% to 64\%. Counting missed accounts understates the loss. Four of five detectors from 2026, reimplemented and partly adapted by us, are strongly weakened too.
+\emph{escaped payload}: the share of the campaign's retweets issued by accounts that the detector misses. With the threshold adjusted so that 5\% of genuine accounts are always flagged, two cover retweets per campaign retweet raise the escaped payload of a graph neural network from 3\% to 38\% and from 0.1\% to 64\%. Counting missed accounts understates the loss. Four of five detectors from 2026, reimplemented and partly adapted by us, are strongly weakened too.
 Training on simulated hiding lowers the escaped payload to 16\% and 1\%, but helps less when only 1\% may be flagged. Without adjustment, 39\% of genuine accounts in
 Honduras are flagged instead. Detectors should therefore be tested on accounts that react, and judged by the content that remains.}
 
