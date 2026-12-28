@@ -96,88 +96,88 @@
    "e_w": 0,
    "e_c": 0.0,
    "approx_crossover": 0.4644367518936059,
-   "sim_crossover": 0.4639458406576658,
+   "sim_crossover": 0.4646126601507117,
    "rho": 0.5800000000000002,
    "approx_error": 0.30750985837723877,
-   "sim_error": 0.3057500000000001,
-   "sim_error_unpruned": 0.3057500000000001
+   "sim_error": 0.30551666666666666,
+   "sim_error_unpruned": 0.30551666666666666
   },
   {
    "d": 8,
    "e_w": 0.05,
    "e_c": 0.1310521181107544,
    "approx_crossover": 0.48078299651659184,
-   "sim_crossover": 0.5069656887738244,
+   "sim_crossover": 0.5079770030290113,
    "rho": 0.5800000000000002,
    "approx_error": 0.27752013689026156,
-   "sim_error": 0.23425,
-   "sim_error_unpruned": 0.30614166666666665
+   "sim_error": 0.23665000000000003,
+   "sim_error_unpruned": 0.3059166666666666
   },
   {
    "d": 8,
    "e_w": 0.2,
    "e_c": 0.3586536093226097,
    "approx_crossover": 0.4918320268128974,
-   "sim_crossover": 0.5467598818815065,
+   "sim_crossover": 0.5444453808971857,
    "rho": 0.5800000000000002,
    "approx_error": 0.25104203489654353,
-   "sim_error": 0.187025,
-   "sim_error_unpruned": 0.3074583333333333
+   "sim_error": 0.18698333333333333,
+   "sim_error_unpruned": 0.30680833333333335
   },
   {
    "d": 8,
    "e_w": 0.5,
    "e_c": 0.6670243456232415,
    "approx_crossover": 0.4656029137461891,
-   "sim_crossover": 0.5416572762132199,
+   "sim_crossover": 0.5406709599964841,
    "rho": 0.5800000000000002,
    "approx_error": 0.25274482757414307,
-   "sim_error": 0.17569166666666663,
-   "sim_error_unpruned": 0.3078916666666666
+   "sim_error": 0.17641666666666672,
+   "sim_error_unpruned": 0.30593333333333333
   },
   {
    "d": 32,
    "e_w": 0,
    "e_c": 0.0,
    "approx_crossover": 0.4644367518936059,
-   "sim_crossover": 0.46490226953051794,
+   "sim_crossover": 0.46403274554157325,
    "rho": 0.5800000000000002,
    "approx_error": 0.30750985837723877,
-   "sim_error": 0.3055416666666666,
-   "sim_error_unpruned": 0.3055416666666666
+   "sim_error": 0.3034166666666667,
+   "sim_error_unpruned": 0.3034166666666667
   },
   {
    "d": 32,
    "e_w": 0.05,
    "e_c": 0.08451774080189392,
    "approx_crossover": 0.4677898774590137,
-   "sim_crossover": 0.4807732237233303,
+   "sim_crossover": 0.4802936993492712,
    "rho": 0.5800000000000002,
    "approx_error": 0.2973043195117594,
-   "sim_error": 0.2765583333333333,
-   "sim_error_unpruned": 0.30585
+   "sim_error": 0.27555833333333335,
+   "sim_error_unpruned": 0.30490833333333334
   },
   {
    "d": 32,
    "e_w": 0.2,
    "e_c": 0.27855453288284804,
    "approx_crossover": 0.46315551790138726,
-   "sim_crossover": 0.49222533856177986,
+   "sim_crossover": 0.4922070941650916,
    "rho": 0.5800000000000002,
    "approx_error": 0.289139134906808,
-   "sim_error": 0.2471,
-   "sim_error_unpruned": 0.30659166666666665
+   "sim_error": 0.244425,
+   "sim_error_unpruned": 0.30634999999999996
   },
   {
    "d": 32,
    "e_w": 0.5,
    "e_c": 0.594401466816984,
    "approx_crossover": 0.4209589949538161,
-   "sim_crossover": 0.4670228509868188,
+   "sim_crossover": 0.46819467383619506,
    "rho": 0.5800000000000002,
    "approx_error": 0.30093973072404223,
-   "sim_error": 0.23636666666666672,
-   "sim_error_unpruned": 0.30660000000000004
+   "sim_error": 0.2340666666666666,
+   "sim_error_unpruned": 0.3031833333333333
   }
  ]
 }

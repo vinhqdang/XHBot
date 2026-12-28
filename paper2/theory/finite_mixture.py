@@ -36,18 +36,19 @@ def crossover(kappa, DB, DH, r, a=1.0):
     return float(brentq(f, x[i - 1], x[i], xtol=1e-7))
 
 
-def pruned_error(rho, c, D, r, d, e_w, n, rng):
+def pruned_error(rho, c, D, r, d, e_w, n, rng, eta=None, DH=None):
     """Draw ego and alters, delete ties with s_uv above the (1 - e_w) quantile of the within-class law, average the
-    survivors. A node left without ties uses its own attributes. Also returns the unpruned error on the same draws."""
+    survivors. A node left without ties uses its own attributes. Also returns the unpruned error on the same draws.
+    By default eta = c rho and both classes have D alters."""
     cut = 2 * chi2.isf(e_w, d) if e_w > 0 else np.inf
     out = []
-    for p, sign in ((rho, 1), (c * rho, -1)):
+    for p, sign, D_ in ((rho, 1, D), (c * rho if eta is None else eta, -1, DH or D)):
         x1 = sign * r / 2 + rng.normal(size=n)
-        a1 = sign * r / 2 * (1 - 2 * (rng.random((n, D)) < p)) + rng.normal(size=(n, D))
-        # the d - 1 directions without class signal enter the score only
-        s = (a1 - x1[:, None]) ** 2
-        for _ in range(d - 1):
-            s += (rng.normal(size=(n, D)) - rng.normal(size=(n, 1))) ** 2
+        a1 = sign * r / 2 * (1 - 2 * (rng.random((n, D_)) < p)) + rng.normal(size=(n, D_))
+        # The d - 1 directions without class signal enter the score only. Given the ego's coordinates z there, the
+        # squared distances to its alters are independent noncentral chi-square with noncentrality |z|^2.
+        z2 = rng.chisquare(d - 1, size=(n, 1))
+        s = (a1 - x1[:, None]) ** 2 + rng.noncentral_chisquare(d - 1, z2, size=(n, D_))
         keep = s <= cut; k = keep.sum(1)
         out.append((np.where(k > 0, (a1 * keep).sum(1) / np.maximum(k, 1), x1), a1.mean(1)))
     res = []
