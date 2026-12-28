@@ -10,12 +10,12 @@
 I submit the manuscript ``Hiding by Retweeting: How Much Content of Information Operations Escapes Network-Based
 Detection'' for the Collection \emph{Social Influence and Information Dissemination in Networks}.
 
-The paper concerns coordinated activity and the content it spreads. Accounts of an information operation are often found
-through the networks that arise when they retweet the same content. I ask what happens when these accounts also retweet
-what genuine users retweet. In tweet-level records of two operations disclosed by Twitter, two extra
+Information operations push the same messages from many accounts to make them look popular. This repetition also exposes the accounts, because
+networks of shared retweets reveal them. The paper asks what is left of this advantage when the accounts also retweet
+what ordinary users retweet, and it measures the content that escapes detection, not only the accounts. In tweet-level records of two operations disclosed by Twitter, two such cover
 retweets per original one raise the share of the operation's retweets that escapes a graph neural network from 3.4\% to 38.4\%
-(Honduras) and from 0.1\% to 63.9\% (UAE), at a 5\% false-positive rate. The share of accounts missed is much smaller, so counting accounts understates
-the loss. Training on simulated hiding lowers the escaped share to 15.6\% and 1.4\%, but protection is weaker at a strict threshold.
+(Honduras) and from 0.1\% to 63.9\% (UAE), with 5\% of genuine accounts flagged. The share of accounts missed is much smaller, so counting accounts understates
+the loss. Training on simulated hiding lowers the escaped share to 15.6\% and 1.4\%, but protects less at a strict threshold.
 I also test five detectors that appeared in 2026, reimplemented from their papers and in one case extended with a rule of mine that uses known accounts. As configured, hiding raises the escaped share for all five, for four of them by at least 14 points in both operations.
 The detector trained on simulated hiding lets less escape than each of them in the main analysis, though not under every threshold, and the same training protects two of them as well.
 The first five hypotheses were fixed after a pilot and before the full experiment. The comparison with the methods of 2026 was added after that experiment, with its own hypotheses. Some hypotheses were not supported, and some results, mostly for Honduras, depend on how the threshold is set. The paper reports both.

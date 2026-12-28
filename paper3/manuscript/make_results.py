@@ -30,9 +30,7 @@ def big(q, cap, lab, rows, dets, tc="3.5pt", f=cell):
             if r is None: s += "\\addlinespace\n"; continue
             s += r[2] + "".join(" & --" if na(p, d, r[0], r[1], q) else " & " + f(v(p, d, r[0], r[1], q=q)) for d, _ in dets) + " \\\\\n"
     return s + "\\botrule\n\\end{tabular}\n\\end{table}"
-out("tab_full.tex", big("recal5", "Escaped payload in percent, mean (standard deviation) over ten runs, threshold at 5\\% false positives in the changed networks. The number after a strategy is the count of extra retweets per payload pair. MLP uses profiles only, so hiding cannot change it. Simil.\\ is not defined for added ties.", "tab:full", ROWS, MAIN))
-SHORT = [r for r in ROWS if r is None or r[0] == "clean" or r[1] == 2. or r[0] in ("drop",) or r[1] == 4.]
-out("tab_main.tex", big("recal5", "Escaped payload in percent, mean (standard deviation) over ten runs, threshold at 5\\% false positives in the changed networks. The number after a strategy is the count of extra retweets per payload pair. MLP uses profiles only, so hiding cannot change it. Smaller budgets are in Table~\\ref{tab:full}. Simil.\\ is not defined for added ties.", "tab:main", SHORT, MAIN))
+out("tab_full.tex", big("recal5", "Escaped payload in percent, mean (standard deviation) over ten runs, threshold at 5\\% false positives in the changed networks. The number after a strategy is the count of cover retweets per original one. MLP uses profiles only, so hiding cannot change it. Simil.\\ is not defined for added ties.", "tab:full", ROWS, MAIN))
 AUGS = [("aug_all", "all three"), ("aug_no_random", "no random"), ("aug_no_mid", "no mid"), ("aug_no_shadow", "no shadow")]
 R2 = [("clean", 0., "none")] + [(a, 2., f"{a} 2") for a in ("random", "mid", "shadow", "target")] + [("shadow", 4., "shadow 4")]
 out("tab_unseen.tex", big("recal5", "Escaped payload in percent for detectors trained with different sets of hiding strategies, mean (standard deviation) over ten runs, 5\\% false positives. \\emph{Target} is absent from every training set.", "tab:unseen", R2, AUGS))
@@ -64,7 +62,7 @@ for i, p in enumerate(POP):
         if i == 0: x.set_title(a, fontsize=8)
         if j == 0: x.set_ylabel(f"{POP[p]}\nescaped payload (%)")
         x.set_xticks((0, .5, 1, 2), ("0", ".5", "1", "2")); x.set_ylim(0, 80)
-fig.supxlabel("extra retweets per payload pair", fontsize=8, y=.075); fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False)
+fig.supxlabel("cover retweets per original one", fontsize=8, y=.075); fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False)
 fig.tight_layout(rect=(0, .07, 1, 1)); fig.savefig(os.path.join(H, "figures", "budget.pdf"), metadata={"Creator": None, "Producer": None, "CreationDate": None})
 fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.1), sharex=True, sharey=True)
 LAB = [("shadow", 2., "budget follows payload"), ("flat", 2., "equal budget")]
@@ -95,8 +93,6 @@ out("tab_genuine.tex", s + "\\botrule\n\\end{tabular}\n\\end{table}")
 NEW = [("mps", "MPS"), ("rem_p", "ReMi"), ("otp_s1", "OTP-1"), ("tam", "Time"), ("nul10v", "Null-V")]
 PLUS = [("mps_aug", "MPS+"), ("rem_p_aug", "ReMi+")]
 DESC = [("otp", "OTP-2"), ("nul10p", "Null-P"), ("tam_f", "Time-H")]
-SOTA = [("clean", 0., "none"), ("random", 2., "random 2"), ("mid", 2., "mid 2"), ("shadow", 2., "shadow 2"), ("target", 2., "target 2"), ("shadow", 4., "shadow 4"), None, ("edge", 2., "ties 2")]
-out("tab_sota.tex", big("recal5", "Escaped payload in percent for detectors from 2026, mean (standard deviation) over ten runs, threshold at 5\\% false positives in the changed networks. \\emph{MPS+} and \\emph{ReMi+} are \\emph{MPS} and \\emph{ReMi} trained on hiding accounts as \\emph{Aug} is. \\emph{Time} and \\emph{Null-V} are computed from the records, so added ties do not apply to them.", "tab:sota", SOTA, [("aug_all", "Aug")] + NEW + PLUS, tc="2.0pt"))
 # rise from no hiding to shadow 2, and Aug minus each method under shadow 2 (paired by seed)
 s = "\\begin{table}[!htbp]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}\n\\caption{Rise of the escaped payload from no hiding to \\emph{shadow} 2, and difference between \\emph{Aug} and each method under \\emph{shadow} 2, in percentage points with 95\\% $t$ intervals over ten runs, 5\\% false positives in the changed networks. Negative differences favour \\emph{Aug}. The last three rows are descriptive: the full two-stage OTPCL, the product rule of the null-model paper, and \\emph{Time} when the operation also hides in time.}\n\\label{tab:sotaeffects}\n"
 s += "\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{Honduras} & \\multicolumn{2}{c}{UAE} \\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nMethod & rise & Aug minus method & rise & Aug minus method \\\\\n\\midrule\n"
@@ -109,19 +105,63 @@ s += "\\begin{tabular}{@{}l" + "r" * 8 + "@{}}\n\\toprule\n & \\multicolumn{4}{c
 for d, n in [("aug_all", "Aug"), ("adv", "Adv")] + NEW + PLUS:
     s += ("\\addlinespace\n" if d == PLUS[0][0] else "") + n + "".join(f" & {v(p, d, *S, q=q).mean():.1f} / {v(p, d, *S, m='gen_flag', q=q).mean():.1f}" for p in POP for q, _ in TH) + " \\\\\n"
 out("tab_sota_thresholds.tex", s + "\\botrule\n\\end{tabular}\n\\end{table}")
-out("tab_sota_full.tex", big("recal5", "Escaped payload in percent for the detectors from 2026 under all strategies, means over ten runs, threshold at 5\\% false positives in the changed networks. Names as in Tables~\\ref{tab:sota} and~\\ref{tab:sotaeffects}.", "tab:sotafull", ROWS, NEW + PLUS + DESC, f=mu))
-# one row per detector, grey: no hiding; blue with 95% interval: shadow 2
-SROWS = [("multi", "Multi"), ("adv", "Adv"), ("mps", "MPS"), ("rem_p", "ReMi"), ("otp_s1", "OTP-1"), ("tam", "Time"), ("nul10v", "Null-V"), None, ("mps_aug", "MPS+"), ("rem_p_aug", "ReMi+"), ("aug_all", "Aug")]
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.9), sharey=True)
+out("tab_sota_full.tex", big("recal5", "Escaped payload in percent for the detectors from 2026 under all strategies, means over ten runs, threshold at 5\\% false positives in the changed networks. Names as in Table~\\ref{tab:detectors} and Appendix~\\ref{app:methods}.", "tab:sotafull", ROWS, NEW + PLUS + DESC, f=mu))
+# paired analysis of hiding: tables and the figure of the same name, all with 5% false positives unless stated
+def tbl(cap, lab, spec, body, tc="4pt"): return f"\\begin{{table}}[!htbp]\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{{tc}}}\n\\caption{{{cap}}}\n\\label{{{lab}}}\n\\begin{{tabular}}{{{spec}}}\n\\toprule\n{body}\\botrule\n\\end{{tabular}}\n\\end{{table}}"
+PH = [("Profile only", [("mlp", "MLP")]), ("Networks, this study", [("sim", "Simil."), ("sage_rt", "SAGE-R"), ("sage_crt", "SAGE-C"), ("multi", "Multi")]), ("Published in 2026", [("mps", "MPS"), ("rem_p", "ReMi"), ("otp_s1", "OTP-1"), ("tam", "Time"), ("nul10v", "Null-V")])]
+def chg(p, d):
+    x = v(p, d, *S) - v(p, d, "clean")
+    if d == "mlp": assert np.abs(x).max() < 1e-9; return "0"
+    return iv(x)
+b = " & \\multicolumn{3}{c}{Honduras} & \\multicolumn{3}{c}{UAE} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\nDetector" + " & without & with & change" * 2 + " \\\\\n\\midrule\n"
+for i, (g, dets) in enumerate(PH):
+    b += ("\\addlinespace\n" if i else "") + f"\\multicolumn{{7}}{{@{{}}l}}{{\\emph{{{g}}}}}\\\\\n"
+    b += "".join(n + "".join(f" & {mu(v(p, d, 'clean'))} & {mu(v(p, d, *S))} & {chg(p, d)}" for p in POP) + " \\\\\n" for d, n in dets)
+out("tab_pair_hiding.tex", tbl(r"Without and with hiding: escaped payload in percent, means over ten runs, 5\% of genuine accounts flagged in both cases. With hiding means \emph{shadow} with two cover retweets per original one. Change in points with 95\% $t$ interval, paired by run.", "tab:pairhiding", "@{}lrrrrrr@{}", b, "2.5pt"))
+# neighbours in the co-retweet network of an operation account, after hiding (top-level fields of the records)
+NR = [("none", "clean", 0.), ("random", "random", 2.), ("mid", "mid", 2.), ("shadow", "shadow", 2.), ("target", "target", 2.), ("shadow, equal budget", "flat", 2.)]
+def nbc(p, a, s):
+    o, g = [np.mean([D[p, "multi", a, s][i][k] for i in SEEDS]) for k in ("nb_op_after", "nb_gen_after")]
+    return f"{o:.1f} & {g:.1f} & {100 * g / (o + g):.1f}"
+b = " & \\multicolumn{3}{c}{Honduras} & \\multicolumn{3}{c}{UAE} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\nHiding" + " & operation & genuine & share (\\%)" * 2 + " \\\\\n\\midrule\n"
+b += "".join(n + "".join(" & " + nbc(p, a, s) for p in POP) + " \\\\\n" for n, a, s in NR)
+out("tab_pair_neigh.tex", tbl(r"What hiding changes in the co-retweet network: mean number of neighbours of an operation account in the test set, by class, before and after hiding with two cover retweets per original one. Means over ten runs.", "tab:pairneigh", "@{}lrrrrrr@{}", b, "3pt"))
+# training on hiding accounts: rise from no hiding removed by training, per detector pair
+TR = [("Multi", "multi", "aug_all"), ("MPS", "mps", "mps_aug"), ("ReMi", "rem_p", "rem_p_aug")]
+def rise(p, u, t): cu = v(p, u, "clean").mean(); return 100 * (1 - (v(p, t, *S).mean() - cu) / (v(p, u, *S).mean() - cu))
+b = " & \\multicolumn{2}{c}{nobody hides} & \\multicolumn{2}{c}{accounts hide (shadow 2)} & rise removed \\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nDetector & without & with & without & with & \\\\\n\\midrule\n"
+for i, p in enumerate(POP):
+    b += ("\\addlinespace\n" if i else "") + f"\\multicolumn{{6}}{{@{{}}l}}{{\\emph{{{POP[p]}}}}}\\\\\n"
+    b += "".join(n + f" & {mu(v(p, u, 'clean'))} & {mu(v(p, t, 'clean'))} & {mu(v(p, u, *S))} & {mu(v(p, t, *S))} & {rise(p, u, t):.0f}\\%" + " \\\\\n" for n, u, t in TR)
+out("tab_pair_training.tex", tbl(r"Without and with training on hiding accounts: escaped payload in percent, means over ten runs, 5\% of genuine accounts flagged in the changed networks. The last column of each block is the share of the rise caused by hiding that training removes.", "tab:pairtraining", "@{}lrrrrr@{}", b, "3pt"))
+# threshold reset after hiding: escaped / genuine flagged, per detector and operation
+def fl(p, d, a, s, q): return f"{v(p, d, a, s, q=q).mean():.1f} / {v(p, d, a, s, m='gen_flag', q=q).mean():.1f}"
+b = " & nobody hides & \\multicolumn{4}{c}{accounts hide} \\\\\n\\cmidrule(lr){3-6}\nDetector & fixed 5\\% & fixed 5\\% & reset 5\\% & fixed 1\\% & reset 1\\% \\\\\n\\midrule\n"
+for i, p in enumerate(POP):
+    b += ("\\addlinespace\n" if i else "") + f"\\multicolumn{{6}}{{@{{}}l}}{{\\emph{{{POP[p]}}}}}\\\\\n"
+    b += "".join(n + f" & {fl(p, d, 'clean', 0., 'fpr5')}" + "".join(f" & {fl(p, d, *S, q)}" for q in ("fpr5", "recal5", "fpr1", "recal1")) + " \\\\\n" for d, n in (("multi", "Multi"), ("adv", "Adv"), ("aug_all", "Aug")))
+out("tab_pair_threshold.tex", tbl(r"Without and with resetting the threshold after the accounts hide: payload escaped / genuine test accounts flagged, in percent, means over ten runs. With hiding means \emph{shadow} 2.", "tab:pairthreshold", "@{}lrrrrr@{}", b, "3pt"))
+# one row per detector: grey no hiding, blue with 95% interval shadow 2, green trained on hiding
+from matplotlib.lines import Line2D
+PP = [("sim", "Simil."), ("sage_rt", "SAGE-R"), ("sage_crt", "SAGE-C"), ("multi", "Multi"), None, ("mps", "MPS"), ("rem_p", "ReMi"), ("otp_s1", "OTP-1"), ("tam", "Time"), ("nul10v", "Null-V")]
+TRN = {"multi": "aug_all", "mps": "mps_aug", "rem_p": "rem_p_aug"}
+fig, ax = plt.subplots(1, 2, figsize=(6.6, 3.1), sharey=True)
 for x, p in zip(ax, POP):
     x.grid(axis="x", color="#e3e3e3", lw=.5); x.set_axisbelow(True); k = 0; ys, names = [], []
-    for row in SROWS:
+    for row in PP:
         if row is None: k += 1; continue
         d, n = row; c, m = ci(v(p, d, "clean")), ci(v(p, d, *S)); ys.append(k); names.append(n)
-        x.plot((c[0], m[0]), (k, k), color="#b5b5b5", lw=1.6, zorder=1)
-        x.scatter(c[0], k, s=16, marker="s", color="#8a8a8a", zorder=2, label="no hiding" if k == 0 else None)
-        x.errorbar(m[0], k, xerr=[[m[0] - m[1]], [m[2] - m[0]]], fmt="o", ms=4, color="#257de0", elinewidth=.8, capsize=0, zorder=3, label="shadow, two extra retweets per original" if k == 0 else None)
+        x.plot((c[0], m[0]), (k, k), color="#b5b5b5", lw=1.6, zorder=1, clip_on=False)
+        x.scatter(c[0], k, s=16, marker="s", color="#8a8a8a", zorder=2, clip_on=False)
+        x.errorbar(m[0], k, xerr=[[m[0] - m[1]], [m[2] - m[0]]], fmt="o", ms=4, color="#257de0", elinewidth=.8, capsize=0, zorder=3, clip_on=False)
+        if d in TRN: x.scatter(ci(v(p, TRN[d], *S))[0], k, s=18, marker="^", color="#00b894", zorder=4, clip_on=False)
         k += 1
-    x.set_yticks(ys, names); x.set_title(POP[p], fontsize=8); x.set_xlabel("escaped payload (%)"); x.set_xlim(0, 90)
-ax[0].invert_yaxis(); fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False); fig.tight_layout(rect=(0, .1, 1, 1))
-fig.savefig(os.path.join(H, "figures", "sota.pdf"), metadata={"Creator": None, "Producer": None, "CreationDate": None})
+    mlp = ci(v(p, "mlp", "clean"))[0]
+    x.plot((mlp, mlp), (-.6, k - .6), ls="--", lw=.6, color="#8a8a8a", zorder=0, clip_on=False)
+    x.text(mlp, -.7, "MLP", fontsize=5.5, color="#8a8a8a", ha="center", va="bottom")
+    x.set_ylim(k - .4, -1.2); x.set_yticks(ys, names); x.set_title(POP[p], fontsize=8, pad=2)
+    if p == "uae": x.tick_params(axis="y", length=0)
+    x.set_xlim(0, 100); x.set_xticks((0, 25, 50, 75, 100)); x.set_xlabel("escaped payload (%)")
+LG = [Line2D([], [], ls="", marker="s", ms=4, color="#8a8a8a", label="nobody hides"), Line2D([], [], ls="", marker="o", ms=4, color="#257de0", label="accounts hide, shadow 2 (95% interval)"), Line2D([], [], ls="", marker="^", ms=4, color="#00b894", label="accounts hide, detector trained on hiding")]
+fig.legend(handles=LG, loc="lower center", ncol=3, frameon=False, fontsize=7); fig.tight_layout(rect=(0, .1, 1, 1))
+fig.savefig(os.path.join(H, "figures", "pairs.pdf"), metadata={"Creator": None, "Producer": None, "CreationDate": None})

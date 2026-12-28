@@ -3,6 +3,8 @@
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 \usepackage[title]{appendix}
 \usepackage[section]{placeins}
 \usepackage{xcolor}
@@ -17,15 +19,15 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{Accounts that run information operations are often found through the networks they form by retweeting
-the same content. Tests of such detectors usually assume accounts do not react, or edit network ties directly. In tweet-level records of two operations on Twitter, linked to Honduras and the United Arab Emirates (UAE), we let operation accounts also retweet
-content that genuine accounts share, and rebuild all networks. We measure the \emph{escaped payload}: the share of
-the operation's original retweets issued by accounts the detector misses. With 5\% of genuine accounts flagged, a graph neural network on five networks lets 3.4\%
-(Honduras) and 0.1\% (UAE) escape. With two extra retweets per original one, 38.4\% and 63.9\% escape, although only 22.4\% and 26.7\% of the accounts are missed, mostly because heavy accounts hide more.
-We also test five detectors from 2026, reimplemented and partly adapted by us. As configured, all five let more escape under hiding, four of them by at least 14 points. Training on simulated hiding lowers the share to 15.6\% and 1.4\%, below all six published methods
-as configured, though not under every threshold, and also helps two of the recent detectors. With 1\% flagged, 29.4\% and 45.0\% still escape. These figures assume a threshold
-adjusted after the accounts hide; otherwise the undefended detector flags 39\% of genuine accounts in Honduras. Evaluations of detectors should let accounts act, count content as well as accounts, and report the
-genuine accounts flagged.}
+\abstract{Governments and political groups run networks of social media accounts that push the same messages to make them look popular.
+Such accounts can be found by linking those that retweet the same content. But if they also retweet what ordinary users share, their links lead to ordinary users as well. Detectors are rarely tested
+against this behaviour, and they are judged by how many accounts they find rather than by how much of the campaign stays online. We address both
+points. In tweet records of two operations disclosed by Twitter, from Honduras and the United Arab Emirates, we let accounts add cover
+retweets, rebuild all networks, and measure the \emph{escaped payload}: the share of the campaign's retweets issued by
+accounts that the detector misses. When the threshold is adjusted so that 5\% of genuine accounts are always flagged, two cover retweets per campaign retweet raise the escaped payload of a graph neural network from 3\% to
+38\% and from 0.1\% to 64\%. The share of accounts missed is smaller, mainly because accounts
+that push more also hide more. Hiding also weakens five detectors from 2026, reimplemented and partly adapted by us, four of them strongly. Training on simulated hiding lowers the
+escaped payload to 16\% and 1\%, but helps less when only 1\% may be flagged. Without adjustment, 39\% of genuine accounts in Honduras are flagged instead. Detectors should therefore be tested on accounts that react, and judged by the content that remains.}
 
 \keywords{information operations, coordinated behaviour, retweet networks, evasion, graph neural networks, social media}
 
@@ -34,105 +36,307 @@ genuine accounts flagged.}
 \section{Introduction}
 \label{sec:intro}
 
-Information operations on social media work by repetition. Many accounts under common control push the same messages, so that the messages look
-popular and reach further. On Twitter, automated accounts amplified low-credibility articles in the first
-moments before they spread~\citep{shao2018spread}, and coordinated accounts were found closer to the root of information cascades than other
-accounts~\citep{cinelli2022coordinated}. The same repetition gives the accounts away. Accounts that
-retweet the same tweets are linked in a co-retweet network, and such networks are a standard means of
-finding them~\citep{pacheco2021uncovering,luceri2024unmasking,mannocci2026survey}.
+In April 2020 Twitter announced that it had removed more than 3,000 accounts from Honduras, which it attributed to the social media
+manager of the country's president~\citep{cryst2020viva}. According to Twitter, the accounts had been heavily retweeting the president's own account~\citep{aspi2020honduras}. This is a
+common way to run an \emph{information operation}: many accounts under common control push the same messages, so that the messages look popular
+and travel further. Automated accounts have been found to amplify low-credibility articles in the first moments before they
+spread~\citep{shao2018spread}, and coordinated accounts sit closer to the root of information cascades than other
+accounts~\citep{cinelli2022coordinated}. Finding such accounts matters for anyone who wants to know which popularity is real.
 
-An operator who knows this can respond. The cheapest response needs no new accounts and no change to the campaign: each account also
-retweets ordinary content that genuine users share. Its links then lead to genuine accounts as well as to its partners, and it looks less like
-part of a group. This paper asks how much of the content pushed by an operation escapes detection when its accounts do this, what the hiding costs them, and
-how far a detector can be prepared for it.
+The repetition that makes an operation effective also exposes it. Two strangers rarely retweet the same dozen posts, whereas two accounts of the same operation do.
+Researchers therefore link accounts that share the same content and look for dense groups or feed the resulting network to a classifier. Such
+\emph{co-retweet networks} have become a standard tool~\citep{pacheco2021uncovering,luceri2024unmasking,mannocci2026survey}, and on recorded operations they work very well. In our data a graph neural network on five networks misses accounts that hold only 3.4\%
+and 0.1\% of what the two operations retweeted.
 
-Existing evaluations leave this question open for two reasons. The first concerns the attack. Studies of
-detection usually take the recorded behaviour as fixed. Studies of attacks on
-graph-based detectors let accounts change, but mostly by adding or removing ties in the network
-given to the detector~\citep{zugner2018adversarial,mukherjee2026optimal,yang2026robctrl}. An account cannot edit a co-retweet network. It can only retweet, and one retweet may create many
-ties, none, or ties to other accounts than intended, because these networks are built with rules that drop very popular items and keep only the strongest
-links. The second reason concerns the outcome. Detectors are scored by the share of accounts they find. What matters for dissemination is the content that remains in circulation,
-and the two differ when accounts are not equally active.
+\paragraph{Why this success may not last.}
+The numbers above describe accounts that, as far as we know, were not trying to avoid such a network. An operator who is trying has a cheap answer. The accounts
+keep pushing the campaign and also retweet ordinary posts that genuine users share. We call these additional posts \emph{cover retweets}. They require no
+new account and no change to the campaign, yet every cover retweet can link the account to genuine users, until it no longer looks like a member of a closed
+group. The idea is not far-fetched. State-sponsored operations that run for years adapt to countermeasures~\citep{mannocci2026survey}. A network of
+Facebook pages that shared links in a coordinated way changed its tactics over a year, possibly to evade the rules of the platform, and later also began to post
+links to established news outlets~\citep{giglietto2020adapting}. How well detectors hold up when accounts mix in ordinary content is therefore a practical question, and it is the one we ask.
 
-We address both. We take tweet-level records of two operations disclosed by Twitter and let the operation accounts
-add retweets, following strategies that range from random choice to copying the genuine accounts that a detector
-trusts most. All networks are then rebuilt from the changed records. We report the \emph{escaped payload}, the share of
-the original retweets of the operation issued by accounts that stay unflagged. The first five hypotheses, the thresholds and the random seeds were fixed
-after a pilot and before the full experiment; three hypotheses on recent detectors were added after it. We report which hypotheses failed, and which depend on a choice of threshold that we made after seeing pilot results.
+\paragraph{Why existing tests do not answer it.}
+Two habits of evaluation stand in the way. The first concerns \emph{how accounts are allowed to react}. Most studies of coordination take the recorded behaviour as given.
+Studies of attacks on graph-based detectors do let accounts react, but mostly by adding or removing links in the network that the detector
+receives~\citep{zugner2018adversarial,mukherjee2026optimal,yang2026robctrl}. An operator cannot do this with a co-retweet network. An operator can only retweet, and the network is then built by rules
+that discard very popular posts and keep only the strongest links of each account. One retweet may create many links, none at all, or links to accounts nobody had in mind.
 
-The contributions are as follows.
+The second habit concerns \emph{what is counted}. Detectors are scored by the share of accounts they find. For the spread of a campaign, what matters is
+the content that stays in circulation, and accounts are far from equally active. In our data the 10\% most active accounts issue 38\% and 52\% of the retweets of the two operations. A detector
+that finds three quarters of the accounts and misses the busiest quarter has not stopped three quarters of the campaign.
+
+\paragraph{What we do.}
+We start from tweet-level records of two operations, from Honduras and the United Arab Emirates (UAE). We let the accounts of the operation add cover retweets, rebuild all networks from the changed records with the original rules, and
+apply the trained detector again. We then ask how much of the operation's own content was issued by accounts that the detector misses. We call this
+share the \emph{escaped payload}. With this procedure we compare, one factor at a time, detection without and with hiding, hiding that is and is not proportional to activity, detectors trained without and with
+simulated hiding, and thresholds that are and are not adjusted.
+
+The paper makes four contributions.
 \begin{enumerate}
-\item We measure evasion through actions. With two extra retweets per original one, and false positives held at 5\%, the escaped payload of a detector on five networks rises from
-3.4\% to 38.4\% for Honduras and from 0.1\% to 63.9\% for the UAE (Section~\ref{sec:hide}).
-\item We show that counting accounts understates what escapes: the escaped payload exceeds the share of accounts missed by 16 and 37 points. We trace most
-of the gap to one cause, that accounts with more to push also hide more (Section~\ref{sec:accounts}).
-\item We show that training on simulated hiding removes 65\% and 98\% of the rise in the main analysis, that most of this remains when the
-strategy used by the operation was absent from training, and that the benefit depends on the operation and on the threshold (Section~\ref{sec:defence}).
-\item We test five detectors from 2026, reimplemented from their papers, under the same hiding. As configured here, all let more payload escape, though one of them only a little more in Honduras. That one, a null model, uses known accounts through a rule of ours. The detector trained on
-hiding accounts lets less escape than each of them in the main analysis, but not under every threshold. The same training also protects the two published models to which we applied it, and in the UAE one of them then matches our detector (Section~\ref{sec:sota}).
-\item We compare actions with direct edits of the network. Edits understate the threat in the UAE; for Honduras the main analysis is
-inconclusive (Section~\ref{sec:edits}).
+\item \textbf{A way to test detectors against accounts that act.} Hiding is simulated in the records from which networks are built, and success is
+measured by the content that escapes and by its cost in extra retweets (Section~\ref{sec:method}).
+\item \textbf{Evidence that a few cover retweets undo much of the success.} At a constant 5\% of genuine accounts flagged, two cover retweets per original
+one raise the escaped payload from 3.4\% to 38.4\% in Honduras and from 0.1\% to 63.9\% in the UAE. Five detectors from 2026, reimplemented and
+partly adapted by us, are affected as well, four of them strongly (Section~\ref{sec:exp-hiding}).
+\item \textbf{An explanation of why counting accounts misleads.} The escaped payload exceeds the share of accounts missed by 16 and 37 points. Most of
+this gap arises because accounts that push more also hide more (Section~\ref{sec:exp-count}).
+\item \textbf{A defence and its limits.} Training on simulated hiding removes 65\% and 98\% of the damage at the 5\% rate and also
+helps two of the published detectors. It helps less at a rate of 1\%, and in Honduras some conclusions change when the threshold is not adjusted, a choice we made after a pilot (Sections~\ref{sec:exp-training} and~\ref{sec:exp-threshold}).
 \end{enumerate}
 
-In searches of alphaXiv and the web in December 2026 we found no earlier study that combines rebuilt networks, action-level
-hiding and the content that escapes. The parts have precedents, which we discuss next.
+Section~\ref{sec:related} places the paper among earlier work. Section~\ref{sec:method} describes the method and works through a small example by hand. Section~\ref{sec:setup} gives data and protocol, Section~\ref{sec:experiments} the
+experiments, and Section~\ref{sec:discussion} what follows from them.
 
-\section{Related work}
+\section{Related work and position of this paper}
 \label{sec:related}
 
-\paragraph{Finding coordinated accounts.}
-A common approach links accounts that share the same items and searches the resulting network for unusual
-similarity~\citep{pacheco2021uncovering,weber2021amplifying}. \citet{luceri2024unmasking} combine
-several kinds of similarity and test them on operations disclosed by Twitter.
-\citet{cima2024coordinated} study the coordination within such operations, including the two used here. Later
-work adds time and several layers~\citep{tardelli2024temporal,iannucci2026detecting}. \citet{mannocci2026survey} survey the
-field. Recent studies examine how reliable the evidence is. \citet{silva2026null} test co-sharing against a null model that accounts for the activity of accounts and
-the popularity of items, over several indicators and nine labelled datasets, and find that performance varies strongly between operations. \citet{iannucci2026statistical} derive when a coordinated group can be detected at all.
-\citet{panayiotou2026setting} show that the length of the time window decides which coordination is visible. None of
-these studies changes the behaviour of the accounts in response to detection.
+Four lines of research touch our question. Each contributes one part of the answer and leaves out another. We describe what each line assumes about the accounts, since this is where the gap lies, and then
+state where the paper stands.
 
-\paragraph{Recent detectors.}
-Work from 2026 improves detection in several ways, and we test five examples. MPS-Bot passes messages over triangles of accounts~\citep{li2026unmasking}. ReMiBot learns how reliable each tie is and treats mismatched
-ties as evidence~\citep{su2026remibot}. OTPCL assigns pseudo-labels by optimal transport and removes ties between accounts with different labels~\citep{xu2026otpcl}. The other two are the time-aware method of
-\citet{iannucci2026detecting} and the null model of \citet{silva2026null}. ReMiBot and OTPCL are motivated by accounts that camouflage themselves with ties to genuine users. ReMiBot is also tested on injected ties between bots and humans, where its F1 score hardly changes, and OTPCL on random additions and removals of ties. None of the five
-papers reports a test on accounts that change what they share.
+\subsection{Coordination is found in traces that nobody tried to hide}
 
-\paragraph{Accounts that adapt.}
-\citet{ariyarathne2026behavior} note that accounts may change behaviour to evade detection and use the amount of change as a
-signal. \citet{tian2026coevolving} train agents and detectors in turn, using data from 20 operations; an agent
-chooses the emotion, type and timing of its posts. A detector trained on such agents misses fewer of them. This is the closest work to ours in its aim. It
-does not model which content an account retweets, so the co-sharing networks do not respond, and it does not measure how much of an
-operation's content escapes. \citet{lagatta2026human} compare people and models in spotting bots trained by
-reinforcement learning on an experimental platform.
+The dominant approach to coordinated behaviour rests on one assumption: accounts that act together leave more traces in common than chance would produce. Methods differ mainly in the trace
+and in the definition of chance. Early work counted shared items, such as retweets, links or hashtags, and searched the resulting networks for dense
+groups~\citep{pacheco2021uncovering,weber2021amplifying}. Later work combined several traces, because different operations leave different ones~\citep{luceri2024unmasking},
+and added time, since groups change and since simultaneous sharing is stronger evidence than sharing months apart~\citep{tardelli2024temporal,iannucci2026detecting}. Comparisons of operations, including the two that we use, show how much
+they differ in the amount and form of their coordination~\citep{cima2024coordinated}.
 
-\paragraph{Attacks on graph-based detectors.}
-Small changes to a graph can mislead graph neural networks~\citep{zugner2018adversarial}, and fraudsters are known to camouflage themselves by their
-relations~\citep{dou2020caregnn}. For social bots, attacks add ties found by optimal transport~\citep{mukherjee2026optimal} or by
-reinforcement learning~\citep{yang2026robctrl}. BotVA generates misleading ties during training so that the
-detector learns to resist them~\citep{zhang2026botva}. In related work under review we analyse how the share of ties to genuine accounts
-limits detection by averaging over neighbours~\citep{dang2026camouflage}; that paper has a theoretical focus and does not consider
-content. All these studies work on ties. We work on the behaviour that produces ties and
-include tie editing for comparison. \citet{abdulla2026when} insert fake engagement under a budget, but against classifiers that judge
-a news item, not an account.
+Recent work has turned to the reliability of this evidence. Popular posts and busy accounts create overlap without any coordination, and a null model can discount
+it~\citep{silva2026null}. The length of the time window decides which coordination is visible at all~\citep{panayiotou2026setting}, and there are statistical limits below which a coordinated
+group cannot be told from noise~\citep{iannucci2026statistical}. These studies ask whether the traces are \emph{sufficient evidence}. They do not ask whether the traces would still be there if the accounts knew that they were being
+read. The survey of the field lists adaptation to countermeasures among the temporal dynamics that few studies have examined in depth~\citep{mannocci2026survey}. Our work begins there. It keeps the usual networks and changes the behaviour that
+feeds them.
 
-\paragraph{From accounts to content.}
-\citet{cinelli2022coordinated} and \citet{dimarco2026optimal} measure the influence of coordinated accounts in cascades and retweet
-networks, taking the labels of accounts as given. \citet{elmas2026israel} simulate the removal of the most active coordinated accounts and count the misleading content that disappears; they state that the
-analysis does not account for accounts that adapt. \citet{li2026cosimrec} simulate how far coordinated content penetrates recommender
-systems, without a detector of accounts. The escaped payload connects these two sides. It asks how much content remains after a detector has
-been applied to accounts that try to avoid it.
+\subsection{Learned detectors treat camouflage as noise in the network}
 
-\section{Data and networks}
+A second line trains classifiers, today mostly graph neural networks, which describe an account by its own features and by those of its neighbours. It has long been known that this invites
+camouflage: fraudsters who connect to honest accounts borrow their neighbourhood~\citep{hooi2016fraudar,dou2020caregnn}. \citet{cresci2020decade} argues that the detection of social bots is adversarial by nature and should be studied as such. In related work under review we analyse when averaging over neighbours stops helping as
+the share of links to genuine accounts grows~\citep{dang2026camouflage}; that paper is theoretical and does not consider content.
+
+Recent detectors answer by using links in a richer or more careful way. MPS-Bot passes messages over triangles of accounts and not only over single links~\citep{li2026unmasking}. ReMiBot learns how reliable each link is and
+treats mismatched links as evidence~\citep{su2026remibot}. OTPCL removes links between accounts to which it has assigned different labels~\citep{xu2026otpcl}. The last two are explicitly motivated by accounts that camouflage themselves. Yet the robustness tests in these two papers add
+or remove links, at random or between the classes. None of the three papers reports what happens when accounts change \emph{what they share}. We run this test on them, on the time-aware method of \citet{iannucci2026detecting} and on the null model of \citet{silva2026null}.
+
+\subsection{Attacks change links, and adaptive accounts change style}
+
+A third line does let the opponent move. Small changes to a graph can mislead graph neural networks~\citep{zugner2018adversarial}, and for social bots such changes have been found by optimal
+transport~\citep{mukherjee2026optimal} and by reinforcement learning~\citep{yang2026robctrl}. BotVA uses the same idea for defence and trains the detector on misleading links that it generates itself~\citep{zhang2026botva}. In all these studies the opponent
+edits the network. This is convenient, but it presumes a power that no operator has over a co-sharing network, and it leaves open what the edit would cost in actions. Insertion of fake
+engagement under a budget comes closer to actions, but was studied against classifiers that judge a news item and not an account~\citep{abdulla2026when}.
+
+A smaller group of studies gives accounts a behaviour. Learning agents choose their activities and contacts so as to gain influence and avoid suspension, facing a detector that looks at single accounts~\citep{le2022socialbots}, and such agents have been used to compare human and automated detection~\citep{lagatta2026human}. Closest to our aim, \citet{tian2026coevolving} let agents modelled on 20 operations and a detector adapt in turn, and show that a detector trained in this way misses fewer adaptive agents. Their agents choose
+the emotion, type and timing of posts. They do not choose which content to share, so the co-sharing evidence on which the first line relies does not respond, and the study does not measure how much of an
+operation's content escapes. \citet{ariyarathne2026behavior} turn the problem around and use changes of behaviour as a signal for detection.
+
+\subsection{Studies of reach take detection for granted}
+
+The last line measures content. It asks how much coordinated accounts contribute to cascades and retweet networks~\citep{cinelli2022coordinated,dimarco2026optimal}, how far their content penetrates recommender
+systems~\citep{li2026cosimrec}, or how much misleading content would vanish if the most active accounts were removed~\citep{elmas2026israel}. This is the outcome that matters for dissemination. But the set of accounts to be removed is taken as known, and
+\citet{elmas2026israel} state themselves that their analysis does not account for accounts that adapt. A detector that makes mistakes, and an operator who provokes them, do not appear.
+
+\subsection{Position}
+
+Table~\ref{tab:position} summarises the four lines. The first and second read behaviour without letting it respond. The third lets the opponent respond, but in links or in style rather than in shared content. The fourth
+measures content without a detector. This paper sits where they meet: \emph{accounts respond by what they share, the evidence is rebuilt from that response, and the outcome is the content that gets
+through}. We do not propose a new architecture for detection. We propose a more demanding test, use it to compare existing architectures, and show that the same simulation can be used for training. In searches of alphaXiv and the web in December 2026 we found no
+earlier study that combines the three elements; the closest is that of \citet{tian2026coevolving}.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Position of this paper. The columns state whether accounts react to detection, what they can change, whether co-sharing networks are rebuilt from the changed behaviour, and what is counted as the outcome.}
+\label{tab:position}
+\begin{tabular}{@{}p{3.6cm}p{1.2cm}p{2.7cm}p{1.6cm}p{2.7cm}@{}}
+\toprule
+Line of work (examples) & Accounts react & What they change & Co-sharing rebuilt & Outcome \\
+\midrule
+Coordination networks \citep{luceri2024unmasking,silva2026null} & no & -- & -- & accounts or groups found \\
+\addlinespace
+Graph-based detectors \citep{su2026remibot,xu2026otpcl} & no & links, in robustness tests & no & accounts found \\
+\addlinespace
+Attacks on graphs \citep{mukherjee2026optimal,yang2026robctrl,zhang2026botva} & yes & links & no & accounts misclassified \\
+\addlinespace
+Adaptive agents \citep{le2022socialbots,tian2026coevolving} & yes & type and timing of posts, emotion, contacts & no & accounts missed, influence or engagement \\
+\addlinespace
+Reach of operations \citep{dimarco2026optimal,elmas2026israel} & no & -- & -- & content, with known accounts \\
+\midrule
+This paper & yes & content they retweet & yes & content that escapes a detector \\
+\botrule
+\end{tabular}
+\end{table}
+
+\section{Method}
+\label{sec:method}
+
+Figure~\ref{fig:pipeline} gives an overview. The upper lane is the usual evaluation: networks are built from tweet records, a detector is trained on accounts that are already known, and its errors
+on the other accounts are counted. The lower lane is our addition. The accounts that the detector should find change their behaviour in the records, everything that depends on the records is computed again, and the same detector is
+applied. The two lanes differ in nothing but the added retweets, so the difference between their outcomes is the effect of hiding.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{Overview of the method. Hiding is applied to the tweet records and not to the networks. The defence uses the same simulation on accounts that are already known, and only during training.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Setting and notation}
+\label{sec:setting}
+
+Let $V$ be a set of accounts, of which some belong to an operation and the others are \emph{genuine}. Each account $i$ has retweeted a set of tweets $R_i$. The operation is
+partly known: accounts are split into a training, a validation and a test set, and labels are available for the first two. Known operation accounts stand for the part of the operation that has already been discovered. They do
+not hide. The operation accounts in the test set, denoted $O$, are those that remain to be found, and they are the ones that hide. The networks contain all accounts, as they would on a
+platform.
+
+The \emph{payload} of account $i\in O$ is what it retweeted before any hiding, and $n_i=|R_i|$ is its size. The payload of the operation is the set of pairs
+\begin{equation}
+P=\{(i,t): i\in O,\ t\in R_i\},\qquad |P|=\sum_{i\in O} n_i .
+\end{equation}
+
+\subsection{From retweets to networks}
+\label{sec:networks}
+
+A detector does not see the sets $R_i$. It sees networks computed from them. We use five that are common in the literature. Three are direct: an account is linked to an account that it retweeted, mentioned or replied to. A mention
+that a retweet creates automatically is not counted. The other two are \emph{co-sharing} networks. They link accounts that retweeted the same tweet, or used the same hashtag. As cover retweets act mainly through
+these, we state the rule in full for the co-retweet network. It has three steps.
+\begin{enumerate}
+\item \emph{Drop uninformative tweets.} Let $u_t$ be the number of accounts that retweeted tweet $t$. Only tweets with $2\le u_t\le u_{\max}$ are kept, with $u_{\max}=100$. A tweet that thousands of people share says little about who works together.
+\item \emph{Weigh.} The weight of a pair is the number of kept tweets that both accounts retweeted,
+\begin{equation}
+w_{ij}=|\{t\in R_i\cap R_j : 2\le u_t\le u_{\max}\}| .
+\end{equation}
+\item \emph{Keep the strongest partners.} Each account keeps the $q=50$ partners with the largest weight, with ties broken at random. A link $\{i,j\}$ is retained if $i$ keeps $j$ or $j$ keeps $i$.
+\end{enumerate}
+The hashtag network follows the same steps, with hashtags in place of tweets. All five networks are treated as undirected and unweighted. No time window is used, so two accounts are linked however far apart in time they shared a tweet. These steps explain why an operator cannot simply place links. A cover retweet of a very popular tweet creates no link. It can even push a tweet over the
+limit $u_{\max}$ and thereby remove links between genuine accounts. A cover retweet of a rare tweet does create a link, but the link survives only if it is among the 50 strongest of one of the two accounts.
+
+\subsection{The detector}
+\label{sec:multi}
+
+Our reference detector, \emph{Multi}, is a two-layer GraphSAGE network~\citep{hamilton2017inductive} extended to several networks. Let $x_i$ be the profile attributes of account $i$ and $A_r x$ the mean of $x$ over the neighbours in
+network $r$. The score of the account is computed as
+\begin{equation}
+h=\mathrm{ReLU}\bigl(W_1[x\,\|\,A_1x\,\|\cdots\|\,A_5x]\bigr),\qquad
+s=W_2[h\,\|\,A_1h\,\|\cdots\|\,A_5h],
+\label{eq:multi}
+\end{equation}
+where $\|$ joins vectors, each network has its own block of weights, and the second layer returns two outputs whose difference is the score. An account is flagged if its score exceeds a threshold. The
+detector never sees the raw retweets, so hiding affects it only through the averages $A_r$: the more genuine neighbours an account acquires, the more its averages resemble those of a genuine account.
+
+\subsection{Hiding as an action}
+\label{sec:hiding}
+
+An account hides by adding retweets to its records. The \emph{budget} $c$ states how many cover retweets it adds for each original one. An account with payload $n_i$ adds $\lceil c\,n_i\rceil$ of them, chosen from
+the tweets that genuine accounts retweeted. A cover retweet has all the effects of a real one. It carries the hashtags and mentions of the tweet, and it links the account to the author if the author is in the population.
+Algorithm~\ref{alg:hide} gives the procedure.
+
+\begin{algorithm}[!htbp]
+\caption{Hiding and measurement for one trained detector}
+\label{alg:hide}
+\footnotesize
+\begin{algorithmic}[1]
+\Require records $\{R_i\}$, hiding accounts $O$, genuine accounts $G$, strategy, budget $c$, trained detector $f$
+\For{each $i\in O$ with $n_i>0$}
+  \State $k\gets\lceil c\,n_i\rceil$; $C_i\gets\emptyset$
+  \While{$|C_i|<k$ and candidates remain}
+    \State draw the next tweet $t$ according to the strategy, from tweets retweeted by $G$
+    \If{$t\notin R_i\cup C_i$} \State $C_i\gets C_i\cup\{t\}$ \Comment{with the hashtags, mentions and author of $t$}
+    \EndIf
+  \EndWhile
+  \State $R'_i\gets R_i\cup C_i$
+\EndFor
+\State rebuild all five networks from the changed records with the rules of Section~\ref{sec:networks}
+\State score all accounts with $f$, without retraining, and flag those above the threshold (Section~\ref{sec:threshold})
+\State \Return escaped payload $E$ and the share of genuine accounts flagged
+\end{algorithmic}
+\end{algorithm}
+
+The strategies differ in how the next tweet is drawn, and thus in what the operator needs to know.
+\begin{description}
+\item[random] draws from all retweets of genuine accounts, so that popular tweets are chosen more often. It needs no knowledge.
+\item[mid] draws uniformly from tweets with 10 to 90 genuine retweeters. These are popular enough to create links, and most stay below the limit $u_{\max}$. It needs an idea of how the networks are built.
+\item[shadow] copies the retweets of one randomly chosen genuine account, then of another, until the budget is spent. Shared tweets then accumulate on the same partner, which helps the link to be among the strongest. We use it as the main strategy.
+\item[target] works like \emph{shadow}, but copies the genuine accounts that \emph{Multi} finds least suspicious, in the order of their scores from a random start among the lowest 10\%. The operator is assumed to know the scores of the undefended detector.
+\end{description}
+
+\subsection{Escaped payload}
+\label{sec:escaped}
+
+Let $F$ be the set of flagged accounts and $P'\subseteq P$ the pairs that the operation still issues after hiding. The escaped payload is
+\begin{equation}
+E=\frac{|\{(i,t)\in P' : i\notin F\}|}{|P|}.
+\label{eq:escaped}
+\end{equation}
+Cover retweets never enter $E$, so an account gains nothing merely by being more active. If an account gives up part of its payload in order to hide, that part counts as not escaped. When only cover is added, $P'=P$.
+
+It helps to compare $E$ with the usual count. Let $m_i=1$ if account $i$ is missed and $m_i=0$ otherwise, and let $M$ be the share of missed accounts among those with payload. For $P'=P$,
+\begin{equation}
+E=\frac{\sum_i n_i m_i}{\sum_i n_i},\qquad M=\overline{m},\qquad E-M=\frac{\operatorname{cov}(m,n)}{\overline{n}},
+\label{eq:gap}
+\end{equation}
+where bars denote means over the accounts with payload. The two measures agree if being missed is unrelated to activity. The escaped payload is larger exactly when the accounts that are missed tend to be the busy ones.
+
+\subsection{A worked example}
+\label{sec:example}
+
+Figure~\ref{fig:example} and Table~\ref{tab:example} apply the procedure to nine accounts. To keep the numbers small we set $u_{\max}=4$ and $q=3$, use the co-retweet network only, and replace the neural network by a rule that can be computed by hand:
+the score of an account is the share of known operation accounts among its labelled neighbours, and it is flagged if the score is at least one half. The network rule is the one used in the experiments.
+
+\paragraph{Records.}
+Two operation accounts are known, $K_1$ with tweets $\{p_1,p_2,p_3,v\}$ and $K_2$ with $\{p_2,p_3,v\}$. Three remain to be found: $A$ with $\{p_1,p_2,p_3,p_4\}$, $B$ with $\{p_2,p_3\}$ and $C$ with $\{p_1\}$. The payload is therefore $4+2+1=7$. Four accounts are known to be genuine: $G_1$ with $\{g_1,g_2,g_3,g_4\}$, $G_2$ with $\{g_2,g_3,v\}$, $G_3$ with $\{g_2,g_5,v\}$ and $G_4$ with $\{g_1,g_4,g_6,v\}$. Labels are thus known for $K_1$, $K_2$ and the four genuine accounts, and only these count as labelled neighbours.
+
+\paragraph{Without hiding.}
+Tweet $v$ was retweeted by five accounts, which exceeds $u_{\max}$, so it is dropped although it is shared by both classes. Account $A$ shares three tweets with $K_1$, two with $K_2$, two with $B$ and one with $C$. It has two labelled neighbours, both from the
+operation, and its score is $2/2$. The scores of $B$ and $C$ are $2/2$ and $1/1$. All three are flagged and nothing escapes (Fig.~\ref{fig:example}a).
+
+\paragraph{With hiding, budget proportional to payload.}
+With one cover retweet per original one, $A$ copies the four tweets of $G_1$, $B$ copies $g_5$ and $g_2$ from $G_3$, and $C$ copies $g_6$ from $G_4$. Now $g_2$ has five retweeters and is dropped. As a side effect, $G_3$ loses its links to $G_1$ and $G_2$, although none of them did
+anything. Account $A$ still shares $g_1,g_3,g_4$ with $G_1$, $g_1,g_4$ with $G_4$ and $g_3$ with $G_2$. It gains three genuine neighbours and its score falls to $2/5$. Accounts $B$ and $C$ gain one each and score $2/3$ and $1/2$. Only $A$ is missed
+(Fig.~\ref{fig:example}b). One account of three has been missed, but it carries four of the seven payload retweets: $M=33\%$ and $E=57\%$.
+
+\paragraph{With hiding, equal budget.}
+Suppose the same total effort is spread evenly, with $\lceil 7/3\rceil=3$ cover retweets for each account. Now $A$ copies only three tweets of $G_1$, has a score of $2/4$ and is flagged. The small account $C$ copies three tweets of $G_4$. It now shares more
+with $A$, $G_1$ and $G_4$ than with $K_1$, with which it has a single tweet in common. As each account keeps only its three strongest partners, the link to $K_1$ is lost. Its score is $0/2$ and it is missed (Fig.~\ref{fig:example}c). Again $M=33\%$, but now $E=1/7=14\%$. The same count of missed accounts can thus hide very different amounts of surviving content. Section~\ref{sec:exp-count} shows the effect of the two budgets in the real data.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/example.pdf}
+\caption{Worked example. The fraction next to an account is the share of known operation accounts among its labelled neighbours. Accounts with a score below one half are missed.}
+\label{fig:example}
+\end{figure}
+
+\input{tab_example}
+
+\subsection{Training on hiding accounts}
+\label{sec:training}
+
+If hiding can be simulated for a test, it can also be simulated for training. The platform knows some accounts of the operation and can let \emph{those} hide on paper. We do this as follows.
+\begin{enumerate}
+\item Before training, build six changed copies of the records. In each, a random half of the operation accounts with payload in the training set hides by Algorithm~\ref{alg:hide}. Two copies each use \emph{random}, \emph{mid} and \emph{shadow}, with a budget drawn from 0.5, 1 and 2.
+\item Take cover only from genuine accounts in the training set, so that nothing about the test accounts enters. The popularity range of \emph{mid} is halved accordingly, because the training set holds half of the genuine accounts.
+\item Rebuild the networks of each copy, and train \emph{Multi} as before. In each epoch use the original networks with probability one half, and otherwise one of the copies at random.
+\end{enumerate}
+The model, its size and the number of epochs stay the same. We call the result \emph{Aug}. The strategy \emph{target} is never used in training. To test transfer to strategies that were not seen, we also train versions without one of the three strategies.
+
+\subsection{Setting the threshold}
+\label{sec:threshold}
+
+A detector is useful only if it leaves genuine accounts alone. We therefore choose the threshold so that a fixed share of the genuine validation accounts, 5\% in the main analysis and 1\% as a stricter variant, is flagged. Tables call this share the rate of false positives. Hiding complicates this, because cover retweets
+also link genuine accounts to the operation and can raise \emph{their} scores. There are two options. A \emph{fixed} threshold is set before the accounts hide and kept. A \emph{reset} threshold is set again on the genuine validation accounts in the changed networks. The first describes a
+platform that does not notice the change, the second one that monitors a sample of accounts known to be genuine. With the fixed threshold, two detectors can differ in the harm they do to genuine accounts, which makes their escaped payload hard to compare. Our main analysis uses
+the reset threshold and thus holds this harm constant. Section~\ref{sec:exp-threshold} reports both.
+
+\section{Experimental setup}
+\label{sec:setup}
+
+\subsection{Data}
 \label{sec:data}
 
-\paragraph{Operations.}
-We use the public release of \citet{cima2026dataset}, which contains tweets of two operations that Twitter attributed to Honduras and the
-UAE, together with tweets of genuine accounts active in the same period. The release is described in \citet{cima2024coordinated}; similar collections exist for other
-operations~\citep{seckin2025labeled}. Many genuine accounts in the files never touch the topics of the
-operation and would be easy to separate. We therefore keep accounts of both classes that have at least five tweets and used a campaign
-hashtag at least once, where a campaign hashtag is a hashtag used at least ten times by operation accounts and at a higher rate per tweet than by genuine accounts.
-Table~\ref{tab:data} describes the result. Activity is uneven: the 10\% most active operation
-accounts issue 38\% of the operation's retweets in Honduras and 52\% in the UAE.
+We use the public release of \citet{cima2026dataset}, which is described in \citet{cima2024coordinated}. It contains the tweets of two operations that Twitter attributed to Honduras and the UAE, and
+tweets of genuine accounts on the same topics. The Honduras part covers September 2019 to January 2020, the UAE part January to May 2019. Similar collections exist for other operations~\citep{seckin2025labeled}.
+
+Many genuine accounts in the files never touch the topics of the operation and would be easy to separate. We therefore keep accounts of both classes that have at least five tweets and used a campaign
+hashtag at least once. A campaign hashtag is one that operation accounts used at least ten times and at a higher rate per tweet than genuine accounts did. Table~\ref{tab:data} describes the result. The two populations differ in a way that matters later:
+operation accounts are half of the Honduras sample and 6\% of the UAE sample.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -154,342 +358,295 @@ Payload in the test sets (range over ten splits) & 21,599--30,187 & 42,910--50,2
 \end{tabular}
 \end{table}
 
-\paragraph{Networks.}
-Each population has five networks among its accounts. Three link an account to an account it
-retweeted, mentioned or replied to; a mention created automatically by a retweet does not count. The other two link accounts that retweeted the same tweet or used the
-same hashtag. For these we drop items used by more than 100 accounts, keep the 50 strongest partners of each
-account, and retain a link if either side keeps it. All networks are treated as undirected and unweighted. We use no time window, so two accounts are linked however far apart in time they shared an
-item.
-
-\paragraph{Account attributes.}
-Detectors also see five profile attributes: the logarithms of the follower count, the following count and their ratio, and account age in days and
-on a logarithmic scale. We leave out activity counts. Genuine accounts were
+Detectors also receive five profile attributes: the logarithms of the follower count, the following count and their ratio, and account age in days and on a logarithmic scale. We leave out activity counts. Genuine accounts were
 sampled with a limit on the number of posts, so activity would reveal how the data were collected.
 
-\section{Hiding and its measurement}
-\label{sec:hiding}
-
-\subsection{The setting}
-
-Accounts are split at random within each class into training (50\%), validation (20\%) and test (30\%) sets. The labels of the training
-accounts are known. They stand for the part of the operation that has already been found, and they do not change their
-behaviour. The networks contain all accounts, as they would on a platform. A detector is trained on
-the original networks. The operation accounts in the test set then hide, the networks are rebuilt from the changed records, and the trained detector scores all accounts
-again without being retrained.
-
-\subsection{Escaped payload}
-
-The \emph{payload} is the set of distinct pairs of an operation account in the test set and a tweet it retweeted in the original data. Let $P$ be this set, $P'\subseteq P$ the pairs
-that are still issued after hiding, and $F$ the set of accounts that the detector flags. The escaped payload is
-\begin{equation}
-E=\frac{|\{(i,t)\in P' : i\notin F\}|}{|P|}.
-\label{eq:escaped}
-\end{equation}
-Extra retweets never enter $E$, so an account gains nothing merely by being more active. A retweet that the account gives up in order to hide counts as not escaped. We compare $E$ with the
-share of accounts missed, computed over operation accounts that have payload. The two are equal if every account
-has the same payload, or if being missed is unrelated to payload.
-
-\subsection{Threshold}
-
-A detector returns a score, and an account is flagged above a threshold. We set the threshold so that 5\% of the genuine
-validation accounts are flagged. Hiding also changes the networks around genuine accounts, and a threshold fixed
-beforehand can then flag many more of them. The main results therefore set the threshold again on genuine validation accounts in
-the changed networks. This keeps the harm to genuine accounts constant and assumes that the platform
-has a current sample of accounts known to be genuine. The reset threshold was not our first choice. We introduced it in the pilot
-after seeing that hiding in Honduras changed the genuine accounts flagged (Section~\ref{sec:design}). We therefore also report results with the fixed threshold, and with a rate of 1\%
-for both kinds.
-
-\subsection{Ways of hiding}
-\label{sec:ways}
-
-An account $i$ with payload $n_i$ adds $\lceil c\,n_i\rceil$ retweets of tweets it has not already retweeted, taken from tweets retweeted by genuine
-accounts in the data. The budget $c$ is 0.5, 1 or 2 extra retweets per original one. An extra retweet has all the effects of a real one:
-it carries the hashtags and mentions of the tweet and
-links the account to the author, if the author belongs to the population. We consider four strategies.
-\begin{description}
-\item[random] draws from all retweets of genuine accounts, so popular tweets are chosen more often.
-\item[mid] draws uniformly from tweets with 10 to 90 genuine retweeters. These are popular enough to create links, and most stay
-below the limit of 100 users.
-\item[shadow] copies the retweets of one randomly chosen genuine account, then of another, until the budget is spent. Shared items accumulate on the same partner, which
-helps the link to survive the limit of 50 partners.
-\item[target] works like \emph{shadow} but copies the genuine accounts that \emph{Multi} (Section~\ref{sec:detectors}) finds least suspicious, in the order of their scores
-from a random start among the lowest 10\%. The operator is assumed to know the
-scores of the undefended detector.
-\end{description}
-
-Four variants test the assumptions behind these strategies. \emph{Equal budget} is \emph{shadow} with $\lceil 2\bar n\rceil$ extra retweets for each account, where $\bar n$ is the
-mean payload, so that the total budget stays about the same but heavy accounts no longer hide more. In \emph{25\%} and \emph{50\%} only a random part of the operation hides. \emph{Shadow} with $c=4$ exceeds
-every budget used in training. In \emph{drop half}, an account adds nothing and gives up a random half of its payload.
-
-For comparison with attacks on graphs, \emph{ties} $c$ leaves the records unchanged and adds to both the retweet and the co-retweet network $\lceil c\,n_i\rceil$
-one-way links per account from random genuine accounts. In Honduras a few accounts would need more genuine partners than exist, so 7\% of the links
-are missing at $c=2$. The links change what the detector sees around the operation account and leave the genuine account unaffected.
-
-\section{Detectors and defences}
+\subsection{Detectors}
 \label{sec:detectors}
 
-\paragraph{Without defence.}
-\emph{MLP} is a multilayer perceptron on the profile attributes only. \emph{Simil.}\ is a coordination score without
-training: the mean of the ten largest cosine similarities between an account's list of retweeted tweets and those of
-other accounts, with TF-IDF weights and tweets retweeted by one account left out. \emph{SAGE-R} and \emph{SAGE-C} are GraphSAGE models~\citep{hamilton2017inductive} on the retweet and the co-retweet network. \emph{Multi} extends GraphSAGE to all five networks: each
-layer joins the account's own representation with a separate mean over its neighbours in each network.
+Table~\ref{tab:detectors} lists the detectors. They form three groups that correspond to the comparisons in Section~\ref{sec:experiments}.
 
-\paragraph{Training on hiding accounts (Aug).}
-We build six changed copies of the data before training. In each, a random half of the training operation accounts with payload hides, copying only genuine accounts from the training set. The budget
-of a copy is drawn from 0.5, 1 and 2. For \emph{mid}, the range of popularity is halved, because the training set holds half of the genuine accounts. Two copies each use \emph{random},
-\emph{mid} and \emph{shadow}. \emph{Multi} is then trained on the original networks in half of the epochs, chosen at random, and on one of the copies in the others.
-To test strategies that the detector has not seen, we also train three versions without one of the strategies. The strategy \emph{target} is never used in training.
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Detectors and what they use. The methods from 2026 and \emph{Adv} are our reimplementations; Appendix~\ref{app:methods} gives settings and deviations from the papers.}
+\label{tab:detectors}
+\begin{tabular}{@{}lp{9.7cm}@{}}
+\toprule
+Name & Description \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Reference detectors}}\\
+MLP & multilayer perceptron on the profile attributes; uses no network \\
+Simil. & mean of the ten largest cosine similarities between lists of retweeted tweets (TF-IDF weights); no training \\
+SAGE-R, SAGE-C & GraphSAGE on the retweet network or the co-retweet network alone \\
+Multi & GraphSAGE on all five networks (Section~\ref{sec:multi}) \\
+\addlinespace
+\multicolumn{2}{@{}l}{\emph{Published in 2026}}\\
+MPS & MPS-Bot~\citep{li2026unmasking}: messages over triangles, attention across networks \\
+ReMi & ReMiBot~\citep{su2026remibot}: learned reliability of links, separate branch for mismatched links \\
+OTP-1 & first stage of OTPCL~\citep{xu2026otpcl}: \emph{Multi} with a contrastive loss \\
+Time & time-aware collaboration networks and groups~\citep{iannucci2026detecting}; an account is scored by the share of known operation accounts in its group \\
+Null-V & null model for activity and popularity~\citep{silva2026null}; links to known operation accounts are weighed against links to known genuine accounts \\
+\addlinespace
+\multicolumn{2}{@{}l}{\emph{Trained for hiding}}\\
+Aug & \emph{Multi} trained on accounts that hide (Section~\ref{sec:training}) \\
+MPS+, ReMi+ & \emph{MPS} and \emph{ReMi} trained on the same six copies \\
+Adv & \emph{Multi} trained against links that a generator adds, after the adversarial component of BotVA~\citep{zhang2026botva} \\
+\botrule
+\end{tabular}
+\end{table}
 
-\paragraph{Training against added ties (Adv).}
-As a published alternative we reimplement one component of BotVA~\citep{zhang2026botva}, its adversarial graph
-learning, on top of \emph{Multi}. A small network, the generator, proposes ties between operation and genuine accounts in the training set, for the retweet and the
-co-retweet network. It learns to raise the loss of the detector, while the detector learns to keep its loss low on both the original and the changed networks. We follow the paper where it gives details. It does not
-report the number $k$ of added ties per account. We chose $k=128$ from 8, 32 and 128 by the lowest escaped payload on the pilot seeds, averaged over the hiding strategies, which favours
-\emph{Adv}. This is the largest value tried, and in the UAE larger was still better, so a wider search might improve \emph{Adv}. Where fewer than 256 genuine accounts are two steps away, we fill the candidates with random genuine accounts, which the paper does not do. We do not reproduce BotVA's feature augmentation, text
-features or attention network, so results for \emph{Adv} are not results for BotVA.
+The methods from 2026 were chosen because they can be computed from links, times and profile attributes, with one method per mechanism. Methods that need text or complete action sequences, such as \citet{ariyarathne2026behavior}, are left out. Two of the five are unsupervised in their papers. The scoring of single
+accounts in \emph{Time} and the use of labels in \emph{Null-V} are our additions, and they favour these methods: the scoring rules of the null-model paper that we implemented, which use no labels, performed poorly on our data (Appendix~\ref{app:methods}).
 
-\paragraph{Detectors from 2026.}
-\label{par:sota}
-We add five methods that appeared in 2026 and can be computed from ties, times and profile attributes. Methods that need text or complete action sequences, such as \citet{ariyarathne2026behavior}, are left out, and we take one method per mechanism. All five are our reimplementations from the
-formulas in the papers. We did not use code of the authors, and results may differ from theirs.
-\begin{description}
-\item[MPS] is MPS-Bot~\citep{li2026unmasking}, with messages over triangles in each of the five networks and attention across networks.
-\item[ReMi] is ReMiBot~\citep{su2026remibot}. During training at most 15 ties per account and network are drawn in each epoch to limit memory; all ties are used for scoring.
-\item[OTP-1] is the first stage of OTPCL~\citep{xu2026otpcl}: \emph{Multi} with an additional contrastive loss. The full method (\emph{OTP-2}) adds pseudo-labels and the removal of ties. It is reported as well, but lost more under hiding in the pilot. The paper does not
-state the learning rate, layer width, temperature or loss weights, so these are our choices.
-\item[Time] follows \citet{iannucci2026detecting}. Accounts are linked when they use the same tweet, account, hashtag, mention or reply target, with weights that decay with the time between the uses, and groups are found in the five layers together. The rate of decay is chosen for each layer by modularity on the original data. The paper returns groups and no score for single accounts. We score an account by the
-share of known operation accounts in its group.
-\item[Null-V] builds on the null model of \citet{silva2026null}, a preprint. Similarity in retweeted tweets and in hashtags is compared with what the activity of the accounts and the popularity of the items would produce by chance. The paper compares eight ways of turning this evidence into a score, none of which uses labels. We implemented two, the product rule that does best in the paper and a rule that counts links. Both performed poorly on our
-data; the better one, the product rule, is reported as \emph{Null-P}. \emph{Null-V} is our addition: it weighs the evidence that links an account to known operation accounts against the evidence that links it to known genuine ones.
-\end{description}
-The use of labels in \emph{Time} and \emph{Null-V} favours these methods, which are otherwise unsupervised. Neither is trained; both are computed again on the changed records. As \emph{Time} depends on posting times, a cover retweet is dated 0 to 24 hours after the first genuine retweet of
-the same tweet. In \emph{Time-H} the operation hides in time as well and retweets within ten minutes of a genuine account. Finally, \emph{MPS+} and \emph{ReMi+} are \emph{MPS} and \emph{ReMi} trained on the six changed copies used for \emph{Aug}.
+\subsection{Protocol}
+\label{sec:protocol}
 
-\paragraph{Training details.}
-All neural models have two layers of width 64, dropout 0.5, and class weights in the loss. They are trained for 200 epochs with Adam (learning rate 0.01, weight decay
-$5\times10^{-4}$), and the epoch with the best macro-F1 on the original validation set is kept. \emph{ReMi} is the exception: it uses the settings of its paper (width 256, dropout 0.3, learning rate 0.001, AdamW) and is validated every ten epochs. For the methods from 2026, settings were chosen as described in Section~\ref{sec:design}.
+Accounts are split at random within each class into training (50\%), validation (20\%) and test (30\%) sets. Neural models have two layers of width 64, dropout 0.5 and class weights in the loss, and are trained for 200 epochs with Adam (learning rate 0.01, weight decay
+$5\times10^{-4}$). The epoch with the best macro-F1 on the original validation set is kept. \emph{ReMi} uses the settings of its paper. \emph{Time} and \emph{Null-V} have no training and are computed again on the changed records. No detector is retrained after the accounts hide.
 
-\section{Design of the experiment}
+Every condition is run with ten random seeds, which change the split, the initial weights and the choices of the hiding accounts. We report means and, for differences, 95\% $t$ intervals over the ten seeds, paired by seed. The accounts are the same in all runs and the test sets overlap. The intervals
+therefore describe variation between runs on these two operations and do not support statements about other operations.
+
+\subsection{What was decided when}
 \label{sec:design}
 
-A pilot with three random seeds used a fixed threshold. Its main rule for continuing was that hiding raises the escaped payload of the best network detector by at least 15 points in both operations. This
-failed in Honduras, where the largest rise from added retweets was 13.1 points (\emph{shadow}, $c=0.5$). At $c=2$ the rise was only 6.4 points, while the genuine accounts flagged rose from 3.4\% to 42.1\%. A comparison at such different false-positive rates says little, so we made the reset threshold the
-main one, for which the rises at $c=2$ were 36.4 and 55.5 points. This decision was taken after seeing results on the same two operations. The full experiment uses new seeds and not new operations, so it cannot remove this dependence. Table~\ref{tab:thresholds}
-gives the results under all thresholds. The equal budget and the strategy \emph{target} were also added after the pilot. We then wrote down the following hypotheses before running the full
-experiment with ten new seeds. H1: under \emph{shadow} with $c=2$, the escaped payload of \emph{Multi} rises by at least 15 points. H2: it then exceeds the share of accounts missed by at least 5
-points. H3: training without \emph{shadow} removes at least half of the rise under H1. H4 compares \emph{Aug} with \emph{Adv} without predicting a direction. H5: adding ties
-directly changes the result of \emph{Multi} by at least 10 points compared with \emph{shadow}, with $c=2$ for both. A hypothesis counts as supported only if it holds for both operations. For H1, H2 and H5 the 95\% interval
-must also exclude zero.
+We formulated eight hypotheses. The first five (H1 to H5) were written down after a pilot with three other seeds and before the full experiment. H6 to H8 concern the methods from 2026. They were added when the outcome of the first five was known and before any of these methods had been implemented or run on the data. A hypothesis counts as supported only if it holds in both
+operations. Two choices were influenced by the pilot, which used the same operations. We made the reset threshold the main one after seeing that a fixed threshold in Honduras led to very different shares of genuine accounts being flagged, and with the fixed threshold the pilot had failed its own rule for continuing in Honduras. The variants of the published methods were chosen on the pilot seeds as well, by a rule that favours them. Repeating the runs with new seeds does not remove this dependence, because the operations are the same. Appendix~\ref{app:history} gives the full history, and Section~\ref{sec:exp-summary} shows which conclusions survive under every threshold.
 
-After the hypotheses were fixed, a review of the code found two errors in \emph{Adv} that made its generator too weak. We corrected them, chose $k$ again by the same rule, and ran \emph{Adv} separately. No result
-of the full experiment had been examined at that point. The hypotheses were recorded in the project files and not registered with an external registry.
+\section{Experiments: what changes when one factor is added}
+\label{sec:experiments}
 
-The comparison with the detectors from 2026 was added after the outcome of H1 to H5 was known. Its seeds, strategies and measures are those of the full experiment, unchanged. Three hypotheses were written down before any of the five methods had been implemented or run on these data. H6: under \emph{shadow} with $c=2$, the escaped payload rises by at least 10 points, tested for each of the five methods. H7: \emph{Aug} then lets less escape than the best published method in each operation, where \emph{Adv} counts as a sixth method and the best is
-chosen by its mean on the same runs. H8: training on hiding accounts removes at least half of the rise of \emph{MPS} and of \emph{ReMi}. For H6 and H7 the interval must also exclude zero. \emph{OTP-2}, \emph{Null-P} and \emph{Time-H} are descriptive.
+Each experiment compares two conditions that differ in one factor, listed in Table~\ref{tab:contrasts}. Unless stated otherwise, hiding means \emph{shadow} with $c=2$, that is, two cover retweets per original one, and thresholds are reset so that 5\% of genuine accounts are flagged in both conditions.
 
-Which variant of each method the hypotheses refer to was fixed later, on the pilot seeds and before the ten seeds were run. For \emph{MPS} and \emph{ReMi} we compared the settings of the papers with ours; for OTPCL, two settings of our own and its one-stage and two-stage forms; for the null model, its two rules, two limits on activity and our rule with labels. We added that rule after the original ones had been at chance on the original UAE data. We kept the choice with the
-lowest mean escaped payload over the original data and the pilot attacks in both operations, which favours the rivals. A review of the code led to corrections before the full runs, among them the dates of cover retweets and the handling of accounts without evidence in \emph{Time} and \emph{Null-V}. These corrections were not blind, since a few
-attacks had been scored on pilot seeds.
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{The comparisons. Everything not named in a row is the same in both conditions, except where the text says otherwise.}
+\label{tab:contrasts}
+\begin{tabular}{@{}lp{3.2cm}p{3.6cm}p{4.2cm}@{}}
+\toprule
+Section & Without & With & Question \\
+\midrule
+\ref{sec:exp-network} & profile attributes only & networks added & what do networks add? \\
+\ref{sec:exp-hiding} & nobody hides & accounts hide & how much is lost? \\
+\ref{sec:exp-count} & equal budget for all accounts & budget follows payload & why do accounts and content differ? \\
+\ref{sec:exp-training} & trained on original records & trained on hiding accounts & can detectors be prepared? \\
+\ref{sec:exp-threshold} & threshold kept & threshold reset & who bears the damage? \\
+\ref{sec:exp-edits} & links added directly & cover retweets, networks rebuilt & is a simpler test enough? \\
+\botrule
+\end{tabular}
+\end{table}
 
-Each seed changes the split of accounts, the initial weights and the choices of the hiding accounts. Differences
-are paired by seed, and we give 95\% $t$ intervals over the ten seeds. The accounts are the same in all runs and the test sets overlap. The intervals therefore describe variation between
-runs on these two operations and do not support statements about other operations.
+\subsection{Without and with networks: what there is to lose}
+\label{sec:exp-network}
 
-\section{Results}
-\label{sec:results}
+We first ask how much networks contribute while nobody hides. The columns ``without'' in Table~\ref{tab:pairhiding} show that they contribute nearly everything. From profile attributes alone, more than half of the payload escapes: 54.0\% in Honduras and 58.6\% in the UAE. With five networks, \emph{Multi} lets
+3.4\% and 0.1\% escape. Its macro-F1 is 97.6\% and 96.3\%, against 87.6\% and 66.2\% for the MLP.
 
-\subsection{Without hiding, five networks together find almost everything}
+A single network is less reliable. In Honduras 39.8\% escapes \emph{SAGE-R} and 15.5\% escapes \emph{SAGE-C}, whereas in the UAE both stay at or below 0.5\%. The methods from 2026 do not improve on \emph{Multi} in Honduras, where they let between 5.2\% and 17.8\% escape. In the UAE \emph{MPS}, \emph{ReMi} and \emph{OTP-1} are as good, at 0.1\% or less. By the usual standard, then, the problem looks solved,
+at least for these two operations.
 
-The first row of each block in Table~\ref{tab:main} gives the starting point. From profiles alone, more than half of the payload escapes. \emph{Multi} lets 3.4\% escape for Honduras and
-0.1\% for the UAE. Its macro-F1 on the original data is 97.6\% and 96.3\%, against 87.6\% and 66.2\% for the MLP. Single networks are less reliable: in Honduras 39.8\% escapes \emph{SAGE-R} and 15.5\% \emph{SAGE-C}. The similarity score lets 26.6\% and 59.5\% escape.
+\subsection{Without and with hiding: how much is lost}
+\label{sec:exp-hiding}
 
-\input{tab_main}
+\paragraph{Main result.}
+Hiding raises the escaped payload of every detector that uses networks (Table~\ref{tab:pairhiding}, Fig.~\ref{fig:pairs}). For \emph{Multi} it rises by 35.0 points in Honduras and by 63.8 in the UAE, which supports H1 (a rise of at least 15 points in both). In the UAE 63.9\% now escapes, more than the 58.6\% that escape
+the MLP. Our reference detector, which lets 0.1\% escape on the original records, now does worse than one that ignores the networks.
 
-\subsection{A few extra retweets undo much of this}
-\label{sec:hide}
+\input{tab_pair_hiding}
 
-Copying genuine accounts raises the escaped payload of every detector that uses networks (Fig.~\ref{fig:budget}, Table~\ref{tab:full}). Under \emph{shadow} with $c=2$ the escaped payload of \emph{Multi} reaches 38.4\% and 63.9\%, a rise of 35.0
-and 63.8 points (Table~\ref{tab:effects}). H1 is supported. In the UAE this is more than the 58.6\% that escape the MLP: the best detector on the original data has become worse than one that ignores the network.
-\emph{SAGE-R}, \emph{SAGE-C} and the similarity score let more escape than the MLP in both operations.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/pairs.pdf}
+\caption{Escaped payload without hiding, with hiding, and with hiding when the detector was trained on hiding accounts (available for three detectors). Hiding is \emph{shadow} with two cover retweets per original one, and 5\% of genuine accounts are flagged. Points are means over ten runs and bars are 95\% $t$ intervals. The dashed line marks the MLP, which uses no network.}
+\label{fig:pairs}
+\end{figure}
+
+\paragraph{Newer methods are not spared.}
+Four of the five methods from 2026 lose at least 14 points in both operations. In Honduras \emph{MPS}, \emph{ReMi} and \emph{Time} let between 62\% and 78\% escape, more than \emph{Multi} and more than the MLP. In the UAE \emph{MPS} holds up better than \emph{Multi} (24.3\%) and \emph{ReMi} worse (78.1\%). The exception is \emph{Null-V}. It rises by only 3.6 points in Honduras and by 12.1 in the
+UAE, but it starts from a weaker position, with 17.8\% escaping in Honduras before anyone hides. H6, a rise of at least 10 points in both operations, is thus supported for four methods and not for \emph{Null-V}. A method that relies on time has an additional weakness, because operators choose when they retweet: if cover retweets follow a genuine one within ten
+minutes, 90.9\% and 84.7\% escape \emph{Time} (the variant \emph{Time-H} in Table~\ref{tab:sotafull}).
+
+\paragraph{Why it works.}
+Table~\ref{tab:pairneigh} shows the mechanism that the worked example illustrated. Before hiding, an operation account has about 50 neighbours from the operation and about one genuine neighbour in the co-retweet network. After hiding it has 75 genuine neighbours in Honduras and 251 in the UAE. It also keeps about as many neighbours from the operation as before, or gains some. It stops standing out because its links to the operation are diluted, and not because they become fewer.
+
+\input{tab_pair_neigh}
+
+\paragraph{How much effort is needed.}
+Figure~\ref{fig:budget} varies the budget. One cover retweet for every two original ones already lets 26.2\% and 26.6\% escape \emph{Multi} under \emph{shadow}. With $c=2$ an account adds 113 cover retweets on average in Honduras and 178 in the UAE, over a period of about four months in each case. Reducing activity instead does not help. Accounts that give up half of their payload and
+add nothing are found about as reliably as before, and the abandoned half is lost to the operation (row ``drop half'' in Table~\ref{tab:full}). What protects an account here is what else it retweets, and not how little it does.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/budget.pdf}
-\caption{Escaped payload against the hiding budget, 5\% false positives in the changed networks. Points are means over ten runs and bars are 95\% $t$ intervals.}
+\caption{Escaped payload against the hiding budget for four strategies. Points are means over ten runs and bars are 95\% $t$ intervals; 5\% of genuine accounts are flagged.}
 \label{fig:budget}
 \end{figure}
 
-\input{tab_effects}
+\paragraph{Which strategy, how much knowledge, how many participants.}
+In the UAE the strategy hardly matters: all four give between 58\% and 68\% at $c=2$. In Honduras \emph{mid} is the least effective at budgets of 1 and 2, and its effect does not grow beyond $c=0.5$. Suitable tweets are scarce there, and accounts obtain 9.8\% fewer cover retweets than planned at $c=2$, too few to explain the whole difference. Table~\ref{tab:pairneigh} suggests a further
+reason that we did not test separately: accounts that pick from the same small set of tweets become linked to each other, and their neighbours from the operation rise to 117. Knowing the detector helps in the UAE only. \emph{Target} gives 67.7\% there against 63.9\% for \emph{shadow}, but 22.0\% against 38.4\% in Honduras. Copying the accounts that a detector trusts most is thus not always the strongest choice. Finally, hiding
+pays even when few take part. If a random quarter of the accounts hides, 16.2\% and 13.7\% of the whole payload escapes.
 
-The cost to the operation is moderate. With one extra retweet for every two original ones, 26.2\% and 26.6\% already escape. With $c=2$, an account
-adds on average 113 retweets in Honduras and 178 in the UAE over the period of the data. Reducing activity does not help: accounts that give up half of their payload are found about as reliably as before, and the
-lost half is not recovered. What protects an account here is what else it retweets, and not how little it does.
+\subsection{Without and with a budget that follows activity: why content and accounts differ}
+\label{sec:exp-count}
 
-Hiding also pays when only some take part. If a quarter of the accounts hide, 16.2\% and 13.7\% of the whole payload escapes. The choice of content matters
-less than one might expect in the UAE, where all four strategies give between 58\% and 68\% at $c=2$. In Honduras \emph{mid} is the least effective: escaped payload does not grow beyond
-$c=0.5$. The strategy also cannot be carried out in full there: suitable tweets are scarce, and accounts obtain 9.8\% fewer extra retweets
-than planned at $c=2$. This shortfall is too small to explain the whole difference. A further possible reason is that hiding accounts pick the same tweets and become linked to each other. Under \emph{mid} with $c=2$, their mean number of operation neighbours in the co-retweet network rises from 51 to 117, against 75 under
-\emph{shadow}. We did not test this explanation separately. Knowing the detector helps the operator in the UAE only: \emph{target} gives 67.7\% there against 63.9\% for \emph{shadow}, but 22.0\% against 38.4\% in Honduras. Copying the accounts
-that a detector trusts most is thus not always the strongest attack.
+Under hiding, \emph{Multi} misses 22.4\% of the accounts in Honduras and 26.7\% in the UAE. The escaped payload is 38.4\% and 63.9\%, that is, 16.0 and 37.2 points higher. This supports H2 (a gap of at least 5 points). A report that three quarters of the accounts were found would be correct, and would leave out that most of the UAE payload is still in circulation.
 
-\subsection{Counting accounts hides part of the loss}
-\label{sec:accounts}
+By Eq.~(\ref{eq:gap}), the gap means that busy accounts are missed more often. There are two possible reasons. Busy accounts may be harder to detect as such, or they may be better hidden because their budget grows with their payload. To separate the two, we give every account the same number of cover retweets, $\lceil 2\bar n\rceil$, so that the
+total effort stays about the same and only its distribution changes.
 
-Under \emph{shadow} with $c=2$, \emph{Multi} misses 22.4\% of the accounts with payload in Honduras and 26.7\% in the UAE. The escaped payload is
-16.0 and 37.2 points higher. H2 is supported: a report that three quarters of the accounts were found would leave out that most of the UAE payload is still in circulation.
+Without the link between budget and payload most of the gap disappears (Fig.~\ref{fig:accounts}). It shrinks to 2.3 points in Honduras, with an interval that includes zero [$-1.4$, 5.9], and to 4.3 points in the UAE [2.4, 6.1]. The second reason therefore explains most of it: an account that pushes more also adds more cover and becomes hardest to find
+where it matters most. The two operations get there differently. In Honduras more accounts are missed under the equal budget (35.5\%) while the escaped payload hardly moves (37.7\%). In the UAE the escaped payload falls to 38.0\%.
 
-The gap could mean that active accounts are harder to detect as such. The equal-budget variant suggests otherwise. When every account
-receives the same number of extra retweets, the gap shrinks to 2.3 points in Honduras, with an interval that includes zero, and 4.3 in the UAE (Fig.~\ref{fig:accounts}). The two operations get there differently: in Honduras more accounts are missed (35.5\%) and the escaped payload hardly moves, in the UAE the escaped payload falls. Most of the gap therefore arises because the budget follows the payload. An account that
-pushes more also adds more cover, and becomes harder to find just where it matters most. Whether real operators would hide in proportion to activity is an assumption. It seems plausible to us when each account mixes in cover
-at a fixed rate, but we have no data on it. The distribution of the budget changes the total in the UAE, from 63.9\% to 38.0\%, and hardly in Honduras (38.4\% and 37.7\%).
+Whether real operators would hide in proportion to activity is an assumption. It seems plausible to us when each account mixes in cover at a fixed rate, but we have no data on it. The practical point does not depend on it: the share of accounts found says little about the content stopped unless one knows how hiding is distributed.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/accounts.pdf}
-\caption{Share of accounts missed and escaped payload under \emph{shadow} with $c=2$, when the budget of an account follows its payload and when it is equal for all accounts. Means over ten runs, 5\% false positives in the changed networks.}
+\caption{Share of accounts missed and escaped payload under \emph{shadow} with $c=2$, when the budget of an account follows its payload and when it is equal for all accounts. Means over ten runs; 5\% of genuine accounts are flagged.}
 \label{fig:accounts}
 \end{figure}
 
-\subsection{Training on hiding accounts helps, within limits}
-\label{sec:defence}
+\subsection{Without and with training on hiding accounts: can detectors be prepared}
+\label{sec:exp-training}
 
-\emph{Aug} holds the escaped payload under \emph{shadow} with $c=2$ to 15.6\% and 1.4\%. This is 65\% and 98\% of the rise removed. Under the strongest budget, $c=4$, which was not used in training, it is
-11.9\% and 2.6\%, against 43.1\% and 72.0\% for \emph{Multi}.
+\paragraph{Main result.}
+Training on simulated hiding helps each of the three models to which we applied it (Table~\ref{tab:pairtraining}). For \emph{Multi} it lowers the escaped payload under hiding from 38.4\% to 15.6\% in Honduras and from 63.9\% to 1.4\% in the UAE, which removes 65\% and 98\% of the rise. For \emph{MPS} and \emph{ReMi} it removes between 54\% and 94\%, which supports H8 (at least
+half). The benefit is thus not tied to our model. It does depend on it: \emph{ReMi+} still lets 36.2\% escape in the UAE.
 
-In the main analysis the defence does not depend on having seen the strategy (Table~\ref{tab:unseen}). Without \emph{shadow} in training, 17.9\% and 1.5\% escape under \emph{shadow}; this still removes
-58\% and 98\% of the rise, so H3 is supported in the main analysis. For Honduras the margin is small: the interval of what remains, 10.0 to 19.1 points of 35.0, extends beyond half. Under \emph{target}, which no version saw, \emph{Aug} lets 11.5\% and 2.7\% escape against 22.0\% and 67.7\% for \emph{Multi}. All these strategies add retweets of
-genuine content, however. The result shows transfer between ways of choosing content and not to other kinds of behaviour.
+\input{tab_pair_training}
 
-\input{tab_unseen}
+\paragraph{The price when nobody hides.}
+In Honduras 7.9\% escapes \emph{Aug} when nobody hides, instead of 3.4\%. The interval of the difference includes zero [$-0.7$, 9.6], and most of it comes from two of the ten runs, in which 19.4\% and 25.8\% escape. In the UAE there is no such price.
 
-\emph{Adv} also helps, but less: 28.7\% and 44.1\% escape under \emph{shadow} with $c=2$. The difference to \emph{Aug} is 13.1 points in Honduras and 42.6 in the UAE, in the same direction in
-all ten runs (H4). This comparison needs care, because the two defences learn from different examples. \emph{Adv} sees changed ties, \emph{Aug} sees
-changed behaviour, and the test is changed behaviour. When ties are added directly, the picture depends on the operation: in the UAE \emph{Adv} lets 0.0\%
-escape and \emph{Aug} 0.7\%, whereas in Honduras \emph{Aug} remains better (21.2\% against 31.5\%). The defences also differ in other ways, and \emph{Adv} is only a part of the published method.
-We conclude that training on behaviour is a strong option and not that training on ties is inferior in general.
+\paragraph{Seen and unseen strategies.}
+A defence that works only against the strategy it was trained on would be of little use. Without \emph{shadow} in training, 17.9\% and 1.5\% escape under \emph{shadow}, close to the 15.6\% and 1.4\% with it (Table~\ref{tab:unseen}). This still removes 58\% and 98\% of the rise and supports H3 (at least half), though with a small margin in Honduras: the interval of what remains, 10.0
+to 19.1 points of 35.0, extends beyond half. Under \emph{target}, which no version saw, \emph{Aug} lets 11.5\% and 2.7\% escape against 22.0\% and 67.7\% for \emph{Multi}, and under a budget of $c=4$, larger than any in training, 11.9\% and 2.6\% against 43.1\% and 72.0\%. All these strategies add retweets of genuine content, however. The result shows transfer
+between ways of choosing content and not to other kinds of behaviour.
 
-Three limits of \emph{Aug} matter in use. First, it has a price in Honduras when nobody hides: 7.9\% of the payload escapes instead of 3.4\%. The interval of this difference includes zero, and most of it comes from two of the ten runs, in which 19.4\% and
-25.8\% escape. Second, protection is
-weak at a strict threshold. At 1\% false positives, 29.4\% and 45.0\% escape under \emph{shadow} with $c=2$ (Table~\ref{tab:strict}). This is
-still about half of what \emph{Multi} lets through. Third, in Honduras its advantage in escaped payload largely disappears if the threshold is not reset (10.1\% against 12.0\% for
-\emph{Multi}). What remains is that it flags fewer genuine accounts, as shown next.
+\paragraph{Training on behaviour or on links.}
+\emph{Adv} is trained as well, but on added links instead of changed behaviour. It lets 28.7\% and 44.1\% escape, less than \emph{Multi} and more than \emph{Aug}. The difference between \emph{Aug} and \emph{Adv} is $-13.1$ points [$-18.9$, $-7.3$] in Honduras and $-42.6$ [$-46.8$, $-38.5$] in the UAE (H4, for which we had predicted no direction). This comparison needs care, because the test
+is changed behaviour and thus resembles what \emph{Aug} was trained on. When links are added directly, the order is reversed in the UAE, where 0.0\% escapes \emph{Adv} and 0.7\% escapes \emph{Aug}, but not in Honduras (31.5\% and 21.2\%). \emph{Adv} is also only one part of the published method. We conclude that training on behaviour is a strong option and not that training on
+links is inferior in general.
 
-\input{tab_strict}
+\paragraph{Comparison with the best published method.}
+In the main analysis \emph{Aug} lets less escape than each of the six published methods, counting \emph{Adv}, and H7 is supported. The best of them is \emph{Null-V} in both operations. The difference is $-5.8$ points [$-10.8$, $-0.7$] in Honduras, where the interval comes close to zero, and $-12.9$ [$-14.5$, $-11.3$] in the UAE. As the next section shows, this ranking does not hold under
+every threshold. In the UAE \emph{MPS+} is level with \emph{Aug} (1.5\% and 1.4\%), while \emph{ReMi+} lets 36.2\% escape. The benefit of simulated hiding thus carries over to other models, but not equally to each.
 
-\subsection{How the results depend on the threshold}
-\label{sec:genuine}
+\subsection{Without and with a reset threshold: who bears the damage}
+\label{sec:exp-threshold}
 
-The main analysis keeps false positives constant. If the platform instead keeps the threshold set before the accounts hid, the operations differ sharply (Table~\ref{tab:genuine}). In
-the UAE little changes: \emph{Multi} flags 6.2\% of genuine accounts under \emph{shadow} with $c=2$, and 58.5\% of the payload escapes. In Honduras only 12.0\% escapes, but 38.7\% of genuine accounts are
-flagged, against 5.3\% without hiding. Extra retweets link genuine accounts to the operation, and their scores rise as well. The operation makes up half of the Honduras sample and 6\% of the UAE sample, which may explain the difference. On a
-real platform the share is far smaller, so the UAE case may be more typical, but two operations cannot settle this. \emph{Aug} limits this side effect: it flags 13.4\% of genuine accounts, against 30.0\% for \emph{Adv}, at a similar escaped payload.
+So far the share of genuine accounts flagged was held at 5\%. Table~\ref{tab:pairthreshold} compares this with a platform that keeps the threshold it had set before the accounts hid.
 
-\input{tab_genuine}
+\input{tab_pair_threshold}
 
-Table~\ref{tab:thresholds} repeats the tests under all four thresholds. For the UAE, H1, H2, H4 and H5 lead to the same conclusion everywhere. For Honduras H1, H4 and H5 do not. With the fixed 5\% threshold
-the rise is 8.6 points, below the 15 required by H1, the advantage of \emph{Aug} over \emph{Adv} disappears, and direct ties let far more escape than actions do, because they leave genuine accounts unaffected. H5 names no direction, so it would count as supported at both fixed
-thresholds, but with opposite signs in the two operations. H3 is the least stable: training without \emph{shadow} removes less than half of the rise in Honduras at both fixed thresholds and in the UAE at both 1\% thresholds. Among H1 to H5, only H2 meets its criterion
-in both operations under every threshold. The conclusion that hiding works in Honduras therefore does not hold at the fixed 5\% threshold,
-and the conclusion that the defence transfers holds in both operations only at the reset 5\% threshold.
+\paragraph{The damage moves to genuine accounts in Honduras.}
+In the UAE little changes. Without resetting, \emph{Multi} flags 6.2\% of genuine accounts and 58.5\% of the payload escapes. In Honduras only 12.0\% escapes, which looks reassuring until one sees that 38.7\% of genuine accounts are now flagged, against 5.3\% before the operation hid. Cover retweets link genuine accounts to the operation, and their scores rise as well. Hiding thus does
+harm in either case. With a reset threshold the harm appears as content that escapes, and with a fixed one as genuine accounts that come under suspicion. The operation makes up half of the Honduras sample and 6\% of the UAE sample, which may explain the difference. On a real platform the share is far smaller, so the UAE case may be more typical, but two operations cannot settle this.
 
-\input{tab_thresholds}
+Training on hiding accounts reduces this side effect. In Honduras \emph{Aug} flags 13.4\% of genuine accounts with the fixed threshold, against 38.7\% for \emph{Multi} and 30.0\% for \emph{Adv}. Its advantage in escaped payload largely disappears there (10.1\%, against 12.0\% and 8.7\%).
 
-\subsection{Adding ties directly is not a safe substitute}
-\label{sec:edits}
+\paragraph{A stricter rate weakens the defence.}
+At 1\% of genuine accounts flagged, 29.4\% and 45.0\% escape \emph{Aug} under hiding, about half of what escapes \emph{Multi} but far from solved. In the UAE \emph{MPS+} does better at this rate (25.7\%).
 
-For \emph{Multi}, adding two ties per original retweet lets 33.2\% and 32.8\% escape. In the UAE this is about half of the 63.9\% under \emph{shadow}. In Honduras the difference is $-5.2$ points with an interval from
-$-10.8$ to 0.4, which neither shows a difference nor rules out one as large as our criterion of 10 points. H5 is therefore not supported. The budgets are not
-strictly comparable, since direct ties enter two networks in full while a retweet may create several ties or none. The ranking of
-defences also changes with the attack model in the UAE, as shown above. Tie editing is cheaper to run, but in our data it was not a reliable substitute for simulated behaviour.
+\paragraph{The ranking of methods depends on the threshold.}
+In Honduras \emph{Aug} has no clear advantage over the best published method under any of the other three thresholds. The differences are 1.4 points [$-7.6$, 10.4] against \emph{Adv} at the fixed 5\% threshold, 2.2 [$-3.4$, 7.7] against \emph{Null-V} at the reset 1\% threshold and 3.2 [$-2.9$, 9.3] against \emph{OTP-1} at the fixed 1\% threshold. In the UAE \emph{Aug}
+stays ahead at the fixed 5\% and the reset 1\% threshold, but at the fixed 1\% threshold \emph{Time} lets 30.1 points less escape [20.1, 40.1]. Comparisons at a fixed threshold need the second number in Table~\ref{tab:sotathr}. At the fixed 1\% threshold \emph{Time} flags 5.1\% of genuine accounts in the UAE, five times as many as intended, and when its false positives are held at 1\%, 78.3\% escapes it. In
+Honduras \emph{Adv} flags 30.0\% at the fixed 5\% threshold and \emph{OTP-1} 20.1\% at the fixed 1\% threshold, against 13.4\% and 2.7\% for \emph{Aug}. \emph{Null-V} in Honduras has no such cost and is level with \emph{Aug} at 1\%.
 
-\subsection{Detectors from 2026 are exposed as well}
-\label{sec:sota}
+\subsection{Without and with rebuilt networks: is adding links enough}
+\label{sec:exp-edits}
 
-On the original data none of the five lets less escape than \emph{Multi} in Honduras (3.4\%, Tables~\ref{tab:main} and~\ref{tab:sota}). \emph{MPS} and \emph{OTP-1} come close with 5.5\% and 5.2\%, less than the 7.9\% of \emph{Aug}; \emph{Time} and \emph{ReMi} let 8.3\% and 11.4\% escape. In the UAE all three graph models stay at or below 0.1\%. \emph{Null-V} is the weakest of the five on these data: 17.8\% escapes in Honduras and 2.2\% in the UAE.
+Studies of attacks on graphs add links directly, which is faster than simulating behaviour and rebuilding networks. To see whether this shortcut gives the same answer, we leave the records unchanged and add $\lceil c\,n_i\rceil$ one-way links from random genuine accounts to each operation account, in both the retweet and the co-retweet network. The links change what the detector sees
+around the operation account and leave the genuine account unaffected. The budgets are not strictly comparable, since added links enter two networks in full, while a cover retweet may create several links or none.
 
-Hiding changes this (Fig.~\ref{fig:sota}, Table~\ref{tab:sotaeffects}). Under \emph{shadow} with $c=2$, \emph{MPS}, \emph{ReMi}, \emph{OTP-1} and \emph{Time} let between 14.5 and 78.0 points more escape, and H6 is supported for these four. In Honduras \emph{MPS}, \emph{ReMi} and \emph{Time} let 62\% to 78\% escape, more than \emph{Multi} and more than the MLP,
-which ignores the networks. In the UAE \emph{MPS} holds up better than \emph{Multi} (24.3\% against 63.9\%) and \emph{ReMi} worse (78.1\%). \emph{Null-V} is the most stable. Its rise of 3.6 points in Honduras is below the criterion, so H6 is not supported for it, although it rises by 12.1 points in the UAE. A null model that discounts popular items and
-active accounts is thus a useful basis, once labels are added. Without labels, the two rules we implemented were not: \emph{Null-P} lets 26.1\% escape in Honduras before anyone hides and finds none of the payload in the UAE. A likely reason is that genuine accounts there also share more than the null model expects.
+In the UAE the shortcut understates the threat to \emph{Multi} by half: 32.8\% escapes with two links per original retweet, against 63.9\% with two cover retweets. In Honduras 33.2\% escapes, against 38.4\%. The difference of $-5.2$ points [$-10.8$, 0.4] neither shows a deviation nor rules out one of 10 points, our criterion, so H5 is not supported. Added links also miss the side effect
+described above. Because genuine accounts keep their neighbourhoods, a fixed threshold in Honduras flags 5.1\% of them, and not 38.7\%. And they can reverse the ranking of defences, as \emph{Adv} and \emph{Aug} showed in the UAE. In our data, then, adding links was not a reliable substitute for simulated behaviour.
 
-\input{tab_sota}
+\subsection{Which conclusions hold under every threshold}
+\label{sec:exp-summary}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/sota.pdf}
-\caption{Escaped payload without hiding and under \emph{shadow} with $c=2$, 5\% false positives in the changed networks. Points are means over ten runs and bars are 95\% $t$ intervals. The three detectors at the bottom were trained on hiding accounts.}
-\label{fig:sota}
-\end{figure}
+Table~\ref{tab:summary} collects the hypotheses. Three points stand out. First, the conclusion that content and accounts diverge (H2) meets its criterion in both operations under every threshold. Second, the evidence that hiding works (H1) is uniform for the UAE. For Honduras it fails at the fixed 5\% threshold, where the rise is 8.6 points, because the damage falls on genuine accounts instead. Third, the conclusions about
+defence are the least stable. Transfer to an unseen strategy (H3) and the advantage over the best published method (H7) hold in both operations only at the reset 5\% threshold. At either 1\% threshold training also removes less than half of the rise for one of the published methods (H8): \emph{ReMi+} removes 18\% in the UAE at both, and \emph{MPS+} 45\% in Honduras at the reset one. Tables~\ref{tab:thresholds} and~\ref{tab:sotathr} give the numbers.
 
-\input{tab_sota_effects}
-
-In the main analysis \emph{Aug} lets less escape than all six published methods, and H7 is supported. The best of them is \emph{Null-V} in both operations, with 21.4\% against 15.6\% in Honduras and 14.3\% against 1.4\% in the UAE. The interval in Honduras comes close to zero ($-10.8$ to $-0.7$).
-
-The other thresholds change this picture (Table~\ref{tab:sotathr}). In Honduras \emph{Aug} has no clear advantage over the best published method at any of them: the differences are 1.4 points [$-7.6$, 10.4] against \emph{Adv} at the fixed 5\% threshold, 2.2 [$-3.4$, 7.7] against \emph{Null-V} at the reset 1\% threshold, and 3.2 [$-2.9$, 9.3] against
-\emph{OTP-1} at the fixed 1\% threshold. In the UAE \emph{Aug} stays ahead at the fixed 5\% and the reset 1\% threshold, but at the fixed 1\% threshold \emph{Time} lets 30.1 points less escape [20.1, 40.1]. H7 therefore holds only at the reset 5\% threshold. Comparisons at a fixed threshold need the second number in the table. In Honduras \emph{Adv} flags 30.0\% of genuine
-accounts at the fixed 5\% threshold and \emph{OTP-1} 20.1\% at the fixed 1\% threshold, against 13.4\% and 2.7\% for \emph{Aug}. In the UAE \emph{Time} flags 5.1\% at the fixed 1\% threshold, five times as many as intended. When its false positives are held at 1\%, 78.3\% escapes it. \emph{Null-V} in Honduras has no such cost. At 1\% false positives it is level with \emph{Aug}.
-
-\input{tab_sota_thresholds}
-
-\emph{Time} also depends on the operation not hiding in time. If cover retweets follow a genuine one within ten minutes, 90.9\% and 84.7\% escape (\emph{Time-H}, Table~\ref{tab:sotafull}). The second stage of OTPCL makes matters worse: \emph{OTP-2} lets 64.0\% and 89.8\% escape. It assigns pseudo-labels on the network it is given, so that mistakes caused by hiding are
-probably passed on to the removal of ties.
-
-Training on hiding accounts is not tied to our model. It removes 68\% and 94\% of the rise of \emph{MPS} and 75\% and 54\% of that of \emph{ReMi}, so H8 is supported in the main analysis. For \emph{ReMi} in the UAE this is close to the limit, and 36.2\% still escapes. In Honduras both remain behind \emph{Aug}, by 11.0 and 8.2 points. In the UAE \emph{MPS+}
-is level with \emph{Aug} (1.5\% and 1.4\%), and at 1\% false positives it is better, with 25.7\% against 45.0\%. H8 also holds at the fixed 5\% threshold. At 1\% it does not: \emph{ReMi+} removes only 18\% of the rise in the UAE at both kinds of threshold, and \emph{MPS+} 45\% in Honduras at the reset one. Training on hiding accounts thus helped each model to which we applied it, but how much depended on the model, the operation and the threshold.
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Hypotheses under the four thresholds. ``Yes'' means that the criterion is met in both operations; otherwise the operation in which it is met is named. The first column of results is the main analysis. H4 predicted no direction.}
+\label{tab:summary}
+\begin{tabular}{@{}p{5.2cm}p{1.6cm}p{1.75cm}p{1.6cm}p{1.75cm}@{}}
+\toprule
+Hypothesis & reset, 5\% & fixed, 5\% & reset, 1\% & fixed, 1\% \\
+\midrule
+H1 hiding raises the escaped payload of \emph{Multi} by $\ge15$ points & yes & UAE & yes & yes \\
+\addlinespace
+H2 it exceeds the share of accounts missed by $\ge5$ points & yes & yes & yes & yes \\
+\addlinespace
+H3 training without \emph{shadow} removes at least half of the rise & yes & UAE & Honduras & no \\
+\addlinespace
+H4 \emph{Aug} against \emph{Adv} & Aug better & Aug better in UAE & Aug better & Aug better in UAE \\
+\addlinespace
+H5 added links differ from cover retweets by $\ge10$ points & UAE & yes, opposite signs & UAE & yes, opposite signs \\
+\addlinespace
+H6 published methods lose $\ge10$ points & 4 of 5 & 3 of 5 & 4 of 5 & 4 of 5 \\
+\addlinespace
+H7 \emph{Aug} better than the best published method & yes & UAE & UAE & no \\
+\addlinespace
+H8 training removes at least half of the rise of \emph{MPS} / \emph{ReMi} & yes / yes & yes / yes & UAE / Honduras & yes / Honduras \\
+\botrule
+\end{tabular}
+\end{table}
 
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What the results mean for detection.}
-The detector on five networks performed very well on the recorded data of both operations. That performance depends on accounts that did
-not try to avoid them, or not in this way. With false positives held at 5\%, between half an extra retweet and two per original one are enough to let a quarter to two thirds of the payload through under \emph{shadow}.
-Newer methods did not solve this: for four of the five detectors from 2026 the escaped payload rose by at least 14 points in both operations. High accuracy on past operations is thus weak evidence for performance against an operator who knows the method. This agrees with the findings of \citet{tian2026coevolving} for agents that adapt the style and timing of their posts, and extends them to the
-choice of shared content and to the networks built from it.
+\paragraph{Good results on past operations are weak evidence.}
+The detector on five networks performed very well on the recorded data of both operations. That performance depends on accounts that, as far as we know, did not add cover retweets to avoid it. With false positives held at 5\%, between half a cover retweet and two per original one, copied from genuine accounts (\emph{shadow}), were enough to let a quarter to two thirds of the payload through, and four of five newer methods were no exception. This agrees with
+\citet{tian2026coevolving}, who find it for agents that adapt the style and timing of their posts, and extends their finding to the choice of shared content and to the networks built from it.
 
-\paragraph{What to report.}
-We suggest three additions to evaluations of detectors for information operations. The escaped payload should accompany recall, because the two can differ by more than
-30 points and the difference favours the operator. Hiding should be simulated in the records from which networks are built. False positives should be
-held constant under attack or reported, because the choice changed several of our conclusions. All three need tweet-level data with item identifiers and no new annotation.
+\paragraph{What evaluations should report.}
+We suggest three additions. The escaped payload should accompany recall, because for our reference detector the two differed by up to 37 points, in favour of the operator, when cover followed activity. Hiding should be simulated in the records from which networks are built. And the share of genuine accounts flagged should be held constant under attack or be reported, because the choice changed several of our conclusions. All three need tweet-level data with
+item identifiers and no new annotation.
 
-\paragraph{What to do.}
-Training on simulated hiding is simple: it uses the same model and data and needs only a few changed copies. It gave a large benefit at a constant 5\% false-positive rate, for our detector and for two published ones, so it may be added to other detectors that are trained. A null model combined with known accounts was the most stable method without such training and may be a
-good partner for it; we did not test the combination. A rate of 5\% is far too high for
-automatic suspension on a platform with millions of accounts. At this rate a flag can at most select accounts for closer
-inspection, or for measures that are easily reversed. At the stricter rate the escaped payload was still about half of that without defence in both operations.
-Signals that cover retweets do not change, such as text, are natural candidates for closing the gap; we did not test them. Time-aware linking is a weaker candidate, because an operation can also choose when it retweets: \emph{Time} let 85\% to 91\% escape when it did.
+\paragraph{What platforms can do.}
+Training on simulated hiding is simple. It uses the same model and data and needs only a few changed copies. At a constant 5\% rate it gave a large benefit for three models, so it may be worth adding to other detectors that are trained. At this rate a null model combined with known accounts was the most stable method without such training, though not at 1\%, where it let 77\% escape in the UAE. It may be a good partner, but we did not test the combination. A rate of 5\% is far too high for automatic suspension on a
+platform with millions of accounts. At this rate a flag can at most select accounts for closer inspection, or for measures that are easily reversed. At the stricter rate of 1\% about half of what escapes without defence still escaped with it. Signals that cover retweets do not change, such as text, are natural candidates for closing this gap; we did not test them.
 
 \paragraph{Influence and dissemination.}
-The escaped payload counts retweets issued by accounts and not the people they reach. The share of tweets pushed by the operation that keep at least one unflagged operation account as amplifier gives another view. Under
-\emph{shadow} with $c=2$ and \emph{Multi} it is 90.6\% in Honduras and 49.3\% in the UAE, against 16.5\% and 0.2\% without hiding. In Honduras, then, removing the flagged accounts would leave nearly every pushed
+The escaped payload counts retweets and not the people they reach. The share of pushed tweets that keep at least one unflagged operation account as amplifier gives another view. Under hiding and with \emph{Multi} it is 90.6\% in Honduras and 49.3\% in the UAE, against 16.5\% and 0.2\% without hiding. In Honduras, then, removing the flagged accounts would leave nearly every pushed
 tweet with some support. How much audience is lost in between depends on followers and on the ranking of content by the platform, which the data do not record.
 
 \subsection{Limitations}
 \label{sec:limits}
 
-The study covers two operations on one platform, both from the past, and genuine accounts selected by topic. The main threshold was chosen after a pilot on the same operations, and the results for Honduras depend on it. The class balance in Honduras is far from that of a platform.
+\paragraph{Scope.}
+The study covers two operations on one platform, both from the past, and genuine accounts selected by topic. The class balance in Honduras is far from that of a platform. The main threshold was chosen after a pilot on the same operations, and the results for Honduras depend on it. All hypotheses were fixed after this pilot, so they need confirmation on other operations.
 
-Hiding is simulated. We do not know which strategy a real operator would choose, and we assume that genuine users do not react to being retweeted. We also ignore that
+\paragraph{Simulated hiding.}
+We do not know which strategy a real operator would choose, and we assume that genuine users do not react to being retweeted. We also ignore that
 cover retweets may themselves spread content, dilute the message, or cost followers. The budget is counted in retweets, not in money or in the risk of being caught by limits on activity. The detectors see
-no activity counts for the reason given in Section~\ref{sec:data}. A platform that does see them might notice accounts whose activity suddenly triples, so our figures may
-overstate the threat to such a system.
+no activity counts, for the reason given in Section~\ref{sec:data}. A platform that does see them might notice accounts whose activity suddenly triples, so our figures may
+overstate the threat to such a system. The payload includes all retweets of the operation accounts, among them some that may have had no part in the campaign.
 
+\paragraph{Networks and detectors.}
 The five networks ignore time; only \emph{Time} uses it. With short time windows, which are common in practice and shape the result~\citep{panayiotou2026setting}, late cover
-retweets might create fewer links. The detectors use no text, so recent methods that need it are not covered. The payload includes all retweets of the operation accounts, among them some that may have had no part in the campaign.
+retweets might create fewer links. The detectors use no text, so recent methods that need it are not covered. Detectors are not retrained after the accounts hide, and known operation accounts do not change their behaviour. A platform that finds and labels some hiding
+accounts would do better, which is what \emph{Aug} imitates. Conversely, an operator who studied the defended detector might do better than \emph{target}, which attacks the undefended one.
 
-Detectors are not retrained after the accounts hide, and known operation accounts do not change their behaviour. A platform that finds and labels some hiding
-accounts would do better, which is what \emph{Aug} imitates. Conversely, an operator who studied the defended detector might do better than \emph{target}, which attacks the undefended one. \emph{Adv} is our reimplementation
-of one component and should not be taken as a test of the full published system.
-
-The detectors from 2026 are our reimplementations as well, and the authors might obtain better results. The three graph models were designed to use text as well; here they see five profile attributes, which may understate them. OTPCL had to be completed with settings of our own. Our version of the null model covers two of eight scoring rules and has fewer shuffles and null samples than the paper, coarser classes of activity and no link indicator, as links are not in our tables.
-In \emph{Time} we drop items used by more than 100 accounts, a limit the paper does not state, and search seven rates of decay where the paper describes a fine grid. The published methods were built for other data, three of them for finding automated accounts, and the settings were tuned on three pilot seeds only. The comparison was planned after the
-results of our own detectors were known, and the best rival is partly our own construction. Finally, all hypotheses were fixed after a pilot on the same two operations, so they need confirmation on others.
+\paragraph{Published methods.}
+The detectors from 2026 are our reimplementations, and the authors might obtain better results. The three graph models were designed to use text as well; here they see five profile attributes, which may understate them. OTPCL had to be completed with settings of our own, \emph{Time} and the null model deviate from the papers in the ways listed in Appendix~\ref{app:methods}, and \emph{Adv} is one component and not a test of the full published system.
+The published methods were built for other data, three of them for finding automated accounts, and their settings were tuned on three pilot seeds only. The comparison was planned after the
+results of our own detectors were known, and the best rival is partly our own construction.
 
 \section{Conclusion}
+\label{sec:conclusion}
 
-Accounts of an information operation can hide from network-based detection by retweeting what genuine users retweet. In the two operations studied, with false positives held at 5\%, two extra
-retweets per original one raised the share of content that escapes a detector on five networks from 3.4\% and 0.1\% to 38\% and 64\%. The share of accounts missed understates this,
-mostly because accounts that push more also hide more. Of the first five hypotheses, only the one that content and accounts diverge met its criterion in both operations under every threshold. Five detectors from 2026 were affected too, four of them strongly. Training on simulated hiding recovers much of the loss at this rate, for our detector and for two of the recent ones, and less at 1\%. At this rate our detector let less escape than every published method as configured here, but this did not hold under all thresholds. When
-the threshold is not adjusted, part of the damage in Honduras falls on genuine accounts instead. Editing ties directly understated the threat in the UAE. We conclude that detectors meant to limit the spread of operations should be tested on accounts that
-act, and judged by the content that remains and by the genuine accounts they flag. Confirmation on further operations is the next step.
+Networks of shared content expose information operations because their accounts repeat each other. We asked what remains of this advantage when the accounts also share what everybody else shares. In the two operations studied, with 5\% of genuine accounts flagged, two cover
+retweets per original one raised the share of content that escapes a detector on five networks from 3.4\% and 0.1\% to 38\% and 64\%. The share of accounts missed understates this, mostly because accounts that push more also hide more. Five detectors from 2026 were affected too, four of them strongly.
+
+Training on simulated hiding recovers much of the loss at this rate, for our detector and for two of the recent ones, and less when only 1\% of genuine accounts may be flagged. At the 5\% rate our detector let less escape than every published method as configured here, but this did not hold under all thresholds. When
+the threshold is not adjusted, part of the damage in Honduras falls on genuine accounts instead. Of the first five hypotheses, only the one that content and accounts diverge met its criterion in both operations under every threshold.
+
+Detectors meant to limit the spread of operations should therefore be tested on accounts that act, and judged by the content that remains and by the genuine accounts they flag. Confirmation on further operations is the next step.
 
 \section*{Statements and Declarations}
 
@@ -515,16 +672,66 @@ The code of the experiments and the design documents are in the folder \texttt{p
 Quang-Vinh Dang: conceptualization, methodology, software, formal analysis, investigation, validation, visualization, writing.
 
 \begin{appendices}
-\section{Results for all hiding strategies and budgets}
+\section{Reimplemented methods}
+\label{app:methods}
+
+All methods from 2026 and \emph{Adv} are our reimplementations from the formulas in the papers. We did not use code of the authors, and results may differ from theirs.
+
+\paragraph{Adv.}
+We reimplement one component of BotVA~\citep{zhang2026botva}, its adversarial graph learning, on top of \emph{Multi}. A small network, the generator, proposes links between operation and genuine accounts in the training set, for the retweet and the co-retweet network. It learns to raise the loss of the detector, while the detector learns to keep its loss low on both the original and the changed networks. We follow the
+paper where it gives details. It does not report the number $k$ of added links per account. We chose $k=128$ from 8, 32 and 128 by the lowest escaped payload on the pilot seeds, averaged over the hiding strategies, which favours \emph{Adv}. This is the largest value tried, and in the UAE larger was still better, so a wider search might improve \emph{Adv}. Where fewer than 256 genuine accounts are two steps away, we fill the candidates with random genuine accounts,
+which the paper does not do. We do not reproduce BotVA's feature augmentation, text features or attention network, so results for \emph{Adv} are not results for BotVA.
+
+\paragraph{MPS and ReMi.}
+\emph{MPS} passes messages over triangles in each of the five networks, with attention across networks. For \emph{ReMi} at most 15 links per account and network are drawn in each training epoch to limit memory; all links are used for scoring. It uses the settings of its paper (width 256, dropout 0.3, learning rate 0.001, AdamW) and is validated every ten epochs.
+
+\paragraph{OTP-1 and OTP-2.}
+\emph{OTP-1} is the first stage of OTPCL~\citep{xu2026otpcl}, \emph{Multi} with an additional contrastive loss. The full method, \emph{OTP-2}, adds pseudo-labels and the removal of links. It lost more under hiding in the pilot and is reported separately (Table~\ref{tab:sotaeffects}): 64.0\% and 89.8\% escape it under \emph{shadow} with $c=2$. It assigns pseudo-labels on the network it is given, so mistakes caused by hiding are
+probably passed on to the removal of links. The paper does not state the learning rate, layer width, temperature or loss weights, so these are our choices.
+
+\paragraph{Time and Time-H.}
+Following \citet{iannucci2026detecting}, accounts are linked when they use the same tweet, account, hashtag, mention or reply target, with weights that decay with the time between the uses, and groups are found in the five layers together. The rate of decay is chosen for each layer by modularity on the original data. The paper returns groups and no score for single accounts. We score an account by the share of known operation accounts in its
+group. We drop items used by more than 100 accounts, a limit the paper does not state, and search seven rates of decay where the paper describes a fine grid. As the method depends on posting times, a cover retweet is dated 0 to 24 hours after the first genuine retweet of the same tweet. In \emph{Time-H} the operation hides in time as well and retweets within ten minutes of a genuine account.
+
+\paragraph{Null-V and Null-P.}
+The null model of \citet{silva2026null}, a preprint, compares similarity in retweeted tweets and in hashtags with what the activity of the accounts and the popularity of the items would produce by chance. The paper compares eight ways of turning this evidence into a score, none of which uses labels. We implemented two, the product rule that does best in the paper and a rule that counts links. Both performed poorly on our data. The better one, the product
+rule, is reported as \emph{Null-P}: 26.1\% escapes it in Honduras before anyone hides, and in the UAE it finds none of the payload. A likely reason is that genuine accounts there also share more than the null model expects. \emph{Null-V} is our addition: it weighs the evidence that links an account to known operation accounts against the evidence that links it to known genuine ones. Our version has fewer shuffles and null samples than the paper, coarser classes of activity and no link
+indicator, as links are not in our tables.
+
+\section{History of the design}
+\label{app:history}
+
+\paragraph{Pilot.}
+A pilot with three random seeds used a fixed threshold. Its main rule for continuing was that hiding raises the escaped payload of the best network detector by at least 15 points in both operations. This failed in Honduras, where the largest rise from cover retweets was 13.1 points (\emph{shadow}, $c=0.5$). At $c=2$ the rise was only 6.4 points, while the genuine accounts flagged rose from 3.4\% to 42.1\%. A comparison at such different
+false-positive rates says little, so we made the reset threshold the main one, for which the rises at $c=2$ were 36.5 and 55.5 points. This decision was taken after seeing results on the same two operations. The equal budget and the strategy \emph{target} were also added after the pilot.
+
+\paragraph{H1 to H5.}
+We then wrote down five hypotheses before running the full experiment with ten new seeds. H1: under \emph{shadow} with $c=2$, the escaped payload of \emph{Multi} rises by at least 15 points. H2: it then exceeds the share of accounts missed by at least 5 points. H3: training without \emph{shadow} removes at least half of the rise under H1. H4 compares \emph{Aug} with \emph{Adv} without predicting a direction. H5: adding links directly changes
+the result of \emph{Multi} by at least 10 points compared with \emph{shadow}, with $c=2$ for both. For H1, H2 and H5 the 95\% interval must also exclude zero. After the hypotheses were fixed, a review of the code found two errors in \emph{Adv} that made its generator too weak. We corrected them, chose $k$ again by the same rule, and ran \emph{Adv} separately. No result of the full experiment had been examined at that point. The hypotheses were recorded in the
+project files and not registered with an external registry.
+
+\paragraph{H6 to H8.}
+The comparison with the detectors from 2026 was added after the outcome of H1 to H5 was known. Its seeds, strategies and measures are those of the full experiment, unchanged. Three hypotheses were written down before any of the five methods had been implemented or run on these data. H6: under \emph{shadow} with $c=2$, the escaped payload rises by at least 10 points, tested for each of the five methods. H7: \emph{Aug} then lets less escape than the best
+published method in each operation, where \emph{Adv} counts as a sixth method and the best is chosen by its mean on the same runs. H8: training on hiding accounts removes at least half of the rise of \emph{MPS} and of \emph{ReMi}. For H6 and H7 the interval must also exclude zero. \emph{OTP-2}, \emph{Null-P} and \emph{Time-H} are descriptive.
+
+Which variant of each method the hypotheses refer to was fixed later, on the pilot seeds and before the ten seeds were run. For \emph{MPS} and \emph{ReMi} we compared the settings of the papers with ours; for OTPCL, two settings of our own and its one-stage and two-stage forms; for the null model, its two rules, two limits on activity and our rule with labels. We added that rule after the original ones had been at chance on the original UAE data. We kept the choice
+with the lowest mean escaped payload over the original data and the pilot attacks in both operations, which favours the rivals. A review of the code led to corrections before the full runs, among them the dates of cover retweets and the handling of accounts without evidence in \emph{Time} and \emph{Null-V}. These corrections were not blind, since a few attacks had been scored on pilot seeds.
+
+\section{Complete results}
 \label{app:full}
 
-Table~\ref{tab:full} extends Table~\ref{tab:main} to all budgets.
+Tables~\ref{tab:full} and~\ref{tab:sotafull} give the escaped payload for all strategies and budgets. In them the number after a strategy is the budget $c$. \emph{Shadow 2, equal} gives every account the same budget; with \emph{25\%} and \emph{50\%} only that share of the operation accounts hides. In \emph{drop half} an account adds nothing and gives up a random half of its payload. \emph{Ties} are links added directly; in Honduras a few accounts would need more genuine partners than
+exist, so 7\% of these links are missing at $c=2$. Table~\ref{tab:unseen} compares sets of training strategies, Tables~\ref{tab:strict} and~\ref{tab:genuine} other thresholds, and Tables~\ref{tab:effects} to~\ref{tab:sotathr} the differences behind the hypotheses.
 
 \input{tab_full}
-
-Table~\ref{tab:sotafull} gives the same for the detectors from 2026.
-
 \input{tab_sota_full}
+\input{tab_unseen}
+\input{tab_strict}
+\input{tab_genuine}
+\input{tab_effects}
+\input{tab_thresholds}
+\input{tab_sota_effects}
+\input{tab_sota_thresholds}
 \end{appendices}
 
 \begin{thebibliography}{99}
@@ -535,6 +742,9 @@ Abdulla, A.A., Ali, H.M., Daneshfar, F., Oussalah, M., 2026. When does cascade f
 \bibitem[Ariyarathne et al.(2026)]{ariyarathne2026behavior}
 Ariyarathne, I., Ariyarathne, G., Flammini, A., Menczer, F., Nwala, A., 2026. Behavior change as a signal for identifying social media manipulation. In: Proceedings of the 18th ACM Web Science Conference (WebSci '26). ACM, pp. 349-358. doi:10.1145/3795766.3799748
 
+\bibitem[ASPI(2020)]{aspi2020honduras}
+ASPI, 2020. Understanding global disinformation and information operations: Honduras. Australian Strategic Policy Institute. \url{https://infoops.aspi.org.au/country/honduras/}
+
 \bibitem[Cima et al.(2024)]{cima2024coordinated}
 Cima, L., Mannocci, L., Avvenuti, M., Tesconi, M., Cresci, S., 2024. Coordinated behavior in information operations on Twitter. IEEE Access 12, 61568-61585. doi:10.1109/ACCESS.2024.3393482
 
@@ -543,6 +753,12 @@ Cima, L., Mannocci, L., Avvenuti, M., Tesconi, M., Cresci, S., 2026. Twitter dat
 
 \bibitem[Cinelli et al.(2022)]{cinelli2022coordinated}
 Cinelli, M., Cresci, S., Quattrociocchi, W., Tesconi, M., Zola, P., 2022. Coordinated inauthentic behavior and information spreading on Twitter. Decis. Support Syst. 160, 113819. doi:10.1016/j.dss.2022.113819
+
+\bibitem[Cresci(2020)]{cresci2020decade}
+Cresci, S., 2020. A decade of social bot detection. Commun. ACM 63(10), 72-83. doi:10.1145/3409116
+
+\bibitem[Cryst and Garc\'ia-Camargo(2020)]{cryst2020viva}
+Cryst, E., Garc\'ia-Camargo, I., 2020. \#VivaJOH o \#FueraJOH: an analysis of Twitter's takedown of Honduran accounts. Stanford Internet Observatory. Stanford Digital Repository. doi:10.25740/vz964sv5963
 
 \bibitem[Dang and Nguyen(2026)]{dang2026camouflage}
 Dang, Q.-V., Nguyen, P.-L., 2026. The camouflage ratio: strategic tie formation and the limits of structural detection. Manuscript under review, Journal of Computational Social Science.
@@ -556,8 +772,14 @@ Dou, Y., Liu, Z., Sun, L., Deng, Y., Peng, H., Yu, P.S., 2020. Enhancing graph n
 \bibitem[Elmas et al.(2026)]{elmas2026israel}
 Elmas, T., Silva, F.N., Pote, M., Dey, P., Chang, K.-C., Ye, J., Luceri, L., Buntain, C., Ferrara, E., Flammini, A., Menczer, F., 2026. Israel-Hamas war on X: a case study of coordinated campaigns and information integrity. arXiv preprint arXiv:2604.10566.
 
+\bibitem[Giglietto et al.(2020)]{giglietto2020adapting}
+Giglietto, F., Terenzi, M., Marino, G., Righetti, N., Rossi, L., 2020. Adapting to mitigation efforts: evolving strategies of coordinated link sharing on Facebook. SSRN preprint 3775469. \url{https://papers.ssrn.com/abstract=3775469}
+
 \bibitem[Hamilton et al.(2017)]{hamilton2017inductive}
 Hamilton, W.L., Ying, R., Leskovec, J., 2017. Inductive representation learning on large graphs. In: Advances in Neural Information Processing Systems 30 (NeurIPS 2017). arXiv:1706.02216.
+
+\bibitem[Hooi et al.(2016)]{hooi2016fraudar}
+Hooi, B., Song, H.A., Beutel, A., Shah, N., Shin, K., Faloutsos, C., 2016. FRAUDAR: bounding graph fraud in the face of camouflage. In: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2016). ACM, pp. 895-904. doi:10.1145/2939672.2939747
 
 \bibitem[Iannucci et al.(2026a)]{iannucci2026statistical}
 Iannucci, L., Matakos, A., Kivel\"a, M., 2026a. Statistical detectability of coordination. arXiv preprint arXiv:2610.37970.
@@ -567,6 +789,9 @@ Iannucci, L., Muratore, E., Matakos, A., Kivel\"a, M., 2026b. Detecting coordina
 
 \bibitem[La Gatta et al.(2026)]{lagatta2026human}
 La Gatta, V., Subrahmanian, N., Wang, K., Birnbaum, L., Subrahmanian, V.S., 2026. Human, AI, and hybrid ensembles for detection of adaptive, RL-based social bots. arXiv preprint arXiv:2603.23796.
+
+\bibitem[Le et al.(2022)]{le2022socialbots}
+Le, T., Tran-Thanh, L., Lee, D., 2022. Socialbots on fire: modeling adversarial behaviors of socialbots via multi-agent hierarchical reinforcement learning. In: Proceedings of the ACM Web Conference 2022 (WWW '22). ACM, pp. 545-554. doi:10.1145/3485447.3512215
 
 \bibitem[Li et al.(2026a)]{li2026unmasking}
 Li, F., Zhang, H., Zhang, X., Wu, W., 2026a. Unmasking bots in higher dimensions: message passing over simplexes for bot detection. In: Proceedings of the ACM Web Conference 2026 (WWW '26). ACM, pp. 4713-4721. doi:10.1145/3774904.3792485

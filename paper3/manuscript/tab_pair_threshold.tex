@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Without and with resetting the threshold after the accounts hide: payload escaped / genuine test accounts flagged, in percent, means over ten runs. With hiding means \emph{shadow} 2.}
+\label{tab:pairthreshold}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & nobody hides & \multicolumn{4}{c}{accounts hide} \\
+\cmidrule(lr){3-6}
+Detector & fixed 5\% & fixed 5\% & reset 5\% & fixed 1\% & reset 1\% \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Honduras}}\\
+Multi & 3.4 / 5.3 & 12.0 / 38.7 & 38.4 / 5.2 & 29.7 / 9.8 & 58.8 / 1.6 \\
+Adv & 3.2 / 5.2 & 8.7 / 30.0 & 28.7 / 5.4 & 27.3 / 6.9 & 45.8 / 1.2 \\
+Aug & 7.9 / 5.3 & 10.1 / 13.4 & 15.6 / 4.9 & 26.1 / 2.7 & 29.4 / 1.4 \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{UAE}}\\
+Multi & 0.1 / 5.1 & 58.5 / 6.2 & 63.9 / 5.1 & 80.6 / 1.2 & 80.9 / 1.1 \\
+Adv & 0.1 / 5.0 & 38.7 / 6.3 & 44.1 / 5.1 & 76.1 / 1.1 & 76.3 / 1.1 \\
+Aug & 0.0 / 5.1 & 0.7 / 6.4 & 1.4 / 5.1 & 46.1 / 1.0 & 45.0 / 1.1 \\
+\botrule
+\end{tabular}
+\end{table}

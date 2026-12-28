@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Without and with training on hiding accounts: escaped payload in percent, means over ten runs, 5\% of genuine accounts flagged in the changed networks. The last column of each block is the share of the rise caused by hiding that training removes.}
+\label{tab:pairtraining}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{nobody hides} & \multicolumn{2}{c}{accounts hide (shadow 2)} & rise removed \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Detector & without & with & without & with & \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Honduras}}\\
+Multi & 3.4 & 7.9 & 38.4 & 15.6 & 65\% \\
+MPS & 5.5 & 11.1 & 71.2 & 26.7 & 68\% \\
+ReMi & 11.4 & 9.9 & 62.0 & 23.9 & 75\% \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{UAE}}\\
+Multi & 0.1 & 0.0 & 63.9 & 1.4 & 98\% \\
+MPS & 0.0 & 0.0 & 24.3 & 1.5 & 94\% \\
+ReMi & 0.1 & 0.0 & 78.1 & 36.2 & 54\% \\
+\botrule
+\end{tabular}
+\end{table}
