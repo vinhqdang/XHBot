@@ -1,7 +1,7 @@
 \documentclass[onecolumn,pdflatex,sn-basic,Numbered]{sn-jnl}
 %DIF LATEXDIFF DIFFERENCE FILE
 %DIF DEL ../jcss.tex   Mon Dec 28 11:48:46 2026
-%DIF ADD jcss_r1.tex   Mon Dec 28 12:29:09 2026
+%DIF ADD jcss_r1.tex   Mon Dec 28 13:31:00 2026
 
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -2076,7 +2076,7 @@ tie ends for shared URLs and hashtags, and $29.1\%$ and $35.2\%$ of the alters o
 hashtag). These }\DIFdelend \DIFaddbegin \DIFadd{ties). Relative to a benchmark in which ties ignore class but respect degree, these }\DIFaddend accounts
 avoid one another where ties are \DIFdelbegin \DIFdel{visible and converge }\DIFdelend \DIFaddbegin \DIFadd{social and concentrate }\DIFaddend where content is shared.
 The \DIFdelbegin \DIFdel{ratio $\hat\rho_{\text{social}}/\hat\rho_{\text{content}}$ is
-}\DIFdelend \DIFaddbegin \DIFadd{four social ratios are $1.58$ to }\DIFaddend $1.68$ \DIFaddbegin \DIFadd{times the content ones. The shared-hashtag relation contains exactly $300{,}000$
+}\DIFdelend \DIFaddbegin \DIFadd{four social ratios are $1.58$ to }\DIFaddend $1.68$ \DIFdelbegin \DIFdel{, and the resulting harm differs correspondingly: the SNR ratio ranges from $0.79$ on friendship to $0.44$ on shared URLs}\DIFdelend \DIFaddbegin \DIFadd{times the content ones. The shared-hashtag relation contains exactly $300{,}000$
 ties, which suggests that the release truncates it; its composition should be read with that in mind.
 }
 
@@ -2139,25 +2139,18 @@ the deflection can only increase~\mbox{%DIFAUXCMD
 . The model is also a poor guide to
 magnitudes: it predicts an error above $0.32$ for averages, while the linear classifier on averages errs on roughly $21$ to $31\%$ of accounts (balanced), since
 real attributes of alters carry more information than one Gaussian direction, and the ordering of
-relations by SNR ratio does not match the ordering of losses.
-}
+relations by SNR ratio does not match the ordering of losses}\DIFaddend .
 
-\DIFadd{Keeping direction changes little. For a linear classifier on the friend record, the average over accounts followed
-costs $13.9$ points, over followers $17.1$ and over reciprocated ties $18.1$, against $11.1$ for the symmetrised
-average; for outgoing mentions, replies and quotes the cost is $20.3$}\DIFaddend , \DIFaddbegin \DIFadd{$25.5$ }\DIFaddend and \DIFdelbegin \DIFdel{the resulting harm differs correspondingly: the SNR ratio ranges from
-$0.79$ on friendship to $0.44$ on shared URLs}\DIFdelend \DIFaddbegin \DIFadd{$22.8$. Side by side the differences are between $-2.6$ and $+0.3$. The accounts
-with a tie differ between views, so the figures are not a ranking of views.
-}
-
-\DIFadd{The benchmark's authors report a consistent picture in the preprint of the dataset
+\DIFaddbegin \DIFadd{The benchmark's authors report a consistent picture in the preprint of the dataset
 paper~\mbox{%DIFAUXCMD
 \citep[Table~5]{shi2023preprint}}\hskip0pt%DIFAUXCMD
 : with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
 below several classifiers that use attributes only (up to $87.7$), while some heterogeneous graph networks score above them
 (up to $90.4$). Our results therefore do not show that
-ties are useless for detecting bots. They show that plain averaging over them is harmful on this population}\DIFaddend .
+ties are useless for detecting bots. They show that plain averaging over them is harmful on this population.
+}
 
-\DIFaddbegin \subsection{\DIFadd{Further measurements}}
+\subsection{\DIFadd{Further measurements}}
 \label{sec:further}
 
 \DIFaddend \paragraph{What attribute-based tie scoring achieves.}
@@ -2427,12 +2420,13 @@ relationships that could have appeared to influence the work reported in this pa
 \DIFdelbegin \DIFdel{Not applicable. This study analyses }\DIFdelend \DIFaddbegin \DIFadd{This study is a secondary analysis of a }\DIFaddend publicly released, \DIFdelbegin \DIFdel{third-party, }\DIFdelend de-identified \DIFaddbegin \DIFadd{dataset of }\DIFaddend social-media \DIFdelbegin \DIFdel{account data; it did not involve new data collection from human
 participants}\DIFdelend \DIFaddbegin \DIFadd{accounts. We
 collected no data, had no contact with account holders, and performed no annotation.
-}\textbf{[\DIFadd{AUTHORS TO COMPLETE BEFORE SUBMISSION: state either the name of the committee and the reference number of the
-approval or exemption, or that no review was sought and why institutional rules did not require one.}]}
+British University Vietnam, the authors' institution,
+advised that ethical review was not required for this study.
+}
 
 \emph{\DIFadd{Account-level privacy.}} \DIFadd{The released files contain numerical account attributes, embeddings of tweets, ties between row
 indices and labels. They contain no account names, platform identifiers or tweet text, and we neither have nor sought a mapping from rows to
-accounts. We did not attempt to identify any account. The article and the result files report aggregates over accounts only.
+accounts. We did not attempt to identify any account. The article reports aggregates over accounts only.
 }
 
 \emph{\DIFadd{Annotators.}} \DIFadd{The labels were produced by the authors of MGTAB. According to the dataset paper, nine

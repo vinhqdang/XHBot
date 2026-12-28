@@ -1769,11 +1769,6 @@ magnitudes: it predicts an error above $0.32$ for averages, while the linear cla
 real attributes of alters carry more information than one Gaussian direction, and the ordering of
 relations by SNR ratio does not match the ordering of losses.
 
-Keeping direction changes little. For a linear classifier on the friend record, the average over accounts followed
-costs $13.9$ points, over followers $17.1$ and over reciprocated ties $18.1$, against $11.1$ for the symmetrised
-average; for outgoing mentions, replies and quotes the cost is $20.3$, $25.5$ and $22.8$. Side by side the differences are between $-2.6$ and $+0.3$. The accounts
-with a tie differ between views, so the figures are not a ranking of views.
-
 The benchmark's authors report a consistent picture in the preprint of the dataset
 paper~\citep[Table~5]{shi2023preprint}: with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
 below several classifiers that use attributes only (up to $87.7$), while some heterogeneous graph networks score above them
@@ -1982,12 +1977,12 @@ relationships that could have appeared to influence the work reported in this pa
 \subsection*{Ethics approval and consent to participate}
 This study is a secondary analysis of a publicly released, de-identified dataset of social-media accounts. We
 collected no data, had no contact with account holders, and performed no annotation.
-\textbf{[AUTHORS TO COMPLETE BEFORE SUBMISSION: state either the name of the committee and the reference number of the
-approval or exemption, or that no review was sought and why institutional rules did not require one.]}
+British University Vietnam, the authors' institution,
+advised that ethical review was not required for this study.
 
 \emph{Account-level privacy.} The released files contain numerical account attributes, embeddings of tweets, ties between row
 indices and labels. They contain no account names, platform identifiers or tweet text, and we neither have nor sought a mapping from rows to
-accounts. We did not attempt to identify any account. The article and the result files report aggregates over accounts only.
+accounts. We did not attempt to identify any account. The article reports aggregates over accounts only.
 
 \emph{Annotators.} The labels were produced by the authors of MGTAB. According to the dataset paper, nine
 annotators worked for four months, with an average Fleiss' $\kappa$ of $0.823$ for the bot label~\citep{shi2023preprint}. The release that we used contains
