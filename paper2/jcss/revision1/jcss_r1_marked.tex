@@ -1,7 +1,7 @@
 \documentclass[onecolumn,pdflatex,sn-basic,Numbered]{sn-jnl}
 %DIF LATEXDIFF DIFFERENCE FILE
 %DIF DEL ../jcss.tex   Mon Dec 28 11:48:46 2026
-%DIF ADD jcss_r1.tex   Mon Dec 28 13:40:59 2026
+%DIF ADD jcss_r1.tex   Mon Dec 28 22:59:11 2026
 
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -73,8 +73,12 @@
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
 \presentaddresstxt{Author Google Scholar profiles}
-\presentaddress{Quang-Vinh Dang: \url{https://scholar.google.com/citations?hl=en&user=oLXKzkQAAAAJ&view_op=list_works&sortby=pubdate}\\
-Phuong-Lan Nguyen: not available.}
+\DIFdelbegin %DIFDELCMD < \presentaddress{Quang-Vinh Dang: \url{https://scholar.google.com/citations?hl=en&user=oLXKzkQAAAAJ&view_op=list_works&sortby=pubdate}\\
+%DIFDELCMD < Phuong-Lan Nguyen: not available.}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \presentaddress{Quang-Vinh Dang: \url{https://scholar.google.com/citations?hl=en&user=oLXKzkQAAAAJ&view_op=list_works&sortby=pubdate}\\
+Phuong-Lan Nguyen: 0009-0006-5683-4719.}
+\DIFaddend 
 
 \DIFdelbegin %DIFDELCMD < \abstract{Inferring an actor's attributes from those of its network neighbours rests on
 %DIFDELCMD < homophily: neighbours are assumed informative. We ask what happens when an actor
