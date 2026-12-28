@@ -1,7 +1,7 @@
 \documentclass[onecolumn,pdflatex,sn-basic,Numbered]{sn-jnl}
 %DIF LATEXDIFF DIFFERENCE FILE
 %DIF DEL ../jcss.tex   Mon Dec 28 11:48:46 2026
-%DIF ADD jcss_r1.tex   Mon Dec 28 13:31:00 2026
+%DIF ADD jcss_r1.tex   Mon Dec 28 13:33:19 2026
 
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -1842,7 +1842,7 @@ than of one pipeline. We report it because it explains a gap in the literature: 
 benchmark most used for bot detection cannot be used to measure the structural
 mechanism the field attributes to bots.
 
-\DIFdelbegin \DIFdel{For each relation we compute $\rho$ as the mean over automated accounts of the fraction }\DIFdelend \DIFaddbegin \paragraph{\DIFadd{What a tie is in MGTAB, and in our estimates.}}
+\DIFdelbegin \DIFdel{For each relation we compute $\rho$ as }\DIFdelend \DIFaddbegin \paragraph{\DIFadd{What a tie is in MGTAB, and in our estimates.}}
 \DIFadd{The dataset paper defines follower, friend, mention, reply and quote as directed relations and the two
 co-occurrence relations as undirected~\mbox{%DIFAUXCMD
 \citep{shi2023mgtab}}\hskip0pt%DIFAUXCMD
@@ -1859,7 +1859,7 @@ used by detectors that treat the graph as undirected.
 
 \paragraph{\DIFadd{Estimators.}}
 \DIFadd{Three choices need to be explicit.
-(i)~$\hat\rho$ is the mean over bots with at least one alter of the share }\DIFaddend of their alters that are
+(i)~$\hat\rho$ is }\DIFaddend the mean over \DIFdelbegin \DIFdel{automated accounts of the fraction }\DIFdelend \DIFaddbegin \DIFadd{bots with at least one alter of the share }\DIFaddend of their alters that are
 \DIFdelbegin \DIFdel{genuine, and $\eta$ symmetrically}\DIFdelend \DIFaddbegin \DIFadd{human, and $\hat\eta$ is the corresponding mean over humans. These weight accounts equally, as an
 error rate over accounts does, and they enter the criterion.
 (ii)~The degrees in the criterion are the class-specific harmonic means over the same accounts, following Theorem~\ref{thm:error}.
@@ -2139,18 +2139,18 @@ the deflection can only increase~\mbox{%DIFAUXCMD
 . The model is also a poor guide to
 magnitudes: it predicts an error above $0.32$ for averages, while the linear classifier on averages errs on roughly $21$ to $31\%$ of accounts (balanced), since
 real attributes of alters carry more information than one Gaussian direction, and the ordering of
-relations by SNR ratio does not match the ordering of losses}\DIFaddend .
+relations by SNR ratio does not match the ordering of losses.
+}
 
-\DIFaddbegin \DIFadd{The benchmark's authors report a consistent picture in the preprint of the dataset
+\DIFadd{The benchmark's authors report a consistent picture in the preprint of the dataset
 paper~\mbox{%DIFAUXCMD
 \citep[Table~5]{shi2023preprint}}\hskip0pt%DIFAUXCMD
 : with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
 below several classifiers that use attributes only (up to $87.7$), while some heterogeneous graph networks score above them
 (up to $90.4$). Our results therefore do not show that
-ties are useless for detecting bots. They show that plain averaging over them is harmful on this population.
-}
+ties are useless for detecting bots. They show that plain averaging over them is harmful on this population}\DIFaddend .
 
-\subsection{\DIFadd{Further measurements}}
+\DIFaddbegin \subsection{\DIFadd{Further measurements}}
 \label{sec:further}
 
 \DIFaddend \paragraph{What attribute-based tie scoring achieves.}
@@ -2739,7 +2739,14 @@ Choi, E.C., Young, L.E., 2026. Who you know, what you believe, what you share: p
 Cresci, S., 2020. A decade of social bot detection. Commun ACM.63(10):72-83. doi:10.1145/3409116
 
 \bibitem[Dang et al.(2026)]{dang2026xhbot}
-Dang, Q.-V., Nguyen, P.-L., Le, D., Dinh, M.N., 2026. XHBot: eXplainable heterophily-aware graph neural networks for social bot detection. EAI Endorsed Trans AI Robotics [Internet]. 2026 Jul 7 [cited 2026 Jul 31];5. Available from: \url{https://publications.eai.eu/index.php/airo/article/view/12969}
+Dang, Q.-V., Nguyen, P.-L., Le, D., Dinh, M.N., 2026. XHBot: eXplainable heterophily-aware graph neural networks for social bot detection. EAI Endorsed Trans AI Robotics\DIFdelbegin %DIFDELCMD < [%%%
+\DIFdel{Internet}%DIFDELCMD < ]%%%
+\DIFdel{. 2026 Jul 7 }%DIFDELCMD < [%%%
+\DIFdel{cited 2026 Jul 31}%DIFDELCMD < ]%%%
+\DIFdel{;}\DIFdelend \DIFaddbegin \DIFadd{. }\DIFaddend 5. \DIFdelbegin \DIFdel{Available from:}%DIFDELCMD < \url{https://publications.eai.eu/index.php/airo/article/view/12969}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{doi:10.4108/airo.12969
+}\DIFaddend 
 
 \bibitem[Deshpande et al.(2018)]{deshpande2018contextual}
 Deshpande, Y., Sen, S., Montanari, A., Mossel, E., 2018. Contextual stochastic block models. In: Advances in Neural Information Processing Systems 31 (NeurIPS 2018). p. 8590-602.
