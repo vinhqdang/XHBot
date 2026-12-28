@@ -26,7 +26,7 @@ ROWS = [("Main analysis", "ref", None), None, ("\\emph{Payload}",), ("campaign h
 def fmt(p, c, pay, q="recal5"):
     if not D[p, c, "multi", "shadow2"]: return " & -- & -- & -- & --", None
     a, b, e = (v(p, c, *k, q=q, pay=pay) for k in (("multi", "clean"), ("multi", "shadow2"), ("aug", "shadow2"))); r, g = ci(b - a), ci(b - e)
-    return f" & {mu(a)} & {mu(b)} & {mu(e)} & {iv(b - e)}", (r, g, len(a))
+    s = iv(b - e) if abs(g[1]) >= .05 else "${:.2f}$ [${:.2f}$, ${:.2f}$]".format(*g); return f" & {mu(a)} & {mu(b)} & {mu(e)} & {s}", (r, g, len(a))
 def rob(q):
     b = " & \\multicolumn{4}{c}{Honduras} & \\multicolumn{4}{c}{UAE} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n & \\multicolumn{2}{c}{Multi} & Aug & & \\multicolumn{2}{c}{Multi} & Aug & \\\\\nVariant & none & hides & hides & benefit & none & hides & hides & benefit \\\\\n\\midrule\n"
     for x in ROWS:
@@ -40,11 +40,11 @@ CAP = r"Escaped payload in percent under changed settings, at the %s threshold: 
 out("tab_robust.tex", tbl(CAP % "reset 5\\%", "tab:robust", "@{}lrrrlrrrl@{}", rob("recal5"), "2.2pt"))
 out("tab_robust1.tex", tbl(CAP % "reset 1\\%", "tab:robustone", "@{}lrrrlrrrl@{}", rob("recal1"), "2.2pt"))
 # from added links to rebuilt networks
-ST = [("clean", "nobody hides"), ("edge", "links as in the literature"), ("one_way", "+ as many links as hiding creates"), ("two_way", "+ in both directions"), ("partners", "+ with the same partners"), ("shadow2", "rebuilt networks")]
+ST = [("clean", "nobody hides"), ("edge", "links as in the literature"), ("one_way", "+ per network as many as hiding creates"), ("two_way", "+ in both directions"), ("partners", "+ with the same partners"), ("shadow2", "rebuilt networks")]
 b = " & \\multicolumn{2}{c}{Honduras} & \\multicolumn{2}{c}{UAE} \\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nCondition & Multi & Aug & Multi & Aug \\\\\n"
 for q, t in (("recal5", "Threshold reset, 5\\%"), ("fpr5", "Threshold fixed, 5\\%")):
     b += f"\\midrule\n\\multicolumn{{5}}{{@{{}}l}}{{{t}}}\\\\\n" + "".join(n + "".join(f" & {mu(v(p, 'ref', d, c, q=q))} / {mu(v(p, 'ref', d, c, 'FPR', q))}" for p in POP for d in ("multi", "aug")) + " \\\\\n" for c, n in ST)
-out("tab_ladder.tex", tbl(r"From added links to rebuilt networks: payload escaped / genuine test accounts flagged, in percent, means over ten runs. The second row adds two one-way links per original retweet in the retweet and co-retweet networks (\emph{ties} 2). The next rows change one aspect after another, in all five networks: as many links per account and network as hiding creates, but with random genuine partners; the same links in both directions; and the partners that hiding creates. The last row also contains all other changes to the networks.", "tab:ladder", "@{}lrrrr@{}", b, "4pt"))
+out("tab_ladder.tex", tbl(r"From added links to rebuilt networks: payload escaped / genuine test accounts flagged, in percent, means over ten runs. The second row adds two one-way links per original retweet in the retweet and co-retweet networks (\emph{ties} 2). The next rows bring the links closer to those of hiding step by step: in each of the five networks as many links per account as hiding creates there, but with random genuine partners; the same links in both directions; and the partners that hiding creates. The last row also contains all other changes to the networks.", "tab:ladder", "@{}lrrrr@{}", b, "4pt"))
 # which network carries the effect
 NN = ("retweet", "mention", "reply", "co-retweet", "shared hashtag"); b = " & \\multicolumn{2}{c}{Honduras} & \\multicolumn{2}{c}{UAE} \\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nNetwork & only this one & all others & only this one & all others \\\\\n\\midrule\n"
 b += "".join(n + "".join(f" & {mu(v(p, 'ref', 'multi', c + str(r)))}" for p in POP for c in ("only", "but")) + " \\\\\n" for r, n in enumerate(NN)) + "\\addlinespace\nall five" + "".join(f" & \\multicolumn{{2}}{{c}}{{{mu(v(p, 'ref', 'multi', 'shadow2'))}}}" for p in POP) + " \\\\\n"
