@@ -1,0 +1,38 @@
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\caption{The contrasts behind the hypotheses, computed for each run and in percentage points, at the reset 5\% threshold. $p$: one-sided $t$ test that the contrast exceeds the margin (doubled for H4 and H5, where no direction was predicted), Holm-corrected over all 36 tests of the table. The runs share accounts, so the intervals and $p$ values describe variation between runs and not between operations.}
+\label{tab:tests}
+\begin{tabular}{@{}lp{4.1cm}rlrlr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Honduras} & \multicolumn{2}{c}{UAE} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & Contrast & Margin & mean [95\% interval] & $p$ & mean [95\% interval] & $p$ \\
+\midrule
+H1 & rise of \emph{Multi} & 15 & $35.0$ [$29.2$, $40.8$] & $<$0.001 & $63.8$ [$59.5$, $68.2$] & $<$0.001 \\
+\addlinespace
+H2 & $E-M$ of \emph{Multi} under hiding & 5 & $16.0$ [$11.6$, $20.4$] & 0.002 & $37.2$ [$33.7$, $40.7$] & $<$0.001 \\
+\addlinespace
+H3 & rise removed without \emph{shadow} in training, minus half the rise & 0 & $2.9$ [$-0.9$, $6.8$] & 0.228 & $30.5$ [$28.1$, $33.0$] & $<$0.001 \\
+\addlinespace
+H4 & \emph{Adv} minus \emph{Aug} & 0 & $13.1$ [$7.3$, $18.9$] & 0.007 & $42.6$ [$38.5$, $46.8$] & $<$0.001 \\
+\addlinespace
+H5 & cover retweets minus added links & 10 & $5.2$ [$-0.4$, $10.8$] & 1.000 & $31.1$ [$21.8$, $40.4$] & 0.007 \\
+\addlinespace
+H6 & rise of \emph{MPS} & 10 & $65.7$ [$61.5$, $69.9$] & $<$0.001 & $24.3$ [$15.9$, $32.7$] & 0.014 \\
+ & rise of \emph{ReMi} & 10 & $50.6$ [$46.5$, $54.7$] & $<$0.001 & $78.0$ [$74.6$, $81.4$] & $<$0.001 \\
+ & rise of \emph{OTP-1} & 10 & $32.8$ [$27.6$, $38.0$] & $<$0.001 & $66.2$ [$59.4$, $73.0$] & $<$0.001 \\
+ & rise of \emph{Time} & 10 & $70.0$ [$63.5$, $76.4$] & $<$0.001 & $14.5$ [$11.1$, $17.8$] & 0.042 \\
+ & rise of \emph{Null-V} & 10 & $3.6$ [$1.9$, $5.3$] & 1.000 & $12.1$ [$11.0$, $13.2$] & 0.009 \\
+\addlinespace
+H7 & \emph{MPS} minus \emph{Aug} & 0 & $55.6$ [$48.5$, $62.6$] & $<$0.001 & $22.9$ [$14.1$, $31.6$] & 0.002 \\
+ & \emph{ReMi} minus \emph{Aug} & 0 & $46.4$ [$40.4$, $52.4$] & $<$0.001 & $76.7$ [$72.5$, $80.9$] & $<$0.001 \\
+ & \emph{OTP-1} minus \emph{Aug} & 0 & $22.3$ [$15.0$, $29.6$] & $<$0.001 & $64.8$ [$58.1$, $71.6$] & $<$0.001 \\
+ & \emph{Time} minus \emph{Aug} & 0 & $62.6$ [$55.6$, $69.6$] & $<$0.001 & $14.1$ [$10.6$, $17.6$] & $<$0.001 \\
+ & \emph{Null-V} minus \emph{Aug} & 0 & $5.8$ [$0.7$, $10.8$] & 0.072 & $12.9$ [$11.3$, $14.5$] & $<$0.001 \\
+ & \emph{Adv} minus \emph{Aug} & 0 & $13.1$ [$7.3$, $18.9$] & 0.004 & $42.6$ [$38.5$, $46.8$] & $<$0.001 \\
+\addlinespace
+H8 & rise of \emph{MPS} removed by training, minus half the rise & 0 & $11.7$ [$5.3$, $18.1$] & 0.010 & $10.7$ [$6.4$, $14.9$] & 0.002 \\
+ & rise of \emph{ReMi} removed by training, minus half the rise & 0 & $12.9$ [$9.1$, $16.6$] & $<$0.001 & $2.9$ [$-2.6$, $8.3$] & 0.396 \\
+\botrule
+\end{tabular}
+\end{table}

@@ -6,7 +6,7 @@ Check this file before editing or submitting anything.
 |---|---|---|---|---|---|
 | 1 | XHBot: eXplainable Heterophily-aware Graph Neural Networks for Social Bot Detection | `manuscript/` | EAI Endorsed Transactions on AI and Robotics | not recorded | not recorded |
 | 2 | The Camouflage Ratio: Strategic Tie Formation and the Limits of Structural Detection | `paper2/jcss/` | Journal of Computational Social Science (Springer) | JCSO-D-26-00587 | Submitted 5 Aug 2026; major revision requested, due 9 Feb 2027; revision 1 in `paper2/jcss/revision1/` |
-| 3 | Hiding by Retweeting: How Much Content of Information Operations Escapes Network-Based Detection | `paper3/manuscript/` | Social Network Analysis and Mining (Springer, 13278), Collection "Social Influence and Information Dissemination in Networks", https://link.springer.com/collections/eibgajefaf | none | Draft, not submitted; results in `paper3/experiments/DESIGN_FULL.md`; collection deadline 31 July 2027 |
+| 3 | Hiding by Retweeting: How Much Coordinated Amplification Escapes Network-Based Detection? | `paper3/manuscript/` | Social Network Analysis and Mining (Springer, 13278), Collection "Social Influence and Information Dissemination in Networks", https://link.springer.com/collections/eibgajefaf | none | Draft, not submitted; results in `paper3/experiments/DESIGN_FULL.md`; collection deadline 31 July 2027 |
 
 ## Rules
 

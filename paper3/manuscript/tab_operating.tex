@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Precision (P), recall (R) and F1 of the operation class, and observed false-positive rate (FPR) on the genuine test accounts, in percent, at the nominal rates of 5\% and 1\% (threshold reset). Means over ten runs.}
+\label{tab:operating}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Honduras} & \multicolumn{4}{c}{UAE} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Detector & rate & P & R & F1 & FPR & P & R & F1 & FPR \\
+\midrule
+\multicolumn{10}{@{}l}{Nobody hides}\\
+MLP & 5\% & 93.6 & 66.8 & 77.8 & 4.8 & 46.5 & 67.2 & 55.0 & 4.9 \\
+ & 1\% & 89.9 & 13.7 & 22.4 & 1.0 & 44.8 & 14.0 & 21.2 & 1.1 \\
+Multi & 5\% & 95.1 & 98.5 & 96.8 & 5.3 & 55.8 & 99.8 & 71.5 & 5.1 \\
+ & 1\% & 98.8 & 96.3 & 97.5 & 1.2 & 85.9 & 99.4 & 92.1 & 1.0 \\
+Aug & 5\% & 95.1 & 97.9 & 96.5 & 5.3 & 55.8 & 99.8 & 71.5 & 5.1 \\
+ & 1\% & 98.5 & 95.2 & 96.8 & 1.6 & 86.0 & 99.1 & 92.0 & 1.0 \\
+\midrule
+\multicolumn{10}{@{}l}{Accounts hide (\emph{shadow}, $c=2$)}\\
+MLP & 5\% & 93.6 & 66.8 & 77.8 & 4.8 & 46.5 & 67.2 & 55.0 & 4.9 \\
+ & 1\% & 89.9 & 13.7 & 22.4 & 1.0 & 44.8 & 14.0 & 21.2 & 1.1 \\
+Multi & 5\% & 94.0 & 77.3 & 84.7 & 5.2 & 48.1 & 74.8 & 58.5 & 5.1 \\
+ & 1\% & 97.3 & 54.9 & 69.6 & 1.6 & 78.2 & 61.3 & 68.7 & 1.1 \\
+Aug & 5\% & 95.3 & 93.3 & 94.3 & 4.9 & 55.0 & 98.5 & 70.6 & 5.1 \\
+ & 1\% & 98.5 & 84.5 & 90.9 & 1.4 & 83.0 & 82.0 & 82.4 & 1.1 \\
+\botrule
+\end{tabular}
+\end{table}

@@ -62,11 +62,11 @@ BASE = {
 SITUATIONS = {
     "none": {},
     "after": {"A": "g1 g2 g3 g4", "B": "g5 g2", "C": "g6"},
-    "equal": {"A": "g1 g2 g4", "B": "g5 g2 g6", "C": "g1 g4 g6"},
+    "equal": {"A": "g1 g2 g4", "B": "g5 g2", "C": "g1 g4"},
 }
 ADDED_FROM = {
     "after": {"A": "$G_1$", "B": "$G_3$", "C": "$G_4$"},
-    "equal": {"A": "$G_1$", "B": "$G_3$, $G_4$", "C": "$G_4$"},
+    "equal": {"A": "$G_1$", "B": "$G_3$", "C": "$G_4$"},
 }
 PAYLOAD = {h: sorted({t for t in BASE[h].split() if t.startswith("p")}) for h in HIDDEN}
 PAYLOAD_SIZE = {h: len(PAYLOAD[h]) for h in HIDDEN}
@@ -127,6 +127,8 @@ for s in SITUATIONS:
     assert ESCAPED[s] == EXPECTED_ESCAPED[s], (s, ESCAPED[s])
 assert [PAYLOAD_SIZE[h] for h in HIDDEN] == [4, 2, 1]
 assert sum(PAYLOAD_SIZE.values()) == 7
+for s in ("after", "equal"):  # both budgets add the same number of cover retweets
+    assert sum(len(t.split()) for t in SITUATIONS[s].values()) == 7, s
 assert all(flagged(SCORE["none", h][0], SCORE["none", h][1]) for h in HIDDEN)  # no hiding: all flagged
 print("asserts passed: outcomes, scores, genuine scores, payload sizes, escaped payload, accounts missed")
 
@@ -309,8 +311,8 @@ def write_table(path):
     for h in HIDDEN:
         cells = [h, str(PAYLOAD_SIZE[h]), nb("none", h), sc("none", h)]
         for s in ("after", "equal"):
-            added = {"after": {"A": 4, "B": 2, "C": 1}, "equal": {"A": 3, "B": 3, "C": 3}}[s][h]
-            cells += [f"{added} ({ADDED_FROM[s][h]})", nb(s, h), sc(s, h), outcome(s, h)]
+            added = ", ".join(f"{t[0]}_{t[1]}" if len(t) > 1 else t for t in sorted(SITUATIONS[s][h].split()))
+            cells += [f"${added}$", nb(s, h), sc(s, h), outcome(s, h)]
         rows.append(" & ".join(cells) + " \\\\")
     miss = ["\\multicolumn{2}{@{}l}{Accounts missed}", f"\\multicolumn{{2}}{{c}}{{{len(MISSED['none'])}/3}}"]
     esc = ["\\multicolumn{2}{@{}l}{Payload escaped}", f"\\multicolumn{{2}}{{c}}{{{ESCAPED['none']}/7}}"]
@@ -324,15 +326,15 @@ def write_table(path):
         "\\setlength{\\tabcolsep}{1.8pt}",
         "\\caption{The worked example in numbers. Neighbours are written as known operation / genuine; "
         "the score is the share of known operation accounts among them. An account is flagged if the "
-        "score is at least one half.}",
+        "score is at least one half. Both budgets add seven cover retweets in total.}",
         "\\label{tab:example}",
-        "\\begin{tabular}{@{}llrrrrrrrrrr@{}}",
+        "\\begin{tabular}{@{}lrrrlrrllrrl@{}}",
         "\\toprule",
         " & & \\multicolumn{2}{c}{(a) no hiding} & \\multicolumn{4}{c}{(b) budget follows payload} "
         "& \\multicolumn{4}{c}{(c) equal budget} \\\\",
         "\\cmidrule(lr){3-4}\\cmidrule(lr){5-8}\\cmidrule(lr){9-12}",
-        "\\shortstack{Ac-\\\\count} & \\shortstack{Pay-\\\\load} & \\shortstack{Known/\\\\genuine} & Score & \\shortstack{Added\\\\(from)} & "
-        "\\shortstack{Known/\\\\genuine} & Score & Outcome & \\shortstack{Added\\\\(from)} & "
+        "\\shortstack{Ac-\\\\count} & \\shortstack{Pay-\\\\load} & \\shortstack{Known/\\\\genuine} & Score & Added & "
+        "\\shortstack{Known/\\\\genuine} & Score & Outcome & Added & "
         "\\shortstack{Known/\\\\genuine} & Score & Outcome \\\\",
         "\\midrule",
         *rows,

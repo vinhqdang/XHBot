@@ -7,14 +7,14 @@
 \begin{letter}{The Guest Editors\\ Collection: Social Influence and Information Dissemination in Networks\\ \textit{Social Network Analysis and Mining}}
 \opening{Dear Dr de-Lima-Santos, Professor Quandt and Professor Quattrociocchi,}
 
-I submit the manuscript ``Hiding by Retweeting: How Much Content of Information Operations Escapes Network-Based
-Detection'' for the Collection \emph{Social Influence and Information Dissemination in Networks}.
+I submit the manuscript ``Hiding by Retweeting: How Much Coordinated Amplification Escapes Network-Based
+Detection?'' for the Collection \emph{Social Influence and Information Dissemination in Networks}.
 
 Whoever controls many accounts, from fraudsters to political actors, can make them pose as independent users and simulate support that does not exist. The repetition also exposes the accounts, because
-networks of shared retweets reveal them. The paper asks what is left of this advantage when the accounts also retweet
-what ordinary users retweet, and it measures the content that escapes detection, not only the accounts. In tweet-level records of two operations disclosed by Twitter, two such cover
+networks of shared retweets reveal them. The paper asks how much coordinated amplification account detection removes when the accounts also retweet
+what ordinary users retweet. It measures the retweets and the distinct tweets that undetected accounts still amplify, not only the accounts. In tweet-level records of two operations disclosed by Twitter, two such cover
 retweets per original one raise the share of the operation's retweets that escapes a graph neural network from 3.4\% to 38.4\%
-(Honduras) and from 0.1\% to 63.9\% (UAE), with 5\% of genuine accounts flagged. The share of accounts missed is much smaller, so counting accounts understates
+(Honduras) and from 0.1\% to 63.9\% (UAE), at a nominal false-positive rate of 5\%. The share of accounts missed is much smaller, 22.4\% and 26.7\%, so counting accounts understates
 the loss. Training on simulated hiding lowers the escaped share to 15.6\% and 1.4\%, but protects less at a strict threshold.
 I also test five detectors that appeared in 2026, reimplemented from their papers and in one case extended with a rule of mine that uses known accounts. As configured, hiding raises the escaped share for all five, for four of them by at least 14 points in both operations.
 The detector trained on simulated hiding lets less escape than each of them in the main analysis, though not under every threshold, and the same training protects two of them as well.
