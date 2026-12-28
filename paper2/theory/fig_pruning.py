@@ -35,6 +35,6 @@ ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2,
           fontsize=7)
 fig.tight_layout(); fig.savefig("../figures/theory_pruning_tolerance.png", dpi=200,
                                 bbox_inches="tight")
-fig.savefig("../snam/figures/theory_pruning_tolerance.pdf", bbox_inches="tight")
+fig.savefig("../figures/theory_pruning_tolerance.pdf", bbox_inches="tight")
 print(f"base={base:.4f}  perfect(theta=0)={tolerance_soft(c,D,0.0):.4f}  half={half:.4f}")
 print("wrote figures/theory_pruning_tolerance.png")

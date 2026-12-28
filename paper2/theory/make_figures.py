@@ -20,7 +20,7 @@ plt.rcParams.update({
 
 pi_B, delta, sigma, D = 0.30, 2.0, 1.0, 16
 OUT = "../figures"
-VEC = "../snam/figures"   # vector copies for the journal version
+VEC = "../figures"   # vector copies
 
 
 def fig1():

@@ -11,5 +11,5 @@ Check this file before editing or submitting anything.
 ## Rules
 
 - Paper 2 is under review. Do not submit it, or any version of it, to another journal.
-- `paper2/snam/` is a revised version of paper 2 and must not be submitted. Its cover letter wrongly says that the work is not under consideration elsewhere.
+- A revised version of paper 2 (`paper2/snam/`) was removed. When paper 2 is revised, its text on the threshold for unequal classes, already given by Wang et al. (2024, Theorem 2), can be read with `git show e2bf154:paper2/snam/snam.tex`.
 - Paper 3 needs its own question, title and text. It cites paper 2, and its cover letter tells the editors about paper 2 and its manuscript ID.
