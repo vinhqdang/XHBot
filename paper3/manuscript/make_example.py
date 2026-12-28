@@ -316,7 +316,11 @@ def write_table(path):
         rows.append(" & ".join(cells) + " \\\\")
     miss = ["\\multicolumn{2}{@{}l}{Accounts missed}", f"\\multicolumn{{2}}{{c}}{{{len(MISSED['none'])}/3}}"]
     esc = ["\\multicolumn{2}{@{}l}{Payload escaped}", f"\\multicolumn{{2}}{{c}}{{{ESCAPED['none']}/7}}"]
+    cov = ["\\multicolumn{2}{@{}l}{Item coverage}", "\\multicolumn{2}{c}{0/4}"]
+    assert len(set().union(*PAYLOAD.values())) == 4 and not MISSED["none"]
     for s in ("after", "equal"):
+        kept = len(set().union(*(PAYLOAD[h] for h in MISSED[s])))
+        cov.append(f"\\multicolumn{{4}}{{c}}{{{kept}/4 ({25 * kept}\\%)}}")
         miss.append(f"\\multicolumn{{4}}{{c}}{{{len(MISSED[s])}/3}}")
         pct = round(100 * ESCAPED[s] / 7)
         esc.append(f"\\multicolumn{{4}}{{c}}{{{ESCAPED[s]}/7 ({pct}\\%)}}")
@@ -341,6 +345,7 @@ def write_table(path):
         "\\midrule",
         " & ".join(miss) + " \\\\",
         " & ".join(esc) + " \\\\",
+        " & ".join(cov) + " \\\\",
         "\\botrule",
         "\\end{tabular}",
         "\\end{table}",

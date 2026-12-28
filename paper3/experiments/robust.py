@@ -28,7 +28,7 @@ import records as RC  # noqa: E402
 
 M = P.M
 CONFIGS = ("ref", "poptrain", "popall", "umax50", "umax200", "q25", "q100", "weighted", "win24",
-           "know10", "know25", "know50", "time", "cross")
+           "know10", "know25", "know50", "time", "cross", "prospective")
 KNOWN = {"know10": 0.10, "know25": 0.25, "know50": 0.50}
 DAY_MS = 24 * 3600 * 1000.0
 CHUNK = 200000              # entries per block in shared_wt
@@ -294,6 +294,68 @@ def poptrain_split(pop, seed):
     return rec, [remap(newid, s) for s in (tr, va, te)]
 
 
+def prospective_setup(pop, seed):
+    """Prospective time split (DESIGN_ROBUST Addition G). Returns the record table of the eligible accounts (rec["X"] =
+    attributes at the last record up to the cut), the remapped splits, the attributes at the last record after the cut
+    (the early value if there is none) and the cut in ms."""
+    allr = load_rec(os.path.join(P.DATA_DIR, f"{pop}all_rec.npz"))
+    K = int(allr["y"].size)
+    tr, va, te = P.split(allr["y"], seed)
+    time, acc, item = allr["time"], allr["acc"], allr["item"]
+    assert np.isfinite(time).all(), "missing record times"
+    prof = np.load(os.path.join(os.environ["PROF_DIR"], f"{pop}_prof.npz"))
+    created = prof["created"]
+    assert created.size == acc.size, "profile and record table differ in length"
+    age = np.maximum(time / DAY_MS - created, 0.0)
+
+    def latest(mask):
+        """Age at the latest record of each account among the records in mask (NaN if the account has none)."""
+        out = np.full(K, np.nan)
+        idx = np.nonzero(mask)[0]
+        o = idx[np.lexsort((time[idx], acc[idx]))]
+        last = np.r_[acc[o][1:] != acc[o][:-1], True]
+        out[acc[o][last]] = age[o][last]
+        return out
+
+    # created is in days: X[:, 3] of the table is the age at each account's latest record overall
+    chk = np.abs(allr["X"][:, 3].astype(np.float64) - latest(np.ones(acc.size, bool)))
+    G["info"]["created_check_max_abs"] = float(chk.max())
+    assert chk.max() < 0.01, "created is not in days"
+    # cut: median time of the retweets of training operation accounts
+    in_tr = np.zeros(K, bool)
+    in_tr[tr] = True
+    m = (in_tr & (allr["y"] == 1))[acc] & (item >= 0)
+    cut = float(np.median(time[m]))
+    early = time <= cut
+    # eligibility from records up to the cut (campaign rule of B1, on the early records only)
+    rec0 = P.take(allr, early)
+    _, flag = campaign(rec0, in_tr, 5)
+    flagged = np.zeros(K, bool)
+    flagged[rec0["acc"][flag]] = True
+    counts = np.bincount(rec0["acc"], minlength=K)
+    kept = np.nonzero((counts >= 5) & flagged)[0]
+    rec, newid = subset(allr, kept)
+    assert (np.bincount(rec["acc"][rec["time"] <= cut], minlength=kept.size) >= 5).all(), "kept account with < 5 early records"
+    ea, la = latest(early)[kept], latest(~early)[kept]
+    la = np.where(np.isnan(la), ea, la)
+    assert np.isfinite(ea).all() and np.isfinite(la).all(), "attributes missing"
+
+    def feats(a):
+        return np.stack([a, np.log1p(a)], 1).astype(np.float32)
+
+    rec["X"] = feats(ea)
+    G["info"].update(accounts_all=K, accounts_kept=int(kept.size), time_cut_ms=cut)
+    return rec, [remap(newid, s) for s in (tr, va, te)], feats(la), cut
+
+
+def standardise_like(X, ref, tr):
+    """M.standardise(ref, tr) applied to X: the mean and sd are those of ref[tr]."""
+    mu = ref[tr].mean(0)
+    sd = ref[tr].std(0)
+    Z = (X - mu) / (sd + 1e-6)
+    return np.clip(Z, -5.0, 5.0).astype(np.float32)
+
+
 def known_split(tr, va, op, seed, frac):
     """Known labels: the same random permutation for all fractions, so the sets are nested (DESIGN_ROBUST D)."""
     rng = np.random.default_rng([seed, 830])
@@ -479,7 +541,10 @@ def run(pop, seed, cfg, outdir, build_only):
     t0 = time.perf_counter()
     G["seed"] = seed
     set_config(cfg)
-    if cfg == "poptrain":
+    X_late, cut = None, None
+    if cfg == "prospective":
+        rec, (tr, va, te), X_late, cut = prospective_setup(pop, seed)
+    elif cfg == "poptrain":
         rec, (tr, va, te) = poptrain_split(pop, seed)
     else:
         name = f"{pop}all_rec.npz" if cfg == "popall" else f"{pop}_rec.npz"
@@ -498,6 +563,10 @@ def run(pop, seed, cfg, outdir, build_only):
     pool_tr[tr_gen] = True
     test_op = te[op[te]]
     X = torch.from_numpy(M.standardise(rec["X"], tr))
+    X_ev = X                                   # evaluation attributes: those of X unless prospective
+    if cfg == "prospective":
+        assert np.array_equal(standardise_like(rec["X"], rec["X"], tr), X.numpy()), "standardisation mismatch"
+        X_ev = torch.from_numpy(standardise_like(X_late, rec["X"], tr))
     tr_fit, va_fit = known_split(tr, va, op, seed, KNOWN[cfg]) if cfg in KNOWN else (tr, va)
     tr_op = tr_fit[op[tr_fit]]
     share = tr_gen.size / gen_all.size
@@ -511,13 +580,17 @@ def run(pop, seed, cfg, outdir, build_only):
         late = rec["time"] > cut          # NaN times stay in the first part
         rec_t, rec_e = P.take(rec, ~late), P.take(rec, late)
         G["info"]["time_cut_ms"] = cut
+    if cfg == "prospective":
+        late = rec["time"] > cut
+        rec_t, rec_e = P.take(rec, ~late), P.take(rec, late)
+        assert (rec_t["time"] <= cut).all() and (rec_e["time"] > cut).all(), "record on the wrong side of the cut"
     if cfg == "cross":
         other = "uae" if pop == "hond" else "hond"
         models = load_models(os.path.join(outdir, "models", f"{other}_{seed}.pt"), X.shape[1])
         con_t, infos = construct(rec_t, seed), []
     else:
         models, con_t, infos = train(rec_t, seed, X, y, tr_fit, va_fit, tr_op, pool_tr, mid, te, K)
-    if cfg == "time":
+    if cfg in ("time", "prospective"):
         put(out, "early_clean", score_all(models, con_t[1], con_t[2], X, K), npay(rec_t))
     # evaluation on rec_e
     n_pay = npay(rec_e)
@@ -528,7 +601,7 @@ def run(pop, seed, cfg, outdir, build_only):
     att = test_op[n_pay[test_op] > 0]
     assert n_pay.sum() == C_e.size and n_pay[test_op].sum() == P_tot, "payload sums"
     con_e = con_t if rec_e is rec_t else construct(rec_e, seed)
-    put(out, "clean", score_all(models, con_e[1], con_e[2], X, K), n_pay)
+    put(out, "clean", score_all(models, con_e[1], con_e[2], X_ev, K), n_pay)
     rng = np.random.default_rng([seed, zlib.crc32(b"shadow"), 200])
     rec_a, info_h = FU.cover(rec_e, "shadow", np.ceil(2.0 * n_pay[att]).astype(np.int64), att, pool_all, rng)
     FU.add_times(rec_e, rec_a, info_h["src"], pool_all, seed)
@@ -536,7 +609,7 @@ def run(pop, seed, cfg, outdir, build_only):
     assert np.isin(PAY, codes_a).all(), "cover removed a payload pair"
     alive_h = np.bincount(PAY[np.isin(PAY, codes_a)] // NIP, minlength=K)
     con_h = construct(rec_a, seed)
-    put(out, "shadow2", score_all(models, con_h[1], con_h[2], X, K), alive_h)
+    put(out, "shadow2", score_all(models, con_h[1], con_h[2], X_ev, K), alive_h)
     if cfg == "ref":
         ref_extras(out, rec_e, rec_a, seed, models, X, con_e, con_h, n_pay, alive_h, att, PAY)
         mdir = os.path.join(outdir, "models")

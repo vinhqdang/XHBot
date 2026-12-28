@@ -11,19 +11,16 @@ I submit the manuscript ``Hiding by Retweeting: How Much Coordinated Amplificati
 Detection?'' for the Collection \emph{Social Influence and Information Dissemination in Networks}.
 
 Whoever controls many accounts, from fraudsters to political actors, can make them pose as independent users and simulate support that does not exist. The repetition also exposes the accounts, because
-networks of shared retweets reveal them. The paper asks how much coordinated amplification account detection removes when the accounts also retweet
+networks of shared retweets reveal them. The paper asks how much coordinated amplification remains with accounts that a detector fails to identify when the accounts also retweet
 what ordinary users retweet. It measures the retweets and the distinct tweets that undetected accounts still amplify, not only the accounts. In tweet-level records of two operations disclosed by Twitter, two such cover
 retweets per original one raise the share of the operation's retweets that escapes a graph neural network from 3.4\% to 38.4\%
-(Honduras) and from 0.1\% to 63.9\% (UAE), at a nominal false-positive rate of 5\%. The share of accounts missed is much smaller, 22.4\% and 26.7\%, so counting accounts understates
-the loss. Training on simulated hiding lowers the escaped share to 15.6\% and 1.4\%, but protects less at a strict threshold.
-I also test five detectors that appeared in 2026, reimplemented from their papers and in one case extended with a rule of mine that uses known accounts. As configured, hiding raises the escaped share for all five, for four of them by at least 14 points in both operations.
+(Honduras) and from 0.1\% to 63.9\% (UAE), with thresholds recalibrated to flag 5\% of genuine accounts. The share of accounts missed is much smaller, 22.4\% and 26.7\% of the accounts with original retweets. Training on simulated hiding lowers the escaped share to 15.6\% and 1.4\%, but 64.3\% of the distinct tweets in Honduras still keep an undetected amplifier. It protects less at a strict threshold, and in Honduras it brought no benefit in a prospective test on later records.
+I also test five detectors that appeared in 2026, reimplemented from their papers and in two cases extended with scoring rules of mine that use known accounts. Hiding raises the escaped share for all five, for four of them by at least 14 points in both operations.
 The detector trained on simulated hiding lets less escape than each of them in the main analysis, though not under every threshold, and the same training protects two of them as well.
-The first five hypotheses were fixed after a pilot and before the full experiment. The comparison with the methods of 2026 was added after that experiment, with its own hypotheses. Some hypotheses were not supported, and some results, mostly for Honduras, depend on how the threshold is set. The paper reports both.
-
-The study covers two operations on one platform, and the hiding is simulated. The paper states both limits.
+Some hypotheses were not supported, and some results, mostly for Honduras, depend on how the threshold is set. The study covers two operations on one platform, and the hiding is simulated. The paper reports all of this.
 
 \textbf{Related submission.} A manuscript of which I am an author, ``The Camouflage Ratio: Strategic Tie Formation and the
-Limits of Structural Detection'' (JCSO-D-26-00587), is under review at the \emph{Journal of Computational Social Science}.
+Limits of Structural Detection'' (JCSO-D-26-00587), is under revision for the \emph{Journal of Computational Social Science}.
 It gives a theoretical analysis of when averaging over network neighbours stops helping detection. The present
 manuscript has a different question, different data and different experiments, contains no theorem, and cites that work. I can provide a copy on request.
 

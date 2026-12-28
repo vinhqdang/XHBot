@@ -36,3 +36,23 @@ F. Other operation: Multi and Aug of part A applied without retraining to the ot
 What we will say: a conclusion is called robust to a choice only if, for every variant, hiding still raises the escaped
 payload of Multi and Aug still lets less escape than Multi, with 95% intervals over seeds that exclude zero, in both
 operations. Any variant where this fails is named in the text.
+
+## Addition G: prospective time split (written before it was run)
+
+Occasion: a second round of comments. Part E divides only the records. The five profile attributes come from the last record
+of the whole period and the accounts were selected on the whole period, so part E tests a change of the networks over
+time and is not a prospective evaluation. Part E stays in the paper with this description.
+
+For operation accounts the data set holds one value of followers and following per account, the same in every record, so
+their values at the cut cannot be reconstructed. Part G (configuration `prospective`, seeds 1000-1004) therefore uses no
+information from after the cut before testing:
+ G1 split: accounts of the unfiltered table (at least 5 tweets) are split into training, validation and test as in B1.
+ G2 cut: the median time of the retweets of training operation accounts.
+ G3 eligibility: at least 5 records up to the cut, and use of a campaign hashtag up to the cut. Campaign hashtags come
+    from records of training accounts up to the cut (rule of B1).
+ G4 attributes (creation dates from `profiles.py`, directory in PROF_DIR): account age at the last record up to the cut, and its log1p; no followers or following. Standardised with the
+    training accounts. For testing, age at the last record after the cut (accounts without one keep the earlier value),
+    standardised with the same constants.
+ G5 training, copies and model selection on the networks up to the cut. Thresholds (from genuine validation accounts) and
+    test on networks after the cut, where the hiding takes place, as in part E.
+The rule for calling a conclusion robust is unchanged.
