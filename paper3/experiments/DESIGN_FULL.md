@@ -149,3 +149,26 @@ mechanism of `rem`; TS-AGA is dated 2027; Iannucci et al. arXiv 2610.37970 is by
 - **H7** `aug_all` has a lower escaped payload under `shadow` 2 than the best of the six published methods in that population (best by mean, which favours them), interval below 0.
 - **H8** Training on hiding accounts helps the published models as well: `mps_aug` and `rem_aug` remove at least half of the rise of `mps` and `rem`.
 Clean performance is reported for all, including where a published method is better than ours.
+
+## Outcome of the comparison (seeds 1000 to 1009; `records/full_sota.jsonl.gz`, `sota_summary.txt`)
+Escaped payload, `recal5`; differences in points with 95% intervals over ten seeds.
+
+| | Honduras | UAE | supported |
+|---|---|---|---|
+| H6 `mps`, `shadow` 2 minus clean | 65.7 [61.5, 69.9] | 24.3 [15.9, 32.7] | yes |
+| H6 `rem_p` | 50.6 [46.5, 54.7] | 78.0 [74.6, 81.4] | yes |
+| H6 `otp_s1` | 32.8 [27.6, 38.0] | 66.2 [59.4, 73.0] | yes |
+| H6 `tam` | 70.0 [63.5, 76.4] | 14.5 [11.1, 17.8] | yes |
+| H6 `nul10v` | 3.6 [1.9, 5.3] | 12.1 [11.0, 13.2] | no, UAE only |
+| H7 `aug_all` minus the best published method, `shadow` 2 (`nul10v` in both) | -5.8 [-10.8, -0.7] | -12.9 [-14.5, -11.3] | yes |
+| H8 share of the rise removed by `mps_aug` | 0.68 | 0.94 | yes |
+| H8 share of the rise removed by `rem_p_aug` | 0.75 | 0.54 | yes |
+
+- **H7 holds only for `recal5`.** Against the best published method of each threshold: `fpr5` Honduras 1.4 [-7.6, 10.4] (`adv`), UAE -13.6 [-14.9, -12.3];
+  `recal1` Honduras 2.2 [-3.4, 7.7] (`nul10v`), UAE -23.3 [-34.8, -11.8] (`mps`); `fpr1` Honduras 3.2 [-2.9, 9.3] (`otp_s1`), UAE **30.1 [20.1, 40.1]** (`tam`):
+  there the published method is clearly better.
+- **H8** holds under `recal5` and `fpr5`. Under `recal1` `mps_aug` removes 0.45 in Honduras and `rem_p_aug` 0.18 in UAE; under `fpr1` `rem_p_aug` removes 0.18 in UAE.
+- `mps_aug` is level with `aug_all` in UAE (-0.1 [-1.2, 1.1]) and better at 1% false positives (`aug_all` minus `mps_aug` 19.3 [11.5, 27.2] under `recal1`).
+- The closest rival `nul10v` uses training labels, an addition of this study. The best variant of the paper itself (`nul10p`) lets 26.1% escape on clean data in
+  Honduras and most of the content in UAE.
+- `tam` depends on posting times: when the attacker also hides in time (`tam_f`) escaped payload rises by 82.6 and 83.6 points.
