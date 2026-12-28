@@ -26,7 +26,7 @@ VEC = "../figures"   # vector copies
 def fig1():
     rho_t = np.linspace(0, 0.7, 200)
     sep_t = [theory(r, pi_B, delta, sigma, D)["sep"] for r in rho_t]
-    err_t = [theory(r, pi_B, delta, sigma, D)["err"] for r in rho_t]
+    err_t = [norm.cdf(-abs(theory(r, pi_B, delta, sigma, D, False)["snr"])) for r in rho_t]   # Phi(-SNR)
     rho_s = np.arange(0.0, 0.71, 0.1)
     sims = [simulate(float(r), pi_B, delta, sigma, D, n=300_000) for r in rho_s]
     raw = norm.cdf(-delta / (2 * sigma))
@@ -69,17 +69,17 @@ def fig2():
 
     fig, ax = plt.subplots(figsize=(4.2, 3.6))
     ax.plot(Ds, simple, color=GREEN, lw=2, ls="--",
-            label=r"low-SNR form $\frac{1-D^{-1/2}}{1+c}$")
-    ax.plot(Ds, exact, color=BLUE, lw=2, label=r"exact $\rho^\star(D)$")
+            label=r"closed form")
+    ax.plot(Ds, exact, color=BLUE, lw=2, label=r"Gaussian criterion, $r=2$")
     c_ = pi_B / (1 - pi_B)
     upper = np.minimum((1 + Ds**-0.5) / (1 + c_), 1.0)
     ax.plot(Ds, upper, color=VERM, lw=1.6, ls="-.",
-            label=r"upper edge (low-SNR form)")
+            label=r"upper boundary (closed form)")
     ax.fill_between(Ds, 0, exact, color=BLUE, alpha=0.10)
     ax.fill_between(Ds, exact, upper, color=VERM, alpha=0.10)
-    ax.text(40, 0.18, "network helps", fontsize=7.5, color="#33556b")
-    ax.text(38, 0.70, "network harms", fontsize=7.5, color="#7a4a2a")
-    ax.text(20, 0.93, "helps again, sign reversed (low-SNR form only)",
+    ax.text(40, 0.18, "averaging helps", fontsize=7.5, color="#33556b")
+    ax.text(38, 0.70, "averaging harms", fontsize=7.5, color="#7a4a2a")
+    ax.text(24, 0.93, "helps again, orientation reversed",
             fontsize=6.5, color="#555555")
     ax.set_xlabel("neighbourhood size $D$")
     ax.set_ylabel(r"critical camouflage ratio $\rho^\star$")

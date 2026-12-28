@@ -56,6 +56,17 @@ def calibrated_r(X, y, seed=0):
              for t in np.quantile(s,np.linspace(.001,.999,999)))
     return float(-2*norm.ppf(best)), float(best)
 
+def calibrated_r_heldout(X, y, seed=0):
+    """As calibrated_r, with the decision threshold chosen on 15% of accounts and the error read off another 15%."""
+    n=len(y); idx=np.random.default_rng(seed).permutation(n)
+    tr,va,te=idx[:int(.7*n)],idx[int(.7*n):int(.85*n)],idx[int(.85*n):]
+    X=X.astype(np.float64); Xs=(X-X[tr].mean(0))/(X[tr].std(0)+1e-9)
+    w=np.linalg.pinv(np.c_[Xs[tr],np.ones(len(tr))])@(2*y[tr]-1)
+    s=np.c_[Xs,np.ones(n)]@w
+    err=lambda i,t: .5*((s[i][y[i]==1]<=t).mean()+(s[i][y[i]==0]>t).mean())
+    t=min(np.quantile(s[va],np.linspace(.001,.999,999)),key=lambda t:err(va,t))
+    e=err(te,t); return float(-2*norm.ppf(e)), float(e)
+
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--dir",required=True)
     ap.add_argument("--out",default="mgtab_results.json"); a=ap.parse_args()

@@ -20,7 +20,7 @@ half = rho_half_benefit(D)
 
 fig, ax = plt.subplots(figsize=(4.2, 3.6))
 ax.axhline(base, color=GREEN, lw=1.6, ls="--", label=rf"no pruning ($\rho^\star={base:.3f}$)")
-ax.plot(ec, tol, color=BLUE, lw=2, label="full analysis")
+ax.plot(ec, tol, color=BLUE, lw=2, label="mean-field, both classes")
 ax.fill_between(ec, base, tol, color=BLUE, alpha=0.10)
 # the composition-only form, shown for contrast
 old = [base/(base + (1-x)*(1-base)) for x in ec]

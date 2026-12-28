@@ -76,6 +76,7 @@ def describe(rd, al, y, c, r, rs, rng, boot=200):
                 harm_deg_bot=float(hm(ib)), harm_deg_human=float(hm(ih)),
                 ratio=float(g), ratio_ci=ci(bs[:, 2]), ratio_sums=float(criterion(rS, eS, hm(ib), hm(ih), r)),
                 rho_star=rho_star(kappa, hm(ib), hm(ih), r),
+                rho_star_shares=rho_star(eta / rho, hm(ib), hm(ih), r) if eta > 0 else None,   # slope of the mean shares
                 err=e, err_ci=ci(bs[:, 3]), err_attr=float(norm.cdf(-r / 2)),
                 excess_ci=ci(bs[:, 3] - bs[:, 4]), bb=int(((y[rd] == 1) & (y[al] == 1)).sum()),
                 bot_reads_human=int(((y[rd] == 1) & (y[al] == 0)).sum()),
