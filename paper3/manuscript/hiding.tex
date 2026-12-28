@@ -19,15 +19,14 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{Governments and political groups run networks of social media accounts that push the same messages to make them look popular.
-Such accounts can be found by linking those that retweet the same content. But if they also retweet what ordinary users share, their links lead to ordinary users as well. Detectors are rarely tested
-against this behaviour, and they are judged by how many accounts they find rather than by how much of the campaign stays online. We address both
-points. In tweet records of two operations disclosed by Twitter, from Honduras and the United Arab Emirates, we let accounts add cover
-retweets, rebuild all networks, and measure the \emph{escaped payload}: the share of the campaign's retweets issued by
-accounts that the detector misses. When the threshold is adjusted so that 5\% of genuine accounts are always flagged, two cover retweets per campaign retweet raise the escaped payload of a graph neural network from 3\% to
-38\% and from 0.1\% to 64\%. The share of accounts missed is smaller, mainly because accounts
-that push more also hide more. Hiding also weakens five detectors from 2026, reimplemented and partly adapted by us, four of them strongly. Training on simulated hiding lowers the
-escaped payload to 16\% and 1\%, but helps less when only 1\% may be flagged. Without adjustment, 39\% of genuine accounts in Honduras are flagged instead. Detectors should therefore be tested on accounts that react, and judged by the content that remains.}
+\abstract{A government may praise itself on social media under its own name. The problem begins when it does so through hundreds of accounts that
+pose as independent citizens: readers then see public support that does not exist, and experiments show that such simulated support can shift opinions.
+Such accounts can be found by linking those that retweet the same content. But if they also retweet what ordinary users share, they become linked to ordinary users. If detectors are not tested against this behaviour, a platform may believe that it has removed a campaign while much of it still circulates. We measure this risk. In tweet records of two
+operations disclosed by Twitter, from Honduras and the United Arab Emirates, we let accounts add such cover retweets, rebuild all networks, and compute the
+\emph{escaped payload}: the share of the campaign's retweets issued by accounts that the detector misses. When the threshold is adjusted so that 5\% of genuine
+accounts are always flagged, two cover retweets per campaign retweet raise the escaped payload of a graph neural network from 3\% to 38\% and from 0.1\% to 64\%. Counting missed accounts understates the loss. Four of five detectors from 2026, reimplemented and partly adapted by us, are strongly weakened too.
+Training on simulated hiding lowers the escaped payload to 16\% and 1\%, but helps less when only 1\% may be flagged. Without adjustment, 39\% of genuine accounts in
+Honduras are flagged instead. Detectors should therefore be tested on accounts that react, and judged by the content that remains.}
 
 \keywords{information operations, coordinated behaviour, retweet networks, evasion, graph neural networks, social media}
 
@@ -37,12 +36,22 @@ escaped payload to 16\% and 1\%, but helps less when only 1\% may be flagged. Wi
 \label{sec:intro}
 
 In April 2020 Twitter announced that it had removed more than 3,000 accounts from Honduras, which it attributed to the social media
-manager of the country's president~\citep{cryst2020viva}. According to Twitter, the accounts had been heavily retweeting the president's own account~\citep{aspi2020honduras}. This is a
-common way to run an \emph{information operation}: many accounts under common control push the same messages, so that the messages look popular
-and travel further. Automated accounts have been found to amplify low-credibility articles in the first moments before they
-spread~\citep{shao2018spread}, and coordinated accounts sit closer to the root of information cascades than other
-accounts~\citep{cinelli2022coordinated}. Finding such accounts matters for anyone who wants to know which popularity is real.
+manager of the country's president~\citep{cryst2020viva}. According to Twitter, the accounts were fake, and they had been heavily retweeting the president's own account~\citep{aspi2020honduras}.
 
+\paragraph{Why this matters.}
+A president who praises himself under his own name does nothing unusual. Readers know who is speaking and can discount it. Retweets from thousands of fake accounts are different, because they hide who is
+speaking. A reader sees many citizens who seem to agree, although there is one office behind them. We call many accounts under common control that push the same messages in this way an \emph{information operation}. It can do harm in three ways.
+
+First, it can mislead people about what others think. People take the choices of others as a guide: in an experimental music market, showing how often songs had been downloaded changed which songs became successful~\citep{salganik2006experimental}. The same holds for
+faked support in politics. In an experiment with 2,353 participants, comments that simulated public support for pro-Russian positions altered opinions and made people less certain of their own~\citep{zerback2021disconcerting}. Second, it
+can change what spreads. Automated accounts have been found to amplify low-credibility articles in the first moments before they
+spread~\citep{shao2018spread}, and coordinated accounts sit closer to the root of information cascades than other
+accounts~\citep{cinelli2022coordinated}. Third, it distorts the record. Anyone who reads public opinion from social media, such as a journalist, a researcher or a public office, counts the operation as part of the public.
+
+How large these effects are in practice is disputed. For the Russian campaign on Twitter in the 2016 election in the United States, \citet{eady2023exposure} found no meaningful relationship between exposure and changes in attitudes or votes. But such a finding is itself possible only
+because the accounts of the campaign had been identified. An operation that is not found cannot be removed, and its influence cannot be measured either.
+
+\paragraph{Why detection works today.}
 The repetition that makes an operation effective also exposes it. Two strangers rarely retweet the same dozen posts, whereas two accounts of the same operation do.
 Researchers therefore link accounts that share the same content and look for dense groups or feed the resulting network to a classifier. Such
 \emph{co-retweet networks} have become a standard tool~\citep{pacheco2021uncovering,luceri2024unmasking,mannocci2026survey}, and on recorded operations they work very well. In our data a graph neural network on five networks misses accounts that hold only 3.4\%
@@ -54,7 +63,9 @@ keep pushing the campaign and also retweet ordinary posts that genuine users sha
 new account and no change to the campaign, yet every cover retweet can link the account to genuine users, until it no longer looks like a member of a closed
 group. The idea is not far-fetched. State-sponsored operations that run for years adapt to countermeasures~\citep{mannocci2026survey}. A network of
 Facebook pages that shared links in a coordinated way changed its tactics over a year, possibly to evade the rules of the platform, and later also began to post
-links to established news outlets~\citep{giglietto2020adapting}. How well detectors hold up when accounts mix in ordinary content is therefore a practical question, and it is the one we ask.
+links to established news outlets~\citep{giglietto2020adapting}. 
+
+If nobody studies this behaviour, there are two consequences. A platform that relies on good results on past operations may believe that it has removed a campaign while much of it continues, above all through the most active accounts. And because cover retweets also link ordinary users to the operation, a detector that keeps its old threshold may flag these users as well. We observe the first in both operations and the second in Honduras. How well detectors hold up when accounts mix in ordinary content is therefore a practical question, and it is the one we ask.
 
 \paragraph{Why existing tests do not answer it.}
 Two habits of evaluation stand in the way. The first concerns \emph{how accounts are allowed to react}. Most studies of coordination take the recorded behaviour as given.
@@ -769,6 +780,9 @@ Di Marco, N., Cinelli, M., Nakano, S., Frosini, A., 2026. Optimal and heuristic 
 \bibitem[Dou et al.(2020)]{dou2020caregnn}
 Dou, Y., Liu, Z., Sun, L., Deng, Y., Peng, H., Yu, P.S., 2020. Enhancing graph neural network-based fraud detectors against camouflaged fraudsters. In: Proceedings of the 29th ACM International Conference on Information and Knowledge Management (CIKM 2020). ACM. doi:10.1145/3340531.3411903
 
+\bibitem[Eady et al.(2023)]{eady2023exposure}
+Eady, G., Paskhalis, T., Zilinsky, J., Bonneau, R., Nagler, J., Tucker, J.A., 2023. Exposure to the Russian Internet Research Agency foreign influence campaign on Twitter in the 2016 US election and its relationship to attitudes and voting behavior. Nat Commun. 14:62. doi:10.1038/s41467-022-35576-9
+
 \bibitem[Elmas et al.(2026)]{elmas2026israel}
 Elmas, T., Silva, F.N., Pote, M., Dey, P., Chang, K.-C., Ye, J., Luceri, L., Buntain, C., Ferrara, E., Flammini, A., Menczer, F., 2026. Israel-Hamas war on X: a case study of coordinated campaigns and information integrity. arXiv preprint arXiv:2604.10566.
 
@@ -814,6 +828,9 @@ Pacheco, D., Hui, P.-M., Torres-Lugo, C., Truong, B.T., Flammini, A., Menczer, F
 \bibitem[Panayiotou et al.(2026)]{panayiotou2026setting}
 Panayiotou, G., Mannocci, L., Tesconi, M., 2026. Setting the clock: evaluating temporal window parameters for coordinated behavior detection. arXiv preprint arXiv:2609.21959.
 
+\bibitem[Salganik et al.(2006)]{salganik2006experimental}
+Salganik, M.J., Dodds, P.S., Watts, D.J., 2006. Experimental study of inequality and unpredictability in an artificial cultural market. Science 311(5762), 854-856. doi:10.1126/science.1121066
+
 \bibitem[Seckin et al.(2025)]{seckin2025labeled}
 Seckin, O.C., Pote, M., Nwala, A.C., Yin, L., Luceri, L., Flammini, A., Menczer, F., 2025. Labeled datasets for research on information operations. In: Proceedings of the International AAAI Conference on Web and Social Media. 19(1), pp. 2567-2574. doi:10.1609/icwsm.v19i1.35958
 
@@ -840,6 +857,9 @@ Xu, R., Hu, M., Yang, X., Jiang, M., Wang, Z., Gao, H., Cheng, R., 2026. OTPCL: 
 
 \bibitem[Yang et al.(2026)]{yang2026robctrl}
 Yang, Y., Zeng, X., Wu, Q., Peng, H., Xia, Y., Liu, H., Chong, B., Yu, P.S., 2026. RoBCtrl: attacking GNN-based social bot detectors via reinforced manipulation of bots control interaction. ACM Trans. Knowl. Discov. Data 20(9), 132. doi:10.1145/3847302
+
+\bibitem[Zerback et al.(2021)]{zerback2021disconcerting}
+Zerback, T., T\"opfl, F., Kn\"opfle, M., 2021. The disconcerting potential of online disinformation: persuasive effects of astroturfing comments and three strategies for inoculation against them. New Media Soc. 23(5), 1080-1098. doi:10.1177/1461444820908530
 
 \bibitem[Zhang et al.(2026)]{zhang2026botva}
 Zhang, L., Wang, X., Nie, H., Zhang, Z., Zhang, H., Wang, H., Liu, Y., 2026. BotVA: combating social bots via variational feature augmentation and adversarial graph learning. In: Proceedings of the 35th International Joint Conference on Artificial Intelligence (IJCAI 2026). p. 3223-31. doi:10.24963/ijcai.2026/358
