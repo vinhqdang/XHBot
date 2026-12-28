@@ -1,5 +1,5 @@
 \documentclass[11pt]{letter}
-\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \signature{Quang-Vinh Dang\\ British University Vietnam, Hung Yen, Vietnam\\ vinh.dq4@buv.edu.vn\\ ORCID 0000-0002-3877-8024}
@@ -16,7 +16,9 @@ what genuine users retweet. In tweet-level records of two operations disclosed b
 retweets per original one raise the share of the operation's retweets that escapes a graph neural network from 3.4\% to 38.4\%
 (Honduras) and from 0.1\% to 63.9\% (UAE), at a 5\% false-positive rate. The share of accounts missed is much smaller, so counting accounts understates
 the loss. Training on simulated hiding lowers the escaped share to 15.6\% and 1.4\%, but protection is weaker at a strict threshold.
-The hypotheses were fixed after a pilot and before the full experiment. One was not supported, and some results, mostly for Honduras, depend on how the threshold is set. The paper reports both.
+I also test five detectors that appeared in 2026, reimplemented from their papers and in one case extended with a rule of mine that uses known accounts. As configured, hiding raises the escaped share for all five, for four of them by at least 14 points in both operations.
+The detector trained on simulated hiding lets less escape than each of them in the main analysis, though not under every threshold, and the same training protects two of them as well.
+The first five hypotheses were fixed after a pilot and before the full experiment. The comparison with the methods of 2026 was added after that experiment, with its own hypotheses. Some hypotheses were not supported, and some results, mostly for Honduras, depend on how the threshold is set. The paper reports both.
 
 The study covers two operations on one platform, and the hiding is simulated. The paper states both limits.
 

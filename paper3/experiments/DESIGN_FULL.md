@@ -166,7 +166,9 @@ Escaped payload, `recal5`; differences in points with 95% intervals over ten see
 
 - **H7 holds only for `recal5`.** Against the best published method of each threshold: `fpr5` Honduras 1.4 [-7.6, 10.4] (`adv`), UAE -13.6 [-14.9, -12.3];
   `recal1` Honduras 2.2 [-3.4, 7.7] (`nul10v`), UAE -23.3 [-34.8, -11.8] (`mps`); `fpr1` Honduras 3.2 [-2.9, 9.3] (`otp_s1`), UAE **30.1 [20.1, 40.1]** (`tam`):
-  there the published method is clearly better.
+  there `tam` lets less escape but flags 5.1% of genuine accounts against 1.0%. With both held at 1% (`recal1`) it lets 78.3% escape and `aug_all` 45.0%.
+- At the fixed thresholds in Honduras the best rivals also flag more genuine accounts than `aug_all`: `adv` 30.0% against 13.4% (`fpr5`), `otp_s1` 20.1% against 2.7% (`fpr1`).
+  `nul10v` under `recal1` has no such cost.
 - **H8** holds under `recal5` and `fpr5`. Under `recal1` `mps_aug` removes 0.45 in Honduras and `rem_p_aug` 0.18 in UAE; under `fpr1` `rem_p_aug` removes 0.18 in UAE.
 - `mps_aug` is level with `aug_all` in UAE (-0.1 [-1.2, 1.1]) and better at 1% false positives (`aug_all` minus `mps_aug` 19.3 [11.5, 27.2] under `recal1`).
 - The closest rival `nul10v` uses training labels, an addition of this study. The best variant of the paper itself (`nul10p`) lets 26.1% escape on clean data in

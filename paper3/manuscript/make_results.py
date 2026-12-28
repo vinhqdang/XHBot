@@ -6,9 +6,9 @@ import matplotlib; matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 H = os.path.dirname(os.path.abspath(__file__)); REC = os.path.join(H, "..", "experiments", "records")
 D = collections.defaultdict(dict)
-for f in ("full_main", "full_adv"):
+for f in ("full_main", "full_adv", "full_sota"):
     for l in gzip.open(os.path.join(REC, f + ".jsonl.gz"), "rt"):
-        r = json.loads(l); D[r["pop"], r["detector"], r["attack"], float(r["strength"])][r["seed"]] = r
+        r = json.loads(l); k = r["pop"], r["detector"], r["attack"], float(r["strength"]); assert r["seed"] not in D[k], (f, k, r["seed"]); D[k][r["seed"]] = r
 SEEDS = range(1000, 1010); POP = {"hond": "Honduras", "uae": "UAE"}
 def v(p, d, a, s=0., m="escaped", q="recal5"): return np.array([100 * D[p, d, a, s][i][q][m] for i in SEEDS])
 def ci(x):
@@ -16,17 +16,19 @@ def ci(x):
 def num(x, n=1): s = f"{x:.{n}f}"; s = s[1:] if float(s) == 0 and s[0] == "-" else s; return f"${s}$"
 def iv(x): m, l, h = ci(x); return f"{num(m)} [{num(l)}, {num(h)}]"
 def cell(x): return f"{x.mean():.1f} ({x.std(ddof=1):.1f})"
+def mu(x): return f"{x.mean():.1f}"
+def na(p, d, a, s, q): return any(D[p, d, a, s][i][q] is None for i in SEEDS)  # no metric (no edges), printed as --
 def out(n, s): open(os.path.join(H, n), "w").write(s + "\n")
 MAIN = [("mlp", "MLP"), ("sim", "Simil."), ("sage_rt", "SAGE-R"), ("sage_crt", "SAGE-C"), ("multi", "Multi"), ("adv", "Adv"), ("aug_all", "Aug")]
 ROWS = [("clean", 0., "none"), None] + [x for g in (("random", "random"), ("mid", "mid"), ("shadow", "shadow"), ("target", "target")) for x in [(g[0], s, f"{g[1]} {s:g}") for s in (.5, 1., 2.)]] \
     + [("shadow", 4., "shadow 4"), None, ("flat", 2., "shadow 2, equal"), ("part25", 2., "shadow 2, 25\\%"), ("part50", 2., "shadow 2, 50\\%"), ("drop", .5, "drop half"), None] + [("edge", s, f"ties {s:g}") for s in (.5, 1., 2.)]
-def big(q, cap, lab, rows, dets):
-    s = f"\\begin{{table}}[!htbp]\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{3.5pt}}\n\\caption{{{cap}}}\n\\label{{{lab}}}\n\\begin{{tabular}}{{@{{}}l{'r' * len(dets)}@{{}}}}\n\\toprule\nHiding & " + " & ".join(n for _, n in dets) + " \\\\\n"
+def big(q, cap, lab, rows, dets, tc="3.5pt", f=cell):
+    s = f"\\begin{{table}}[!htbp]\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{{tc}}}\n\\caption{{{cap}}}\n\\label{{{lab}}}\n\\begin{{tabular}}{{@{{}}l{'r' * len(dets)}@{{}}}}\n\\toprule\nHiding & " + " & ".join(n for _, n in dets) + " \\\\\n"
     for p in POP:
         s += f"\\midrule\n\\multicolumn{{{len(dets) + 1}}}{{@{{}}l}}{{\\emph{{{POP[p]}}}}}\\\\\n"
         for r in rows:
             if r is None: s += "\\addlinespace\n"; continue
-            s += r[2] + "".join(" & --" if d == "sim" and r[0] == "edge" else " & " + cell(v(p, d, r[0], r[1], q=q)) for d, _ in dets) + " \\\\\n"
+            s += r[2] + "".join(" & --" if na(p, d, r[0], r[1], q) else " & " + f(v(p, d, r[0], r[1], q=q)) for d, _ in dets) + " \\\\\n"
     return s + "\\botrule\n\\end{tabular}\n\\end{table}"
 out("tab_full.tex", big("recal5", "Escaped payload in percent, mean (standard deviation) over ten runs, threshold at 5\\% false positives in the changed networks. The number after a strategy is the count of extra retweets per payload pair. MLP uses profiles only, so hiding cannot change it. Simil.\\ is not defined for added ties.", "tab:full", ROWS, MAIN))
 SHORT = [r for r in ROWS if r is None or r[0] == "clean" or r[1] == 2. or r[0] in ("drop",) or r[1] == 4.]
@@ -89,3 +91,37 @@ G = [x for x in MAIN if x[0] in ("sage_crt", "multi", "adv", "aug_all")]
 s = "\\begin{table}[!htbp]\n\\centering\\footnotesize\n\\caption{Genuine test accounts flagged / payload escaped, in percent, when the 5\\% threshold set before hiding is kept. Means over ten runs.}\n\\label{tab:genuine}\n\\begin{tabular}{@{}l" + "r" * len(G) + "@{}}\n\\toprule\nHiding & " + " & ".join(n for _, n in G) + " \\\\\n"
 for p in POP: s += f"\\midrule\n\\multicolumn{{{len(G) + 1}}}{{@{{}}l}}{{\\emph{{{POP[p]}}}}}\\\\\n" + "".join(n + "".join(f" & {v(p, d, a, x, 'gen_flag', 'fpr5').mean():.1f} / {v(p, d, a, x, q='fpr5').mean():.1f}" for d, _ in G) + " \\\\\n" for a, x, n in STR)
 out("tab_genuine.tex", s + "\\botrule\n\\end{tabular}\n\\end{table}")
+# detectors from 2026: columns Aug, then the methods, then the descriptive variants
+NEW = [("mps", "MPS"), ("rem_p", "ReMi"), ("otp_s1", "OTP-1"), ("tam", "Time"), ("nul10v", "Null-V")]
+PLUS = [("mps_aug", "MPS+"), ("rem_p_aug", "ReMi+")]
+DESC = [("otp", "OTP-2"), ("nul10p", "Null-P"), ("tam_f", "Time-H")]
+SOTA = [("clean", 0., "none"), ("random", 2., "random 2"), ("mid", 2., "mid 2"), ("shadow", 2., "shadow 2"), ("target", 2., "target 2"), ("shadow", 4., "shadow 4"), None, ("edge", 2., "ties 2")]
+out("tab_sota.tex", big("recal5", "Escaped payload in percent for detectors from 2026, mean (standard deviation) over ten runs, threshold at 5\\% false positives in the changed networks. \\emph{MPS+} and \\emph{ReMi+} are \\emph{MPS} and \\emph{ReMi} trained on hiding accounts as \\emph{Aug} is. \\emph{Time} and \\emph{Null-V} are computed from the records, so added ties do not apply to them.", "tab:sota", SOTA, [("aug_all", "Aug")] + NEW + PLUS, tc="2.0pt"))
+# rise from no hiding to shadow 2, and Aug minus each method under shadow 2 (paired by seed)
+s = "\\begin{table}[!htbp]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}\n\\caption{Rise of the escaped payload from no hiding to \\emph{shadow} 2, and difference between \\emph{Aug} and each method under \\emph{shadow} 2, in percentage points with 95\\% $t$ intervals over ten runs, 5\\% false positives in the changed networks. Negative differences favour \\emph{Aug}. The last three rows are descriptive: the full two-stage OTPCL, the product rule of the null-model paper, and \\emph{Time} when the operation also hides in time.}\n\\label{tab:sotaeffects}\n"
+s += "\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{Honduras} & \\multicolumn{2}{c}{UAE} \\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nMethod & rise & Aug minus method & rise & Aug minus method \\\\\n\\midrule\n"
+def eff(d, n): return n + " & " + " & ".join(f"{iv(v(p, d, *S) - v(p, d, 'clean'))} & {iv(v(p, 'aug_all', *S) - v(p, d, *S))}" for p in POP) + " \\\\\n"
+s += eff("adv", "Adv") + "".join(eff(d, n) for d, n in NEW) + "\\addlinespace\n" + "".join(eff(d, n) for d, n in PLUS) + "\\addlinespace\n" + "".join(eff(d, n) for d, n in DESC)
+out("tab_sota_effects.tex", s + "\\botrule\n\\end{tabular}\n\\end{table}")
+# escaped / genuine flagged under shadow 2: one row per detector, one column per operation and threshold
+s = "\\begin{table}[!htbp]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{2.5pt}\n\\caption{Payload escaped / genuine test accounts flagged under \\emph{shadow} 2, in percent, for four thresholds. Means over ten runs.}\n\\label{tab:sotathr}\n"
+s += "\\begin{tabular}{@{}l" + "r" * 8 + "@{}}\n\\toprule\n & \\multicolumn{4}{c}{Honduras} & \\multicolumn{4}{c}{UAE} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\nMethod" + (" & " + " & ".join(n for _, n in TH)) * 2 + " \\\\\n\\midrule\n"
+for d, n in [("aug_all", "Aug"), ("adv", "Adv")] + NEW + PLUS:
+    s += ("\\addlinespace\n" if d == PLUS[0][0] else "") + n + "".join(f" & {v(p, d, *S, q=q).mean():.1f} / {v(p, d, *S, m='gen_flag', q=q).mean():.1f}" for p in POP for q, _ in TH) + " \\\\\n"
+out("tab_sota_thresholds.tex", s + "\\botrule\n\\end{tabular}\n\\end{table}")
+out("tab_sota_full.tex", big("recal5", "Escaped payload in percent for the detectors from 2026 under all strategies, means over ten runs, threshold at 5\\% false positives in the changed networks. Names as in Tables~\\ref{tab:sota} and~\\ref{tab:sotaeffects}.", "tab:sotafull", ROWS, NEW + PLUS + DESC, f=mu))
+# one row per detector, grey: no hiding; blue with 95% interval: shadow 2
+SROWS = [("multi", "Multi"), ("adv", "Adv"), ("mps", "MPS"), ("rem_p", "ReMi"), ("otp_s1", "OTP-1"), ("tam", "Time"), ("nul10v", "Null-V"), None, ("mps_aug", "MPS+"), ("rem_p_aug", "ReMi+"), ("aug_all", "Aug")]
+fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.9), sharey=True)
+for x, p in zip(ax, POP):
+    x.grid(axis="x", color="#e3e3e3", lw=.5); x.set_axisbelow(True); k = 0; ys, names = [], []
+    for row in SROWS:
+        if row is None: k += 1; continue
+        d, n = row; c, m = ci(v(p, d, "clean")), ci(v(p, d, *S)); ys.append(k); names.append(n)
+        x.plot((c[0], m[0]), (k, k), color="#b5b5b5", lw=1.6, zorder=1)
+        x.scatter(c[0], k, s=16, marker="s", color="#8a8a8a", zorder=2, label="no hiding" if k == 0 else None)
+        x.errorbar(m[0], k, xerr=[[m[0] - m[1]], [m[2] - m[0]]], fmt="o", ms=4, color="#257de0", elinewidth=.8, capsize=0, zorder=3, label="shadow, two extra retweets per original" if k == 0 else None)
+        k += 1
+    x.set_yticks(ys, names); x.set_title(POP[p], fontsize=8); x.set_xlabel("escaped payload (%)"); x.set_xlim(0, 90)
+ax[0].invert_yaxis(); fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False); fig.tight_layout(rect=(0, .1, 1, 1))
+fig.savefig(os.path.join(H, "figures", "sota.pdf"), metadata={"Creator": None, "Producer": None, "CreationDate": None})
