@@ -142,14 +142,14 @@ trained on real account attributes.
     suspicious ties is the standard remedy, and it is a trade: down-weighting ties non-uniformly also reduces the number of
     ties left to average over. We give an effective-degree approximation of this trade
     (Section~\ref{sec:achievable}), link it to the distribution of attribute discrepancies, and test it by simulating a
-    threshold rule that removes ties by their score. The approximation is conservative in the settings we examine. At the measured settings of two review networks, plain averaging is worse than own attributes in the fitted model, and the best simulated threshold
-    on attribute discrepancy makes it better.
+    threshold rule that removes ties by their score. The approximation is conservative in the settings we examine. At the measured settings of two review networks, the simulated rule lowers the error of averaging. Whether averaging then beats own attributes
+    depends on how unequal degrees and compositions are represented.
 
     \item \textbf{Measurement on real networks.} We estimate $\rho$ on a labelled Twitter
     population, in the recorded direction, against it, for reciprocated ties and for the
     symmetrised relation. On the \emph{same} accounts $\hat\rho$ is about $0.99$ for social ties
     and about $0.6$ for shared content, so it is a property of a relation and not of a
-    population. Bots make up $9.3\%$ of the followers of humans but $1.4\%$ of the accounts humans follow. We separate the model's verdict from the behaviour of trained classifiers
+    population. By endpoint counts, bots make up $9.3\%$ of the followers of humans but $1.4\%$ of the accounts humans follow. We separate the model's verdict from the behaviour of trained classifiers
     and report both (Section~\ref{sec:transfer}).
 \end{itemize}
 
@@ -910,16 +910,17 @@ the raw quadratic form. We now ask what acting on such a score achieves.
 
 \begin{proposition}[Composition under tie scoring]
 \label{thm:sgtr}
-Let cross-class ties carry weight $a = 1-\bar e_c$ and within-class ties weight $b = 1-\bar e_w$, with $0\le a<b$. In a
+Let cross-class ties carry weight $a = 1-\bar e_c$ and within-class ties weight $b = 1-\bar e_w$, with $0<a\le b$. In a
 neighbourhood in which a fraction $\rho\in(0,1)$ of the alters is cross-class, these alters receive the share
 \begin{equation}
     \rho_{\mathrm{eff}}(\rho)
     \;=\; \frac{\rho(1-\bar e_c)}{\rho(1-\bar e_c) + (1-\rho)(1-\bar e_w)}
-    \;<\; \rho
+    \;\leq\; \rho
     \label{eq:rhoeff}
 \end{equation}
-of the total weight. If alters are drawn independently, the random share converges in probability to~\eqref{eq:rhoeff} as $D\to\infty$.
-If only composition changes, so that the condition $\rho_{\mathrm{eff}} < \rho^\star$ replaces $\rho<\rho^\star$, then for $\bar e_w = 0$ and $\bar e_c<1$ the tolerated camouflage is
+of the total weight, with strict inequality whenever $a<b$. (For $a=0$, perfect pruning, the share is zero whenever a within-class alter remains;
+see Proposition~\ref{cor:ceiling}.) If alters are drawn independently, the random share converges in probability to~\eqref{eq:rhoeff} as $D\to\infty$.
+If only composition changes, so that the condition $\rho_{\mathrm{eff}} < \rho^\star$ replaces $\rho<\rho^\star$, then for $\bar e_w = 0$ and $0\le\bar e_c<1$ the tolerated camouflage is
 \begin{equation}
     \rho^\star_{\mathrm{prune}}
     \;=\; \frac{\rho^\star}{\rho^\star + (1-\bar e_c)(1-\rho^\star)}
@@ -930,8 +931,7 @@ with equality if and only if $\bar e_c = 0$.
 \end{proposition}
 
 \begin{proof}
-The cross-class alters carry weight $a\rho D$ of a total $a\rho D + b(1-\rho)D$, which gives~\eqref{eq:rhoeff}; since $a<b$, the share is
-below $\rho$. With independent draws the cross-class fraction converges to $\rho$, and the share is a continuous function of that fraction.
+The cross-class alters carry weight $a\rho D$ of a total $a\rho D + b(1-\rho)D$, which gives~\eqref{eq:rhoeff}; since $a\le b$, the share is at most $\rho$, and below it if $a<b$. With independent draws the cross-class fraction converges to $\rho$, and the share is a continuous function of that fraction.
 For~\eqref{eq:rhostarsgtr}, set
 $\rho_{\mathrm{eff}}(\rho) = \rho^\star$ with $b=1$: the equation $\rho a = \rho^\star(\rho a + 1 - \rho)$
 rearranges to $\rho[a(1-\rho^\star) + \rho^\star] = \rho^\star$.
@@ -1028,7 +1028,8 @@ and at $\eta$. In the noise-dominated regime, and with the variances of the two 
     \;>\; 1 .
     \label{eq:pruned-condition}
 \end{equation}
-The mixture variance can be restored as in Theorem~\ref{thm:error}, with $\rho_{\mathrm{eff}}$ and $\eta_{\mathrm{eff}}$ in place of
+This pooled-variance approximation differs from the variance-equalised criterion of Theorem~\ref{thm:error} whenever pruning leaves the classes with unequal
+effective degrees; the two coincide when the effective degrees are equal. The mixture variance can be restored as in Theorem~\ref{thm:error}, with the sum of the two class standard deviations in the denominator and $\rho_{\mathrm{eff}}$ and $\eta_{\mathrm{eff}}$ in place of
 $\rho$ and $\eta$; we call the result \emph{mixture-adjusted}. Neither version is exact for a rule that uses the attributes
 themselves. A tie kept because $\mathbf{x}_u$ is close to $\mathbf{x}_v$ has an alter whose attributes are no longer distributed as in
 Definition~\ref{def:ccsbm}, and all scores of one reader share $\mathbf{x}_v$. Section~\ref{sec:validation-ext} measures the consequence.
@@ -1249,8 +1250,8 @@ justified in the literature by an ablation: removing the module costs accuracy o
 benchmark. Our analysis gives a stylised account of when such devices help.
 
 Tie-discarding modules are the case analysed in Section~\ref{sec:achievable}: discarding ties trades bias
-against the number of ties left to average over, so its benefit depends on the quality of the underlying suspicion score. At the measured settings of the two review networks, the best threshold
-on attribute discrepancy restores the advantage of averaging in the model, by a small margin on one of them
+against the number of ties left to average over, so its benefit depends on the quality of the underlying suspicion score. At the measured settings of the two review networks, thresholding
+attribute discrepancy lowers the error of averaging in the model, but whether it falls below that of own attributes depends on how degree and composition heterogeneity are represented
 (Section~\ref{sec:further}). Separating an actor's own attributes from its
 neighbours' is, by Theorem~\ref{thm:depth}, a way of making explicit and tunable a
 term that two rounds of averaging already supply at the fixed weight $1/D$. And because
@@ -1275,8 +1276,7 @@ Section~\ref{sec:transfer} examines trained classifiers.
 Unless stated otherwise we use $\pi_B = 0.3$ ($c \approx 0.4286$),
 $\|\Delta\| = 2$, $\sigma = 1$, and $D_B = D_H = D = 16$, drawing $4\times 10^5$ nodes per class
 per configuration ($1.5 \times 10^6$ for the crossover sweep). Errors are computed
-by exhaustive threshold search over the empirical distributions, so the reported
-figures are attained minima rather than plug-in estimates.
+by a grid search for the best threshold on the empirical distributions and not from a plug-in formula.
 Appendix~\ref{app:repro} records the remaining numerical choices.
 
 \subsection{Deflation and error}
@@ -1392,7 +1392,9 @@ $r$ & $c$ & nd & gc & shift & nd & gc & shift & nd & gc & shift\\
 \paragraph{Unequal degrees.}
 Table~\ref{tab:levels} repeats the comparison for different class degrees, with a simulation of $10^6$ nodes per class. The exact mixture
 crossover matches the simulation. Using~\eqref{eq:critical} at $D = D_B$ and ignoring $D_H$ would give $0.525$, $0.453$, $0.350$ and
-$0.576$, which is wrong by up to $0.19$ and in both directions. When humans have five times the
+$0.576$. Within the noise-dominated approximation, replacing the two class degrees by the bot degree alone thus changes the predicted crossover by as much as $0.238$
+in these configurations, and the direction depends on the degree ratio. Relative to the exact mixture crossover, the equal-degree closed form is off by up to $0.19$; that
+figure also includes the effect of the mixture variance and of the threshold rule. When humans have five times the
 degree of bots the Gaussian criterion lies $0.03$ to $0.05$ below the exact crossover, because the
 variance-equalised rule is not the best threshold when the two spreads differ. It errs towards
 declaring averaging harmful, so for the real data we also report an error minimised over thresholds
@@ -1424,8 +1426,7 @@ so in the model averages over small neighbourhoods are the first to lose their a
     \includegraphics[width=0.72\linewidth]{figures/theory_critical_ratio.png}
     \caption{Critical camouflage ratio against neighbourhood size, at equal degrees ($c=0.43$). The two lower curves are the first crossover
     in the closed form~\eqref{eq:critical} and under the Gaussian criterion at $r=2$. Below them, averaging over alters improves on
-    attributes alone. The upper curve is the second root $(1+D^{-1/2})/(1+c)$ of the closed form, truncated at $1$. Between the first crossover and this
-    boundary averaging is harmful; above it the neighbourhood is
+    attributes alone. The upper curve is the second root $(1+D^{-1/2})/(1+c)$ of the closed form, truncated at $1$. The shading refers to the closed form: between its two roots averaging is harmful; above the upper one the neighbourhood is
     informative again with the orientation reversed. The boundary exceeds $1$, so that no reversal regime exists, whenever
     $c < D^{-1/2}$.}
     \label{fig:critical}
@@ -1491,11 +1492,11 @@ $\rho = 0.897$ ($D=16$) and $0.974$ ($D=64$).
 \paragraph{Pruning by the score itself.}
 The analysis above fixes the weights by class. A deployed rule computes $s_{uv}$ and deletes ties, so the kept alters are
 selected on attributes. We simulate this rule: ties with $s_{uv}$ above the $(1-\bar e_w)$ quantile of the within-class law are deleted, the rest are
-averaged, a reader left without ties uses its own attributes, and the best threshold is then found on the averages. Table~\ref{tab:prune} compares
-the error with the mixture-adjusted mean-field prediction. Without pruning the two agree (crossover $0.464$ against $0.465$ and $0.464$ in the two simulations). With pruning the
+averaged, a reader left without ties uses its own attributes, and the best classification threshold is chosen on one set of draws and evaluated on an independent one. Table~\ref{tab:prune} compares
+the error with the mixture-adjusted mean-field prediction. Without pruning the two agree (crossover $0.464$ against $0.464$ and $0.462$ in the two simulations). With pruning the
 simulated error is lower in every configuration and the crossover is higher, by $0.01$ to $0.08$. The reason is selection. A tie survives when the alter's attributes are close to the reader's,
 so the average of the survivors also carries the reader's own attributes. In these configurations the approximation is therefore conservative: it understates the tolerance of
-a rule that uses attributes. At $\rho=0.58$ pruning lowers the error from $0.306$ to as little as $0.176$, which remains above the
+a rule that uses attributes. At $\rho=0.58$ pruning lowers the error from $0.306$ to as little as $0.177$, which remains above the
 $0.159$ of own attributes.
 
 \begin{table}[t]
@@ -1510,12 +1511,12 @@ per class). $\bar e_w$ and $\bar e_c$ are the fractions of within-class and cros
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
 $d$ & $\bar e_w$ & $\bar e_c$ & approx. & sim. & approx. & sim. \\
 \midrule
-8 & 0.05 & 0.13 & 0.48 & 0.51 & 0.278 & 0.237 \\
+8 & 0.05 & 0.13 & 0.48 & 0.51 & 0.278 & 0.236 \\
  & 0.20 & 0.36 & 0.49 & 0.54 & 0.251 & 0.187 \\
- & 0.50 & 0.67 & 0.47 & 0.54 & 0.253 & 0.176 \\\addlinespace
-32 & 0.05 & 0.08 & 0.47 & 0.48 & 0.297 & 0.276 \\
+ & 0.50 & 0.67 & 0.47 & 0.54 & 0.253 & 0.177 \\\addlinespace
+32 & 0.05 & 0.08 & 0.47 & 0.48 & 0.297 & 0.278 \\
  & 0.20 & 0.28 & 0.46 & 0.49 & 0.289 & 0.244 \\
- & 0.50 & 0.59 & 0.42 & 0.47 & 0.301 & 0.234 \\
+ & 0.50 & 0.59 & 0.42 & 0.47 & 0.301 & 0.235 \\
 \botrule
 \end{tabular}
 \end{table}
@@ -1542,7 +1543,7 @@ not diluted by unlabelled alters. MGTAB records seven relations on the same
 population, which lets us separate the social layer (following, friendship, mention,
 reply, quote) from a content-coordination layer (shared URLs, shared hashtags). We also use the
 two review networks of Dou et al.~\citep{dou2020caregnn} as a contrast case,
-reported in the prose below rather than in Table~\ref{tab:real}; these are not social
+reported in Section~\ref{sec:further} rather than in Table~\ref{tab:real}; these are not social
 ties and we draw no structural conclusion from them, but they carry the attribute
 information needed to evaluate the tie-scoring analysis of
 Section~\ref{sec:achievable}.
@@ -1780,26 +1781,46 @@ ties are useless for detecting bots. They show that plain averaging over them lo
 \label{sec:further}
 
 \paragraph{Attribute-based tie scoring.}
-We evaluate the threshold rule of Section~\ref{sec:achievable} at the settings of the two review networks. Both are undirected. The mean-field results assume equal degrees; we set them to
-the median degree $\tilde D$ of fraud accounts.
-To ensure comparability across datasets, $r$ is again calibrated from the held-out balanced error of a linear classifier (here with the threshold chosen on the evaluation
-part, Appendix~\ref{app:repro}). The moment-based plug-in disagrees with it in both directions: $1.17$ against $1.05$ on YelpChi, and $2.04$ against
-$2.65$ on Amazon.
+We evaluate the threshold rule of Section~\ref{sec:achievable} at the settings of the two review networks. Both are undirected. On Amazon we use the $8{,}639$ labelled
+accounts and the ties among them; the release also contains $3{,}305$ accounts without a label. As for MGTAB, $r$ is calibrated from the held-out balanced error of a linear score
+(Appendix~\ref{app:repro}), which gives $1.05$ on YelpChi and $2.61$ on Amazon. The moment-based plug-in is larger on both, $1.17$ and $2.85$.
 
-On YelpChi \texttt{homo} ($c=0.170$, $\tilde D=158$, $d=32$) the best mean-field threshold moves the noise-dominated
-tolerance from $0.7867$ to $0.7870$, and on Amazon \texttt{homo} ($c=0.074$, $\tilde D=145$,
-$d=25$) from $0.8539$ to $0.8808$. Both stay below the measured $\hat\rho$ of $0.805$
-and $0.897$. The mixture term is $0.17\sigma^2$ (YelpChi) and $0.65\sigma^2$ (Amazon) there; the mixture-adjusted approximations
-are slightly lower, $0.782$ and $0.855$. The optimum is interior and stable under enlarging the search domain, because a
+The mean-field results assume equal degrees, which we set to the median degree $\tilde D$ of fraud accounts.
+On the \texttt{homo} relation of YelpChi ($c=0.170$, $\tilde D=158$, $d=32$) the best mean-field threshold moves the noise-dominated
+tolerance from $0.7867$ to $0.7870$, and on that of Amazon ($c=0.105$, $\tilde D=112$,
+$d=25$) from $0.8195$ to $0.8528$. Both stay below the measured $\hat\rho$ of $0.805$
+and $0.862$. The mixture term is $0.17\sigma^2$ (YelpChi) and $0.81\sigma^2$ (Amazon) there; the mixture-adjusted approximations
+are lower, $0.782$ and $0.819$. The optimum is interior and stable under enlarging the search domain, because a
 rule that discards nearly every tie leaves nothing to average.
 
-These values rest on two simplifications, and simulating the rule in the model shows that both matter. First, the approximation is again conservative. With
-$D_B=D_H=\tilde D$, $\eta=c\hat\rho$ and ties removed by their score at $\bar e_w = 0.1, 0.2, \dots, 0.8$, the best threshold lowers the error of averaging from $0.361$ to
-$0.291$ on YelpChi and from $0.317$ to $0.104$ on Amazon; own attributes give $0.300$ and $0.093$. Second, degrees are unequal on Amazon, where benign accounts have
-$2.9$ times the mean degree of fraud accounts ($1.05$ times on YelpChi) and the measured $\hat\eta$ is $0.033$, half of $c\hat\rho=0.066$. With the measured $\hat\eta$
-and degree ratio, averaging without pruning has an error of $0.349$ on YelpChi and $0.114$ on Amazon, still worse than own attributes, and the best threshold lowers it to
-$0.284$ and $0.054$, better than own attributes on both. In the fitted model, attribute-based pruning thus does restore the advantage of averaging, by a small margin on YelpChi and a larger one on Amazon, although
-the mean-field tolerance stays below $\hat\rho$. These are statements about the fitted model; we did not train detectors on these networks.
+Simulating the rule shows how much these values depend on their simplifications. We use three specifications (Table~\ref{tab:review}). The first keeps the equal degrees and
+$\eta=c\hat\rho$ of the approximation. In the second, benign accounts have the larger degree $D_H$ implied by the measured ratio of mean degrees, $1.05$ on YelpChi and $3.64$ on Amazon. Account-weighted
+shares need not satisfy the endpoint identity of a symmetric model with fixed class degrees, so we impose $\eta=c(D_B/D_H)\hat\rho$. The third gives every account with at least one tie its observed degree and composition. In all three, attributes are drawn from the model.
+
+\begin{table}[t]
+\centering
+\caption{Balanced error of averaging on the review networks in the fitted model, without pruning and with the best simulated threshold on $s_{uv}$. The fraction pruned and the classification
+threshold are chosen on one set of draws and evaluated on independent ones (standard error of the simulation at most $0.0014$).}
+\label{tab:review}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{YelpChi} & \multicolumn{3}{c}{Amazon} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+class degrees and exposure & own & unpruned & pruned & own & unpruned & pruned \\
+\midrule
+equal, $\eta=c\hat\rho$ & 0.300 & 0.361 & 0.293 & 0.096 & 0.308 & 0.110 \\
+unequal, $\eta=c\frac{D_B}{D_H}\hat\rho$ & 0.300 & 0.344 & 0.281 & 0.096 & 0.046 & 0.028 \\
+observed per account & 0.300 & 0.426 & 0.323 & 0.096 & 0.240 & 0.103 \\
+\botrule
+\end{tabular}
+\end{table}
+
+Pruning lowers the error of averaging in every case, but its comparison with own attributes depends on the specification. With equal degrees, pruning restores the advantage of averaging on
+YelpChi but not on Amazon. With unequal class degrees it does so on YelpChi, whereas on Amazon averaging is already better than own attributes before pruning. With the observed degree and composition of each account,
+averaging is worse than own attributes on both networks and pruning narrows the gap without closing it. Whether pruning restores a lost
+advantage therefore depends on how degree and composition heterogeneity are represented (Remark~\ref{rem:hetero}). These are statements about the fitted model; we did not train detectors on these networks.
 
 \paragraph{Differences between relations.} The MGTAB relations are recorded
 on the same accounts, yet $\hat\rho$ and the crossover differ
@@ -1909,7 +1930,7 @@ Finally, the theory can be read from the attacker's side. Within the model, Coro
 camouflage needed to remove the advantage of averaging, and
 Proposition~\ref{thm:sgtr} approximates how much more is needed against a pruning
 defence. In the simulations at the measured settings of the two review networks, pruning on attribute
-discrepancy restores the advantage of averaging, narrowly on one of them. The defence buys operating range, and an adversary
+discrepancy always lowers the error of averaging, but it does not always bring it below that of own attributes. The defence buys operating range, and an adversary
 willing to spend more ties, or to imitate attributes as well, can exceed it. Treating $\rho$ as a
 strategic variable and analysing the resulting
 game between detector and adversary is a promising direction.
@@ -1928,10 +1949,10 @@ expression for the shift caused by the mixture variance. Pruning trades bias aga
 backtracking raises the crossover relative to one-layer aggregation, with a non-monotonic dependence on depth.
 
 On MGTAB we estimate $\hat\rho \approx 0.99$ for follows, mentions, replies and quotes, and $0.60$ and $0.63$ for
-shared URLs and hashtags. Under the fitted model and these estimates, every recorded relation type lies beyond
-the crossover, whether ties are symmetrised or read in either direction, with the exception of one view that rests on two bots. The exposure of humans depends on direction: bots are $9.3\%$ of their followers and $1.4\%$ of the accounts they follow. Trained classifiers
-that average an account with its neighbours lose accuracy on every relation. For models that keep the account's
-own attributes apart the loss is small or absent. The criterion is therefore a statement about averaging. Extending it to directed ties at
+shared URLs and hashtags. Under the fitted model, all six symmetrised relations lie in the regime where averaging reduces class separability. The estimated SNR ratio is also below one in every directed or
+reciprocated view with at least $50$ tied bots; we draw no inference from the remaining sparse views. The exposure of humans depends on direction: by endpoint counts, bots are $9.3\%$ of their followers and $1.4\%$ of the accounts they follow.
+Across the six symmetrised relations, the GCN-type classifier has a lower mean macro-F1 than the network that uses attributes only, while the GraphSAGE-type network, which keeps the account's
+own attributes apart, stays within one percentage point of it. The criterion is therefore a statement about averaging. Extending it to directed ties at
 depth, to several relations at once, and to learned pruning remains open.
 
 
@@ -1991,7 +2012,7 @@ analysed here.
 Not applicable.
 
 \subsection*{Code availability}
-All code is available at \url{https://github.com/vinhqdang/XHBot}; the results in this article correspond to commit \texttt{5217844}. Directory \texttt{paper2/theory} contains:
+All code is available at \url{https://github.com/vinhqdang/XHBot}; the results in this article correspond to commit \texttt{17db123}. Directory \texttt{paper2/theory} contains:
 \begin{itemize}
 \item \texttt{csbm\_validation.py}, \texttt{refine\_and\_thca.py}: simulations and closed-form checks, Tables~\ref{tab:deflation} and~\ref{tab:critical};
 \item \texttt{finite\_mixture.py}: exact mixture errors and pruning simulation, Tables~\ref{tab:levels}--\ref{tab:prune} and Appendix~\ref{app:mixture};
@@ -1999,7 +2020,7 @@ All code is available at \url{https://github.com/vinhqdang/XHBot}; the results i
 \item \texttt{extensions2.py}, \texttt{corrections.py}: pruning and depth, Section~\ref{sec:validation-ext};
 \item \texttt{prepare\_mgtab.py}, \texttt{directed\_degree.py}: preprocessing, handling of direction and all estimators, Tables~\ref{tab:real} and~\ref{tab:directed};
 \item \texttt{r\_splits.py}: calibration of $r$;
-\item \texttt{review\_tolerance.py}, \texttt{review\_pruning.py}: the review networks, Section~\ref{sec:further}.
+\item \texttt{real\_data.py}, \texttt{review\_r.py}, \texttt{review\_tolerance.py}, \texttt{review\_pruning.py}: the review networks, Section~\ref{sec:further} and Table~\ref{tab:review}.
 \end{itemize}
 Directory \texttt{paper2/experiments} contains the classifiers of Section~\ref{sec:transfer}: \texttt{run\_inputs.py} and
 \texttt{run\_directed\_inputs.py} for the linear ones and \texttt{run\_relations.py} for the networks, with their records.
@@ -2151,16 +2172,16 @@ The paper thus uses three levels of approximation: the noise-dominated closed fo
 threshold, and the exact mixture with the best threshold. Setting $\varepsilon_{\mathrm{mix}}=\Phi(-r/2)$ with $\eta=\kappa\rho$ gives the mixture crossovers in
 Tables~\ref{tab:critical} and~\ref{tab:levels}. If cross-class ties carry weight $a$ and within-class ties weight $1$, the component with
 $k$ cross-class alters has mean $\pm\frac r2\,(D-k-ak)/(D-k+ak)$ and variance $(D-k+a^2k)/(D-k+ak)^2$, which gives the last two columns of Table~\ref{tab:sgtr}.
-The infimum is taken over $4{,}001$ equally spaced thresholds.
+The mixture distribution functions are evaluated exactly; the minimum over thresholds is approximated on a grid of $4{,}001$ equally spaced values.
 
 \section{Computational details}
 \label{app:repro}
 
 The simulations of deflation and error draw $4\times10^{5}$ nodes per class per configuration, raised to
-$1.5\times10^{6}$ for the crossover sweep; Table~\ref{tab:levels} uses $10^6$, Table~\ref{tab:prune} $6\times10^4$, and the review networks
-four runs of $10^4$ per class and threshold. Errors are obtained by exhaustive
-threshold search over the empirical distributions rather than by a plug-in formula, so
-the reported values are attained minima. Edge-score laws are evaluated exactly from the
+$1.5\times10^{6}$ for the crossover sweep; Table~\ref{tab:levels} uses $10^6$, Table~\ref{tab:prune} $6\times10^4$, and Table~\ref{tab:review}
+$2\times10^4$ per class for each choice and five further sets of that size for the evaluation. Errors are minimised numerically over the threshold grids set in the scripts: $4{,}001$ values for the simulations of deflation, error and
+crossover, $1{,}501$ for the simulation with unequal degrees, $2{,}001$ for the pruning simulations and $801$ for the account-level errors. In the pruning simulations the threshold is chosen on one set of draws and the
+error measured on another; for the review networks $\bar e_w$ is chosen on the first set too, among eleven values from $0.01$ to $0.8$. Edge-score laws are evaluated exactly from the
 central and non-central $\chi^2$ distributions rather than by their Gaussian
 approximation, which is used only where stated. The depth quantities require the
 distance profile of an $L$-step walk on the $D$-regular tree; we obtain it by iterating
@@ -2175,10 +2196,8 @@ of~\eqref{eq:views} are formed from the result; the symmetrised one treats a tie
 either direction. Estimators are those listed in Section~\ref{sec:measuring}. In each view, accounts without an alter are excluded
 from $\hat\rho$, $\hat\eta$ and the harmonic mean degrees, and included, with degree zero, in the arithmetic mean degrees of the identities.
 The attribute separation $r$ is calibrated from the
-balanced error of a least-squares linear score, fitted by pseudoinverse to labels $\pm1$ on a random $70\%$ of accounts. On MGTAB the decision threshold is chosen on a further $15\%$
-and the error measured on the remaining $15\%$, over twelve splits. The bootstrap cycles through these twelve values of $r$ while resampling accounts. For the review networks the threshold was chosen on the
-evaluation part ($30\%$) of a single split, which slightly favours attributes; the two resulting values of $r$ are entered as constants in \texttt{review\_tolerance.py}. Their simulations with
-unequal degrees set $D_B=\tilde D$ and $D_H$ by the ratio of mean degrees. Account-level errors are minima over a grid of $801$ thresholds.
+balanced error of a least-squares linear score, fitted by pseudoinverse to labels $\pm1$ on a random $70\%$ of accounts. The decision threshold is chosen on a further $15\%$
+and the error measured on the remaining $15\%$, over twelve splits. The mean over splits is used; it is $1.05$ (SD $0.03$) on YelpChi and $2.61$ (SD $0.17$) on Amazon. On MGTAB the bootstrap cycles through these twelve values of $r$ while resampling accounts. The second specification in Table~\ref{tab:review} sets $D_B=\tilde D$ and rounds $D_H$ to $166$ (YelpChi) and $408$ (Amazon).
 
 The networks of Section~\ref{sec:transfer} have $64$ hidden units and dropout $0.5$, and are trained for $200$
 epochs with Adam, learning rate $0.01$, weight decay $5\times10^{-4}$ and class-weighted cross-entropy. Validation macro-F1 is evaluated every five epochs and the best checkpoint is
