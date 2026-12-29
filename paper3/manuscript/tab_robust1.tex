@@ -1,6 +1,6 @@
 \begin{table}[!htbp]
 \centering\footnotesize\setlength{\tabcolsep}{2.2pt}
-\caption{Escaped payload in percent under changed settings, at the reset 1\% threshold: \emph{Multi} when nobody hides and under \emph{shadow} with $c=2$, \emph{Aug} under \emph{shadow}, and the benefit of \emph{Aug} (\emph{Multi} minus \emph{Aug} under hiding, in points with 95\% $t$ interval, paired by run). Means over ten runs for the main analysis and the payload definitions, over five runs for the others. In \emph{later, networks} profiles and accounts are those of the full period; in \emph{later, restricted} the training networks, training attributes and choice of accounts use only information from before the cut.}
+\caption{Escaped payload in percent under changed settings, at the reset 1\% threshold: \emph{Multi} when nobody hides and under \emph{shadow} with $c=2$, \emph{Aug} under \emph{shadow}, and the benefit of \emph{Aug} (\emph{Multi} minus \emph{Aug} under hiding, in points with 95\% $t$ interval, paired by run). Means over ten runs for the main analysis and the payload definitions, over five runs for the others. \emph{Network only} keeps the profiles and accounts of the full period; \emph{restricted training} takes the training networks, the training attributes and the choice of accounts from records before the cut.}
 \label{tab:robustone}
 \begin{tabular}{@{}lrrrlrrrl@{}}
 \toprule
@@ -34,9 +34,9 @@ weighted links & 8.4 & 62.2 & 33.7 & $28.5$ [$15.0$, $42.1$] & 0.2 & 54.2 & 28.0
 50\% & 8.3 & 67.0 & 26.7 & $40.2$ [$30.8$, $49.7$] & 0.2 & 83.2 & 39.9 & $43.3$ [$19.9$, $66.7$] \\
 \addlinespace
 \multicolumn{9}{@{}l}{\emph{Transfer}}\\
-later, networks & 13.6 & 64.4 & 36.2 & $28.2$ [$9.9$, $46.4$] & 0.4 & 91.8 & 43.3 & $48.5$ [$37.1$, $60.0$] \\
-later, restricted & 32.1 & 77.5 & 80.7 & $-3.2$ [$-9.7$, $3.3$] & 1.1 & 93.1 & 68.4 & $24.7$ [$-2.6$, $52.0$] \\
-other operation & 89.3 & 100.0 & 99.9 & $0.06$ [$-0.04$, $0.17$] & 3.0 & 91.9 & 84.1 & $7.8$ [$1.7$, $13.9$] \\
+temporal: network only & 13.6 & 64.4 & 36.2 & $28.2$ [$9.9$, $46.4$] & 0.4 & 91.8 & 43.3 & $48.5$ [$37.1$, $60.0$] \\
+temporal: restricted training & 32.1 & 77.5 & 80.7 & $-3.2$ [$-9.7$, $3.3$] & 1.1 & 93.1 & 68.4 & $24.7$ [$-2.6$, $52.0$] \\
+cross-operation transfer & 89.3 & 100.0 & 99.9 & $0.06$ [$-0.04$, $0.17$] & 3.0 & 91.9 & 84.1 & $7.8$ [$1.7$, $13.9$] \\
 \botrule
 \end{tabular}
 \end{table}

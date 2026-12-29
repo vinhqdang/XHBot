@@ -22,7 +22,7 @@ ROWS = [("Main analysis", "ref", None), None, ("\\emph{Payload}",), ("campaign h
         ("\\emph{Population}",), ("hashtags from training only", "poptrain", None), ("no hashtag filter", "popall", None), None,
         ("\\emph{Networks}",), ("$u_{\\max}=50$", "umax50", None), ("$u_{\\max}=200$", "umax200", None), ("$q=25$", "q25", None), ("$q=100$", "q100", None), ("weighted links", "weighted", None), ("24-hour window", "win24", None), None,
         ("\\emph{Operation labels retained}",), ("10\\%", "know10", None), ("25\\%", "know25", None), ("50\\%", "know50", None), None,
-        ("\\emph{Transfer}",), ("later, networks", "time", None), ("later, restricted", "prospective", None), ("other operation", "cross", None)]
+        ("\\emph{Transfer}",), ("temporal: network only", "time", None), ("temporal: restricted training", "prospective", None), ("cross-operation transfer", "cross", None)]
 def fmt(p, c, pay, q="recal5"):
     if not D[p, c, "multi", "shadow2"]: return " & -- & -- & -- & --", None
     a, b, e = (v(p, c, *k, q=q, pay=pay) for k in (("multi", "clean"), ("multi", "shadow2"), ("aug", "shadow2"))); r, g = ci(b - a), ci(b - e)
@@ -36,9 +36,17 @@ def rob(q):
         for p, (_, s) in zip(POP, c):
             if s: print(q, p, x[0], "n", s[2], "rise %.1f [%.1f, %.1f]" % s[0], "benefit %.1f [%.1f, %.1f]" % s[1], "" if s[0][1] > 0 and s[1][1] > 0 else "FAILS")
     return b
-CAP = r"Escaped payload in percent under changed settings, at the %s threshold: \emph{Multi} when nobody hides and under \emph{shadow} with $c=2$, \emph{Aug} under \emph{shadow}, and the benefit of \emph{Aug} (\emph{Multi} minus \emph{Aug} under hiding, in points with 95\%% $t$ interval, paired by run). Means over ten runs for the main analysis and the payload definitions, over five runs for the others. In \emph{later, networks} profiles and accounts are those of the full period; in \emph{later, restricted} the training networks, training attributes and choice of accounts use only information from before the cut."
+CAP = r"Escaped payload in percent under changed settings, at the %s threshold: \emph{Multi} when nobody hides and under \emph{shadow} with $c=2$, \emph{Aug} under \emph{shadow}, and the benefit of \emph{Aug} (\emph{Multi} minus \emph{Aug} under hiding, in points with 95\%% $t$ interval, paired by run). Means over ten runs for the main analysis and the payload definitions, over five runs for the others. \emph{Network only} keeps the profiles and accounts of the full period; \emph{restricted training} takes the training networks, the training attributes and the choice of accounts from records before the cut."
 out("tab_robust.tex", tbl(CAP % "reset 5\\%", "tab:robust", "@{}lrrrlrrrl@{}", rob("recal5"), "2.2pt"))
 out("tab_robust1.tex", tbl(CAP % "reset 1\\%", "tab:robustone", "@{}lrrrlrrrl@{}", rob("recal1"), "2.2pt"))
+# the same contrasts at the thresholds set before hiding, as a text file
+b = "Contrasts of the robustness rule at thresholds fixed before hiding: percentage points, 95% t interval, paired by run.\nrise: Multi, shadow c=2 minus no hiding; benefit: Multi minus Aug under shadow c=2.\n"
+for q, t in (("fpr5", "fixed 5%"), ("fpr1", "fixed 1%")):
+    for x in ROWS:
+        if x is None or len(x) == 1 or x[2] is not None: continue
+        for p in POP:
+            r, g, n = fmt(p, x[1], x[2], q)[1]; b += f"{t} | {p} | {x[0] + (' of labels retained' if x[1].startswith('know') else '')} | n={n} | rise {r[0]:.1f} [{r[1]:.1f}, {r[2]:.1f}] | benefit {g[0]:.1f} [{g[1]:.1f}, {g[2]:.1f}]\n"
+open(os.path.join(H, "..", "experiments", "records", "robust_fixed.txt"), "w").write(b.replace("\\%", "%").replace("$", "").replace("\\max", "max"))
 # both contrasts of the robustness rule, at both reset thresholds
 b = " & \\multicolumn{2}{c}{Honduras} & \\multicolumn{2}{c}{UAE} \\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nVariant & rise of Multi & benefit of Aug & rise of Multi & benefit of Aug \\\\\n"
 def ivs(c): return iv2(c) if abs(c[1]) < .05 else f"{num(c[0])} [{num(c[1])}, {num(c[2])}]"
