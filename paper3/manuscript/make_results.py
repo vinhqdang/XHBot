@@ -165,10 +165,10 @@ OC = [("multi", "Multi"), ("adv", "Adv"), ("aug_all", "Aug"), None] + NEW; b = "
 for p in POP:
     b += f"\\midrule\n\\multicolumn{{7}}{{@{{}}l}}{{\\emph{{{POP[p]}}}}}\\\\\n"
     for x in OC: b += "\\addlinespace\n" if x is None else x[1] + "".join(f" & {mu(v(p, x[0], *a, m='missed_payload'))} & {mu(v(p, x[0], *a))} & {iv(v(p, x[0], *a, m='pushed_kept'))}" for a in (("clean", 0.), S)) + " \\\\\n"
-out("tab_outcomes.tex", tbl(r"Three outcomes in percent at the reset 5\% threshold: accounts missed $M$ among the operation accounts with at least one original retweet, escaped payload $E$, and coverage $C$, the share of distinct tweets that keep an undetected amplifier. Means over ten runs, for $C$ with 95\% $t$ intervals.", "tab:outcomes", "@{}lrrlrrl@{}", b, "3.5pt"))
+out("tab_outcomes.tex", tbl(r"Three outcomes in percent at the reset 5\% threshold: accounts missed $M$ among the operation accounts with at least one original retweet, escaped payload $E$, and residual coverage $C$, the share of distinct tweets that keep an undetected amplifier. Lower values indicate better detection for all three. Means over ten runs, for $C$ with 95\% $t$ intervals.", "tab:outcomes", "@{}lrrlrrl@{}", b, "3.5pt"))
 # accounts missed against escaped payload, with the Lorenz bounds; filled: budget follows payload, hollow: equal budget
 CO = json.load(open(os.path.join(REC, "concentration.json"))); LF = [("multi", "Multi", "o", "#257de0"), ("adv", "Adv", "s", "#f47230"), ("aug_all", "Aug", "^", "#00b894")]
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 3.2), sharex=True, sharey=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.3, 3.4), sharex=True, sharey=True)
 AT = {("hond", "otp_s1"): ((-1, 6), "right"), ("hond", "nul10v"): ((-5, -9), "left"), ("uae", "mps"): ((-2, 6), "center"), ("uae", "tam"): ((-2, -10), "center")}
 for x, p in zip(ax, POP):
     g = 100 * np.array(CO[p]["x"]); x.fill_between(g, 100 * np.array(CO[p]["low"]), 100 * np.array(CO[p]["high"]), color="#eeeeee", lw=0, zorder=0); x.plot((0, 100), (0, 100), color="#8a8a8a", lw=.7, ls="--", zorder=1)
@@ -177,9 +177,9 @@ for x, p in zip(ax, POP):
         x.annotate("", f_, e_, arrowprops=dict(arrowstyle="-", color="#b5b5b5", lw=.8), zorder=1); x.scatter(*e_, s=26, marker=m, fc="white", ec=c, lw=1.1, zorder=3); x.scatter(*f_, s=28, marker=m, color=c, ec="white", lw=.4, zorder=4)
     for d, n in NEW:
         q = v(p, d, *S, m="missed_payload").mean(), v(p, d, *S).mean(); x.scatter(*q, s=18, marker="D", color="#666666", ec="white", lw=.4, zorder=3)
-        x.annotate(n, q, xytext=AT.get((p, d), ((5, -3), "left"))[0], ha=AT.get((p, d), (0, "left"))[1], textcoords="offset points", fontsize=6.5, color="#444444")
+        x.annotate(n, q, xytext=AT.get((p, d), ((5, -3), "left"))[0], ha=AT.get((p, d), (0, "left"))[1], textcoords="offset points", fontsize=7, color="#444444")
     x.set_title(POP[p], fontsize=8); x.set_xlabel("accounts missed $M$ (%)"); x.set_xlim(0, 100); x.set_ylim(0, 100); x.set_aspect("equal")
 ax[0].set_ylabel("escaped payload $E$ (%)")
-LG = [Line2D([], [], ls="", marker=m, ms=5, color=c, label=f"{n}, budget follows payload") for _, n, m, c in LF] + [Line2D([], [], ls="", marker=m, ms=5, mfc="white", mec=c, label=f"{n}, equal budget") for _, n, m, c in LF] + [Line2D([], [], ls="", marker="D", ms=4, color="#666666", label="methods from 2026"), plt.Rectangle((0, 0), 1, 1, fc="#eeeeee", label="possible range of $E$ for each $M$"), Line2D([], [], color="#8a8a8a", lw=.7, ls="--", label="$E=M$")]
-fig.legend(handles=LG, loc="lower center", ncol=3, frameon=False, fontsize=6.5); fig.tight_layout(rect=(0, .14, 1, 1))
+LG = [Line2D([], [], ls="", marker=m, ms=5, color=c, label=f"{n}, budget follows payload") for _, n, m, c in LF] + [Line2D([], [], ls="", marker=m, ms=5, mfc="white", mec=c, label=f"{n}, equal budget") for _, n, m, c in LF] + [Line2D([], [], ls="", marker="D", ms=4, color="#666666", label="methods from 2026"), plt.Rectangle((0, 0), 1, 1, fc="#eeeeee", label="Lorenz bounds on $E$"), Line2D([], [], color="#8a8a8a", lw=.7, ls="--", label="$E=M$")]
+fig.legend(handles=LG, loc="lower center", ncol=3, frameon=False, fontsize=6.5, columnspacing=1, handletextpad=.3); fig.tight_layout(rect=(0, .14, 1, 1))
 fig.savefig(os.path.join(H, "figures", "lorenz.pdf"), metadata={"Creator": None, "Producer": None, "CreationDate": None})

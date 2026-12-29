@@ -272,7 +272,8 @@ def draw_example(path):
         SCENE_KEY = s
         MISSED_NOW = set(MISSED[s])
         m, e = len(MISSED[s]), ESCAPED[s]
-        footer = f"accounts missed {m}/3, payload escaped {e}/7"
+        cv = len(set().union(*(PAYLOAD[h] for h in MISSED[s])))
+        footer = f"accounts missed {m}/3, payload escaped {e}/7,\nitems with an undetected amplifier {cv}/4"
         draw_panel(fig, x0, 0.74, title, EDGES[s], footer, show_missed=True)
     handles = [
         Line2D([], [], marker="o", ls="none", ms=7, mfc=ORANGE, mec=ORANGE, label="known operation account"),
@@ -391,13 +392,13 @@ def draw_pipeline(path):
     top = ["Tweet\nrecords",
            "Five networks\nretweet, mention,\nreply, co-retweet,\nshared hashtag",
            "Detector\ntrained on\nknown accounts",
-           "Threshold\n5% of genuine\naccounts flagged",
-           "Escaped payload\n$E$"]
+           "Threshold\nnominal\nvalidation\nFPR of 5%",
+           "Accounts\nmissed $M$\nEscaped payload $E$\nCoverage $C$"]
     bottom = ["Records +\ncover retweets\nof the accounts\nto be found",
               "Five networks,\nrebuilt",
               "Same detector,\nnot retrained",
               "Threshold:\nkept, or reset\nto 5%",
-              "Escaped payload\n$E'$"]
+              "Accounts\nmissed $M'$\nEscaped payload $E'$\nCoverage $C'$"]
     changed = [True, True, False, True, True]
     for i in range(5):
         box(COL_X[i], TOP_Y, BW, BH, top[i], BOXGREY, 0.9)

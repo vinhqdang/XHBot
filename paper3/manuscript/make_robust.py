@@ -21,8 +21,8 @@ def tbl(cap, lab, cols, body, tc="3pt"): return f"\\begin{{table}}[!htbp]\n\\cen
 ROWS = [("Main analysis", "ref", None), None, ("\\emph{Payload}",), ("campaign hashtag", "ref", "camp"), ("$\\ge2$ operation accounts", "ref", "op2"), ("$\\ge5$ operation accounts", "ref", "op5"), None,
         ("\\emph{Population}",), ("hashtags from training only", "poptrain", None), ("no hashtag filter", "popall", None), None,
         ("\\emph{Networks}",), ("$u_{\\max}=50$", "umax50", None), ("$u_{\\max}=200$", "umax200", None), ("$q=25$", "q25", None), ("$q=100$", "q100", None), ("weighted links", "weighted", None), ("24-hour window", "win24", None), None,
-        ("\\emph{Known operation accounts}",), ("10\\%", "know10", None), ("25\\%", "know25", None), ("50\\%", "know50", None), None,
-        ("\\emph{Transfer}",), ("later, networks", "time", None), ("later, prospective", "prospective", None), ("other operation", "cross", None)]
+        ("\\emph{Operation labels retained}",), ("10\\%", "know10", None), ("25\\%", "know25", None), ("50\\%", "know50", None), None,
+        ("\\emph{Transfer}",), ("later, networks", "time", None), ("later, restricted", "prospective", None), ("other operation", "cross", None)]
 def fmt(p, c, pay, q="recal5"):
     if not D[p, c, "multi", "shadow2"]: return " & -- & -- & -- & --", None
     a, b, e = (v(p, c, *k, q=q, pay=pay) for k in (("multi", "clean"), ("multi", "shadow2"), ("aug", "shadow2"))); r, g = ci(b - a), ci(b - e)
@@ -36,7 +36,7 @@ def rob(q):
         for p, (_, s) in zip(POP, c):
             if s: print(q, p, x[0], "n", s[2], "rise %.1f [%.1f, %.1f]" % s[0], "benefit %.1f [%.1f, %.1f]" % s[1], "" if s[0][1] > 0 and s[1][1] > 0 else "FAILS")
     return b
-CAP = r"Escaped payload in percent under changed settings, at the %s threshold: \emph{Multi} when nobody hides and under \emph{shadow} with $c=2$, \emph{Aug} under \emph{shadow}, and the benefit of \emph{Aug} (\emph{Multi} minus \emph{Aug} under hiding, in points with 95\%% $t$ interval, paired by run). Means over ten runs for the main analysis and the payload definitions, over five runs for the others. In \emph{later, networks} profiles and accounts are those of the full period; in \emph{later, prospective} the training networks, attributes and choice of accounts use only information from before the cut."
+CAP = r"Escaped payload in percent under changed settings, at the %s threshold: \emph{Multi} when nobody hides and under \emph{shadow} with $c=2$, \emph{Aug} under \emph{shadow}, and the benefit of \emph{Aug} (\emph{Multi} minus \emph{Aug} under hiding, in points with 95\%% $t$ interval, paired by run). Means over ten runs for the main analysis and the payload definitions, over five runs for the others. In \emph{later, networks} profiles and accounts are those of the full period; in \emph{later, restricted} the training networks, training attributes and choice of accounts use only information from before the cut."
 out("tab_robust.tex", tbl(CAP % "reset 5\\%", "tab:robust", "@{}lrrrlrrrl@{}", rob("recal5"), "2.2pt"))
 out("tab_robust1.tex", tbl(CAP % "reset 1\\%", "tab:robustone", "@{}lrrrlrrrl@{}", rob("recal1"), "2.2pt"))
 # both contrasts of the robustness rule, at both reset thresholds
@@ -47,7 +47,7 @@ for q, t in (("recal5", "Threshold reset, 5\\%"), ("recal1", "Threshold reset, 1
     b += f"\\midrule\n\\multicolumn{{5}}{{@{{}}l}}{{{t}}}\\\\\n"
     for x in ROWS:
         if x is None or len(x) == 1: continue
-        z = [fmt(p, x[1], x[2], q)[1] for p in POP]; b += x[0].replace("10\\%", "10\\% known").replace("25\\%", "25\\% known").replace("50\\%", "50\\% known") + "".join(f" & {ivs(r)} & {ivs(g)}" for r, g, _ in z) + " \\\\\n"
+        z = [fmt(p, x[1], x[2], q)[1] for p in POP]; b += x[0].replace("10\\%", "10\\% retained").replace("25\\%", "25\\% retained").replace("50\\%", "50\\% retained") + "".join(f" & {ivs(r)} & {ivs(g)}" for r, g, _ in z) + " \\\\\n"
 out("tab_robust_ci.tex", tbl(r"The two contrasts of the rule for robustness, in percentage points with 95\% $t$ intervals, paired by run and not adjusted for multiple comparisons. Rise of \emph{Multi}: escaped payload under \emph{shadow} with $c=2$ minus escaped payload without hiding. Benefit of \emph{Aug}: escaped payload of \emph{Multi} minus that of \emph{Aug}, both under hiding. A conclusion counts as robust to a variant if both intervals lie above zero in both operations. Ten runs for the main analysis and the payload definitions, five for the others.", "tab:robustci", "@{}lllll@{}", b, "1.8pt"))
 # three outcomes under the payload definitions
 PD = [("all retweets", "all"), ("campaign hashtag", "camp"), ("$\\ge2$ operation accounts", "op2"), ("$\\ge5$ operation accounts", "op5")]
