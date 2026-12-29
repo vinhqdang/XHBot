@@ -75,8 +75,8 @@ def fig2():
     upper = np.minimum((1 + Ds**-0.5) / (1 + c_), 1.0)
     ax.plot(Ds, upper, color=VERM, lw=1.6, ls="-.",
             label=r"upper boundary (closed form)")
-    ax.fill_between(Ds, 0, exact, color=BLUE, alpha=0.10)
-    ax.fill_between(Ds, exact, upper, color=VERM, alpha=0.10)
+    ax.fill_between(Ds, 0, simple, color=BLUE, alpha=0.10)      # both shaded regions refer to the closed form
+    ax.fill_between(Ds, simple, upper, color=VERM, alpha=0.10)
     ax.text(40, 0.18, "averaging helps", fontsize=7.5, color="#33556b")
     ax.text(38, 0.70, "averaging harms", fontsize=7.5, color="#7a4a2a")
     ax.text(24, 0.93, "helps again, orientation reversed",

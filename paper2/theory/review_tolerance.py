@@ -1,11 +1,11 @@
 """
 Tolerance of threshold tie scoring on the two review networks, at the attribute
 separation r calibrated from the held-out balanced error of a linear discriminant
-(YelpChi 1.05, Amazon 2.65) rather than from the moments (1.17, 2.04).
+(YelpChi 1.05, Amazon 2.61; review_r.py, separate threshold) rather than from the moments (1.17, 2.85).
+Amazon is restricted to its labelled accounts.
 
 Reports the noise-dominated criterion and the exact one, which keeps the mixture
-variance rho(1-rho) r^2. The calibrated r values are inputs here: recomputing them
-needs the attribute matrices of the CARE-GNN release (see real_data.py).
+variance rho(1-rho) r^2. Inputs come from real_data.py (c, D, rho) and review_r.py (r).
 
 Run with: python review_tolerance.py
 """
@@ -16,8 +16,8 @@ from corrections import best_hard, lowest_crossing, roc_ec, tolerance_hard
 
 NETS = [dict(dataset="YelpChi homo", c=0.16999770858263105, D=158, r=1.05, d=32,
              rho_hat=0.805287599753901),
-        dict(dataset="Amazon homo", c=0.07381102220623932, D=145, r=2.65, d=25,
-             rho_hat=0.8967978639704893)]
+        dict(dataset="Amazon homo", c=0.10501407009465337, D=112, r=2.61, d=25,
+             rho_hat=0.862473967694569)]
 
 
 def exact_ratio(rho, c, D, r, e_w, e_c):

@@ -169,6 +169,8 @@ def main():
     amz = os.path.join(a.dir, "Amazon.mat")
     if os.path.exists(amz):
         X, y, rels = load_mat(amz, ["homo", "net_upu", "net_usu", "net_uvu"])
+        # the first 3305 accounts carry no label in the release; ties to them are left out
+        X, y, rels = X[3305:], y[3305:], {k: v.tocsr()[3305:, 3305:] for k, v in rels.items()}
         out.append(report("Amazon (CARE-GNN)", X, y, rels))
 
     ell = load_elliptic(a.dir)

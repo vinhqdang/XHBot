@@ -36,26 +36,43 @@ def crossover(kappa, DB, DH, r, a=1.0):
     return float(brentq(f, x[i - 1], x[i], xtol=1e-7))
 
 
-def pruned_error(rho, c, D, r, d, e_w, n, rng, eta=None, DH=None):
+def pruned_draws(rho, eta, DB, DH, r, d, e_w, n, rng):
     """Draw ego and alters, delete ties with s_uv above the (1 - e_w) quantile of the within-class law, average the
-    survivors. A node left without ties uses its own attributes. Also returns the unpruned error on the same draws.
-    By default eta = c rho and both classes have D alters."""
+    survivors. A node left without ties uses its own attributes. Returns, per class, the pruned and unpruned averages."""
     cut = 2 * chi2.isf(e_w, d) if e_w > 0 else np.inf
     out = []
-    for p, sign, D_ in ((rho, 1, D), (c * rho if eta is None else eta, -1, DH or D)):
+    for p, sign, D in ((rho, 1, DB), (eta, -1, DH)):
         x1 = sign * r / 2 + rng.normal(size=n)
-        a1 = sign * r / 2 * (1 - 2 * (rng.random((n, D_)) < p)) + rng.normal(size=(n, D_))
+        a1 = sign * r / 2 * (1 - 2 * (rng.random((n, D)) < p)) + rng.normal(size=(n, D))
         # The d - 1 directions without class signal enter the score only. Given the ego's coordinates z there, the
         # squared distances to its alters are independent noncentral chi-square with noncentrality |z|^2.
         z2 = rng.chisquare(d - 1, size=(n, 1))
-        s = (a1 - x1[:, None]) ** 2 + rng.noncentral_chisquare(d - 1, z2, size=(n, D_))
+        s = (a1 - x1[:, None]) ** 2 + rng.noncentral_chisquare(d - 1, z2, size=(n, D))
         keep = s <= cut; k = keep.sum(1)
         out.append((np.where(k > 0, (a1 * keep).sum(1) / np.maximum(k, 1), x1), a1.mean(1)))
-    res = []
-    for j in (0, 1):
-        B, H = np.sort(out[0][j]), np.sort(out[1][j]); t = np.linspace(-r / 2 - 2, r / 2 + 2, 2001)
-        e = .5 * (np.searchsorted(B, t) / n + 1 - np.searchsorted(H, t) / n); res.append(float(min(e.min(), (1 - e).min())))
-    return res
+    return out
+
+
+def rule_error(B, H, t):
+    """Balanced error of 'bot if above t' for each t."""
+    return .5 * (np.searchsorted(np.sort(B), t) / len(B) + 1 - np.searchsorted(np.sort(H), t) / len(H))
+
+
+def choose_threshold(B, H, r):
+    """Threshold (of 2001) and orientation with the smallest error on the samples B, H, and that error."""
+    t = np.linspace(-r / 2 - 2, r / 2 + 2, 2001); e = rule_error(B, H, t); flip = 1 - e.max() < e.min()
+    k = int(e.argmax() if flip else e.argmin())
+    return t[k], flip, float(1 - e[k] if flip else e[k])
+
+
+def fixed_error(B, H, t, flip):
+    e = float(rule_error(B, H, np.array([t]))[0]); return 1 - e if flip else e
+
+
+def pruned_error(rho, eta, DB, DH, r, d, e_w, n, rng):
+    """Error with and without pruning, the threshold chosen on one set of draws and evaluated on another."""
+    a, b = (pruned_draws(rho, eta, DB, DH, r, d, e_w, n, rng) for _ in range(2))
+    return [fixed_error(b[0][j], b[1][j], *choose_threshold(a[0][j], a[1][j], r)[:2]) for j in (0, 1)]
 
 
 def main():
@@ -70,7 +87,7 @@ def main():
     for d in (8, 32):
         for e_w in (0, .05, .2, .5):
             e_c = roc_ec(e_w, r, d) if e_w else 0.0; approx = exact_tol(c, D, r, e_w, e_c)
-            x = np.arange(.40, .701, .03); e = [pruned_error(p, c, D, r, d, e_w, 60000, rng) for p in x]
+            x = np.arange(.40, .701, .03); e = [pruned_error(p, c * p, D, D, r, d, e_w, 60000, rng) for p in x]
             diff = np.array([v[0] for v in e]) - raw; i = np.flatnonzero(diff > 0)
             sim = None if len(i) == 0 else float(x[0]) if i[0] == 0 else float(np.interp(0, diff[i[0] - 1:i[0] + 1], x[i[0] - 1:i[0] + 1]))
             q = 6  # rho = 0.58
