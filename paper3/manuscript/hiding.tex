@@ -361,7 +361,7 @@ accounts in \emph{Time} and the use of labels in \emph{Null-V} are our additions
 \label{sec:protocol}
 
 Accounts are split at random within each class into training (50\%), validation (20\%) and test (30\%) sets. Neural models have two layers of width 64, dropout 0.5 and class weights in the loss, and are trained for 200 epochs with Adam (learning rate 0.01, weight decay
-$5\times10^{-4}$). The epoch with the best macro-F1 on the original validation set is kept. \emph{ReMi} uses the settings of its paper. \emph{Time} and \emph{Null-V} have no training and are computed again on the changed records. No detector is retrained after the accounts hide. Generative AI tools supported the coding, as stated in the declarations.
+$5\times10^{-4}$). The epoch with the best macro-F1 on the original validation set is kept. \emph{ReMi} uses the settings of its paper. \emph{Time} and \emph{Null-V} have no training and are computed again on the changed records. No detector is retrained after the accounts hide. 
 
 We use ten random seeds for the main experiments and for the analyses of payload definitions, network contributions and network reconstruction. The other robustness analyses of Section~\ref{sec:exp-robust} use five, so their intervals have only four degrees of freedom, and we treat them as supplementary evidence. A seed determines the split, the initial weights and the choices of the hiding accounts. We report means and, for differences, 95\% $t$ intervals over the seeds, paired by seed. The accounts are the same in all runs and the test sets overlap. The intervals and tests
 therefore describe variation between runs on these two operations and do not support statements about other operations.
@@ -634,7 +634,7 @@ generated, are available at \url{https://github.com/vinhqdang/XHBot} in the fold
 \subsection*{Code availability}
 The code of the experiments and the design documents are in the folder \texttt{paper3/experiments} of the same repository.
 
-\subsection*{Use of artificial intelligence}
+\subsection*{AI use declaration}
 Generative AI tools were used to support the writing of the manuscript and the coding of the experiments and analyses. The author directed the research, provided the ideas, reviewed and edited the output, and takes full responsibility for the content of the manuscript and the code.
 
 \subsection*{Author contribution}
