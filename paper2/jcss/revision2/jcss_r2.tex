@@ -70,10 +70,10 @@ This paper asks what happens when an actor \emph{chooses} its ties in order to d
 that inference. The setting where this is most consequential, and where labelled data
 exists, is the detection of automated accounts on social platforms. Early generations
 of such accounts formed dense, mutually connected clusters and were consequently easy
-to identify collectively. Contemporary ones do the opposite: they form ties to large
+to identify collectively. Contemporary ones, which have evolved to resemble genuine accounts~\citep{cresci2020decade}, do the opposite: they form ties to large
 numbers of genuine users so that their local neighbourhood is statistically
 indistinguishable from a genuine actor's. That literature calls the strategy
-\emph{relation camouflage}~\citep{dou2020caregnn,cresci2020decade}. The strategy is
+\emph{relation camouflage}~\citep{dou2020caregnn}. The strategy is
 purposive and cheap, and it targets the inferential mechanism rather than any
 particular detector. Detection systems have responded by discarding suspicious ties,
 by treating similar and dissimilar neighbours through separate channels, or by holding
@@ -182,14 +182,14 @@ camouflage shows that one class can change that structure on purpose.
 In the network autocorrelation model, the outcome of an actor is regressed on a weighted average of the outcomes of its alters.
 Leenders~\citep{leenders2002modeling} shows that the conclusions depend on the weight matrix, which is therefore part of the substantive
 model. Row-normalised weights give the mean aggregation that we analyse in Section~\ref{sec:model}. Everett and
-Borgatti~\citep{everett2026alter} formalise \emph{alter composition}, the profile of categories to which an actor is exposed through its
-alters. The camouflage ratio is a measure of this kind with two categories.
+Borgatti~\citep{everett2026alter} study measures of \emph{alter composition}, which describe how the alters of an actor are spread over
+categories. The camouflage ratio is a measure of this kind with two categories.
 
 Inference from alters can fail even when nobody tries to defeat it. Roeling and Nicholls~\citep{roeling2020imputation} find that the
 imputation of attributes from network structure is sensitive to misspecification and to missing data. V\"or\"os et
 al.~\citep{voros2019limits} report, for five countries, that friendship is a poor proxy for the status that people ascribe to one another. The answer also depends on
-the relation. Homophily differs between strong and weak ties~\citep{mcmillan2022worth}, the structure of an advice network is partly mediated by
-friendship~\citep{snijders2013model}, and merging relations into one network discards such differences~\citep{voros2017cluster}. We therefore
+the relation. Homophily differs between strong and weak ties~\citep{mcmillan2022worth}, and reciprocation and homophily in advice ties are partly mediated by
+friendship~\citep{snijders2013model}. V\"or\"os and Snijders~\citep{voros2017cluster} combine relations only after a cluster analysis of their similarity. We therefore
 estimate all quantities separately for each relation. Here we treat the composition of a
 neighbourhood as a choice that one class makes in order to defeat the inference.
 
@@ -753,7 +753,7 @@ What~\eqref{eq:rhostarsgtr} adds is the \emph{inversion}: composing that rescali
 with the finite-$D$ threshold of Corollary~\ref{cor:critical} gives an approximate bound on the
 \emph{adversary's} budget as an explicit function of pruner quality $\bar e_c$, which is
 measurable for a deployed pruner. The analysis of~\citep{weiss2026cost} works in the dense regime where degree effects are absorbed
-into $O(1/n)$, which removes the $D^{-1/2}$ term that our threshold depends on.
+into a remainder that vanishes with $n$, which removes the $D^{-1/2}$ term that our threshold depends on.
 \end{remark}
 
 \subsection{Achievable pruning quality and its cost}
@@ -1648,9 +1648,9 @@ advantage therefore depends on how degree and composition heterogeneity are repr
 \paragraph{Differences between relations.} The MGTAB relations are recorded
 on the same accounts, yet $\hat\rho$ and the crossover differ
 substantially between them. Pooling relations into a single adjacency
-mixes neighbourhoods with different compositions and thresholds, the
-concern raised by V\"or\"os and Snijders~\citep{voros2017cluster} and
-Snijders et al.~\citep{snijders2013model}.
+mixes neighbourhoods with different compositions and thresholds. One
+alternative is to combine only relations that are similar to one another, as V\"or\"os and
+Snijders~\citep{voros2017cluster} do.
 
 \paragraph{Endpoint identities on data.}
 \label{sec:balance-check}
@@ -2112,8 +2112,8 @@ output, and take full responsibility for the content of the manuscript and the c
 \bibitem[Baranwal et al.(2021)]{baranwal2021graph}
 Baranwal, A., Fountoulakis, K., Jagannath, A., 2021. Graph convolution for semi-supervised classification: improved linear separability and out-of-distribution generalization. In: Proceedings of the 38th International Conference on Machine Learning (ICML 2021). PMLR 139:684-93.
 
-\bibitem[Baranwal et al.(2023a)]{baranwal2023effects}
-Baranwal, A., Fountoulakis, K., Jagannath, A., 2023a. Effects of graph convolutions in multi-layer networks. In: Proceedings of the 11th International Conference on Learning Representations (ICLR 2023).
+\bibitem[Baranwal et al.(2023)]{baranwal2023effects}
+Baranwal, A., Fountoulakis, K., Jagannath, A., 2023. Effects of graph convolutions in multi-layer networks. In: Proceedings of the 11th International Conference on Learning Representations (ICLR 2023).
 
 \bibitem[Baranwal(2026)]{baranwal2026depth}
 Baranwal, A.R., 2026. The value of depth in message passing on sparse graphs: a Kesten--Stigum dichotomy. arXiv preprint. doi:10.48550/arXiv.2607.16676
@@ -2164,7 +2164,7 @@ Kipf, T.N., Welling, M., 2017. Semi-supervised classification with graph convolu
 Leenders, R.T.h.A.J., 2002. Modeling social influence through network autocorrelation: constructing the weight matrix. Soc Networks.24(1):21-47. doi:10.1016/S0378-8733(01)00049-1
 
 \bibitem[Luan et al.(2023)]{luan2023when}
-Luan, S., Hua, C., Lu, Q., Zhu, J., Zhao, M., Zhang, S., et al., 2023. When do graph neural networks help with node classification? Investigating the impact of homophily principle on node distinguishability. In: Advances in Neural Information Processing Systems 36 (NeurIPS 2023).
+Luan, S., Hua, C., Xu, M., Lu, Q., Zhu, J., Chang, X.-W., et al., 2023. When do graph neural networks help with node classification? Investigating the homophily principle on node distinguishability. In: Advances in Neural Information Processing Systems 36 (NeurIPS 2023).
 
 \bibitem[Ma et al.(2022)]{ma2022homophily}
 Ma, Y., Liu, X., Shah, N., Tang, J., 2022. Is homophily a necessity for graph neural networks? In: International Conference on Learning Representations (ICLR 2022).
