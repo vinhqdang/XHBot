@@ -122,7 +122,7 @@ and recent detectors combine all three~\citep{dang2026xhbot}. Those designs are
 justified empirically, by ablation. We study, in a stylised model, the
 structural conditions under which the underlying inference works.
 
-We formalise it with one structural parameter, the \emph{camouflage ratio} $\rho$: the
+\DIFaddbegin \DIFadd{Figure~\ref{fig:schematic} illustrates the strategy. }\DIFaddend We formalise it with one structural parameter, the \emph{camouflage ratio} $\rho$: the
 share of a strategic actor's ties directed at the other class. Two questions then
 have precise answers.
 
@@ -137,7 +137,14 @@ have precise answers.
     not a statement about the conditions under which it works.
 \end{enumerate}
 
-Our analysis is conducted in a contextual stochastic block
+\DIFaddbegin \begin{figure}[t]
+    \color{blue}\centering
+    \includegraphics[width=0.95\linewidth]{figures/camouflage_schematic.png}
+    \caption{Relation camouflage. Top: three bots and seven humans. In (a) bots tie only to one another. In (b) every account has five ties and each bot directs three of its five ties at humans, so $\rho=0.6$ and the share of bots among the neighbours of humans is $\eta=9/35$. Bottom: distribution of the neighbour average in the model of Section~\ref{sec:model} at the same $\rho$ and $\eta$ ($D=16$, $\|\Delta\|/\sigma=2$). Without camouflage averaging separates the classes far better than own attributes do (dotted); under camouflage it separates them less well.}
+    \label{fig:schematic}
+\end{figure}
+
+\DIFaddend Our analysis is conducted in a contextual stochastic block
 model \DIFdelbegin \DIFdel{~\mbox{%DIFAUXCMD
 \citep{deshpande2018contextual}}\hskip0pt%DIFAUXCMD
 ---a }\DIFdelend \DIFaddbegin \DIFadd{(CSBM)~\mbox{%DIFAUXCMD
@@ -1306,37 +1313,41 @@ in Section~\ref{sec:measuring}.
 \DIFaddbegin \label{sec:exp-deflation}
 \DIFaddend 
 
-Table~\ref{tab:deflation} compares Proposition~\ref{prop:deflation} and
-Theorem~\ref{thm:error} against simulation. Separation matches to within
+\DIFdelbegin \DIFdel{Table~\ref{tab:deflation} }\DIFdelend \DIFaddbegin \DIFadd{Figure~\ref{fig:deflation} }\DIFaddend compares Proposition~\ref{prop:deflation} and
+Theorem~\ref{thm:error} against simulation\DIFaddbegin \DIFadd{; Table~\ref{tab:deflation} lists the values}\DIFaddend . Separation matches to within
 $1.8\times 10^{-3}$ and the standard \DIFdelbegin \DIFdel{deviation---including }\DIFdelend \DIFaddbegin \DIFadd{deviation, including }\DIFaddend the mixture term that a
 naive calculation \DIFdelbegin \DIFdel{omits---to }\DIFdelend \DIFaddbegin \DIFadd{omits, to }\DIFaddend within $8\times 10^{-4}$ across the whole range.
 The Gaussian error is too low at small $\rho$, by the amounts given in Remark~\ref{rem:not-bayes}, whereas the exact mixture error
-agrees with simulation throughout. Figure~\ref{fig:deflation} shows the comparison.
+agrees with simulation throughout.
+\DIFdelbegin \DIFdel{Figure~\ref{fig:deflation} shows the comparison.
+}%DIFDELCMD < 
 
-\begin{table}[t]
-\centering
-\caption{Theory versus simulation for signal deflation and balanced error
-($\pi_B = 0.3$, $\|\Delta\|=2$, $\sigma=1$, $D=16$). \emph{Mixture} is the exact error of the best threshold
-(Appendix~\ref{app:mixture}).}
-\label{tab:deflation}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}ccccccccc@{}}
-\toprule
-& & \multicolumn{2}{c}{separation $\delta$} & \multicolumn{2}{c}{$s_{\mathrm{B}}$} & \multicolumn{3}{c}{balanced error} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
-$\rho$ & $\eta$ & theory & sim. & theory & sim. & $\Phi(-\mathrm{SNR})$ & mixture & sim. \\
-\midrule
-0.00 & 0.000 & 2.0000 & 2.0000 & 0.2500 & 0.2499 & 0.00003 & 0.00003 & 0.00003 \\
-0.10 & 0.043 & 1.7143 & 1.7142 & 0.2915 & 0.2918 & 0.00113 & 0.00159 & 0.00160 \\
-0.20 & 0.086 & 1.4286 & 1.4283 & 0.3202 & 0.3204 & 0.00927 & 0.01095 & 0.01095 \\
-0.30 & 0.129 & 1.1429 & 1.1441 & 0.3391 & 0.3391 & 0.03706 & 0.03935 & 0.03895 \\
-0.40 & 0.171 & 0.8571 & 0.8586 & 0.3500 & 0.3499 & 0.09806 & 0.09936 & 0.09898 \\
-0.50 & 0.214 & 0.5714 & 0.5696 & 0.3536 & 0.3528 & 0.19930 & 0.19904 & 0.19974 \\
-0.60 & 0.257 & 0.2857 & 0.2864 & 0.3500 & 0.3500 & 0.33764 & 0.33686 & 0.33680 \\
-\botrule
-\end{tabular}
-\end{table}
+%DIFDELCMD < \begin{table}[t]
+%DIFDELCMD < \centering
+%DIFDELCMD < \caption{Theory versus simulation for signal deflation and balanced error
+%DIFDELCMD < ($\pi_B = 0.3$, $\|\Delta\|=2$, $\sigma=1$, $D=16$). \emph{Mixture} is the exact error of the best threshold
+%DIFDELCMD < (Appendix~\ref{app:mixture}).}
+%DIFDELCMD < \label{tab:deflation}
+%DIFDELCMD < \scriptsize
+%DIFDELCMD < \setlength{\tabcolsep}{4pt}
+%DIFDELCMD < \begin{tabular}{@{}ccccccccc@{}}
+%DIFDELCMD < \toprule
+%DIFDELCMD < & & \multicolumn{2}{c}{separation $\delta$} & \multicolumn{2}{c}{$s_{\mathrm{B}}$} & \multicolumn{3}{c}{balanced error} \\
+%DIFDELCMD < \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+%DIFDELCMD < $\rho$ & $\eta$ & theory & sim. & theory & sim. & $\Phi(-\mathrm{SNR})$ & mixture & sim. \\
+%DIFDELCMD < \midrule
+%DIFDELCMD < 0.00 & 0.000 & 2.0000 & 2.0000 & 0.2500 & 0.2499 & 0.00003 & 0.00003 & 0.00003 \\
+%DIFDELCMD < 0.10 & 0.043 & 1.7143 & 1.7142 & 0.2915 & 0.2918 & 0.00113 & 0.00159 & 0.00160 \\
+%DIFDELCMD < 0.20 & 0.086 & 1.4286 & 1.4283 & 0.3202 & 0.3204 & 0.00927 & 0.01095 & 0.01095 \\
+%DIFDELCMD < 0.30 & 0.129 & 1.1429 & 1.1441 & 0.3391 & 0.3391 & 0.03706 & 0.03935 & 0.03895 \\
+%DIFDELCMD < 0.40 & 0.171 & 0.8571 & 0.8586 & 0.3500 & 0.3499 & 0.09806 & 0.09936 & 0.09898 \\
+%DIFDELCMD < 0.50 & 0.214 & 0.5714 & 0.5696 & 0.3536 & 0.3528 & 0.19930 & 0.19904 & 0.19974 \\
+%DIFDELCMD < 0.60 & 0.257 & 0.2857 & 0.2864 & 0.3500 & 0.3500 & 0.33764 & 0.33686 & 0.33680 \\
+%DIFDELCMD < \botrule
+%DIFDELCMD < \end{tabular}
+%DIFDELCMD < \end{table}
+%DIFDELCMD < %%%
+\DIFdelend 
 
 \begin{figure}[t]
     \centering
@@ -1383,36 +1394,44 @@ $D$ & closed form & Gaussian ($r=0.2$) & Gaussian ($r=2$) & mixture ($r=2$) \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:shift} shows when the mixture variance matters. The relative shift follows
+\DIFdelbegin \DIFdel{Table~\ref{tab:shift} }\DIFdelend \DIFaddbegin \DIFadd{Figure~\ref{fig:shift} }\DIFaddend shows when the mixture variance matters\DIFaddbegin \DIFadd{; Table~\ref{tab:shift} gives the values for three class ratios}\DIFaddend . The relative shift follows
 \eqref{eq:shift} to machine precision. It is a few per cent at $r=1$ or at large $D$ and exceeds
 $20\%$ at small $D$ with $r \ge 2$. Over this grid it changes little with $c$. The $11.5\%$ quoted for
-$D=16$, $c=0.43$, $r=2$ is one cell of the table.
+$D=16$, $c=0.43$, $r=2$ is one \DIFdelbegin \DIFdel{cell of the table}\DIFdelend \DIFaddbegin \DIFadd{point of the middle curve}\DIFaddend .
 
-\begin{table}[t]
-\centering
-\caption{How far the mixture variance moves the crossover, at equal degrees. For each $D$: the closed
-form~\eqref{eq:critical} (nd), the crossover of the Gaussian criterion (gc), and the relative shift in per cent.}
-\label{tab:shift}
-\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}ccrrrrrrrrr@{}}
-\toprule
- & & \multicolumn{3}{c}{$D=4$} & \multicolumn{3}{c}{$D=16$} & \multicolumn{3}{c}{$D=64$}\\
-\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
-$r$ & $c$ & nd & gc & shift & nd & gc & shift & nd & gc & shift\\
-\midrule
-1 & 0.11 & 0.450 & 0.419 & 6.9 & 0.675 & 0.659 & 2.3 & 0.788 & 0.781 & 0.9 \\
- & 0.43 & 0.350 & 0.322 & 8.1 & 0.525 & 0.508 & 3.3 & 0.613 & 0.604 & 1.5 \\
- & 1.00 & 0.250 & 0.229 & 8.5 & 0.375 & 0.361 & 3.6 & 0.438 & 0.430 & 1.7 \\\addlinespace
-2 & 0.11 & 0.450 & 0.348 & 22.6 & 0.675 & 0.617 & 8.6 & 0.788 & 0.762 & 3.3 \\
- & 0.43 & 0.350 & 0.260 & 25.6 & 0.525 & 0.464 & 11.5 & 0.613 & 0.581 & 5.2 \\
- & 1.00 & 0.250 & 0.184 & 26.5 & 0.375 & 0.329 & 12.4 & 0.438 & 0.412 & 5.8 \\\addlinespace
-3 & 0.11 & 0.450 & 0.272 & 39.6 & 0.675 & 0.559 & 17.1 & 0.788 & 0.734 & 6.8 \\
- & 0.43 & 0.350 & 0.199 & 43.2 & 0.525 & 0.411 & 21.7 & 0.613 & 0.551 & 10.1 \\
- & 1.00 & 0.250 & 0.139 & 44.2 & 0.375 & 0.289 & 22.9 & 0.438 & 0.389 & 11.0 \\
-\botrule
-\end{tabular}
-\end{table}
+\DIFdelbegin %DIFDELCMD < \begin{table}[t]
+%DIFDELCMD < \centering
+%DIFDELCMD < \caption{How far the mixture variance moves the crossover, at equal degrees. For each $D$: the closed
+%DIFDELCMD < form~\eqref{eq:critical} (nd), the crossover of the Gaussian criterion (gc), and the relative shift in per cent.}
+%DIFDELCMD < \label{tab:shift}
+%DIFDELCMD < \small
+%DIFDELCMD < \setlength{\tabcolsep}{5pt}
+%DIFDELCMD < \begin{tabular}{@{}ccrrrrrrrrr@{}}
+%DIFDELCMD < \toprule
+%DIFDELCMD <  & & \multicolumn{3}{c}{$D=4$} & \multicolumn{3}{c}{$D=16$} & \multicolumn{3}{c}{$D=64$}\\
+%DIFDELCMD < \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+%DIFDELCMD < $r$ & $c$ & nd & gc & shift & nd & gc & shift & nd & gc & shift\\
+%DIFDELCMD < \midrule
+%DIFDELCMD < 1 & 0.11 & 0.450 & 0.419 & 6.9 & 0.675 & 0.659 & 2.3 & 0.788 & 0.781 & 0.9 \\
+%DIFDELCMD <  & 0.43 & 0.350 & 0.322 & 8.1 & 0.525 & 0.508 & 3.3 & 0.613 & 0.604 & 1.5 \\
+%DIFDELCMD <  & 1.00 & 0.250 & 0.229 & 8.5 & 0.375 & 0.361 & 3.6 & 0.438 & 0.430 & 1.7 \\\addlinespace
+%DIFDELCMD < 2 & 0.11 & 0.450 & 0.348 & 22.6 & 0.675 & 0.617 & 8.6 & 0.788 & 0.762 & 3.3 \\
+%DIFDELCMD <  & 0.43 & 0.350 & 0.260 & 25.6 & 0.525 & 0.464 & 11.5 & 0.613 & 0.581 & 5.2 \\
+%DIFDELCMD <  & 1.00 & 0.250 & 0.184 & 26.5 & 0.375 & 0.329 & 12.4 & 0.438 & 0.412 & 5.8 \\\addlinespace
+%DIFDELCMD < 3 & 0.11 & 0.450 & 0.272 & 39.6 & 0.675 & 0.559 & 17.1 & 0.788 & 0.734 & 6.8 \\
+%DIFDELCMD <  & 0.43 & 0.350 & 0.199 & 43.2 & 0.525 & 0.411 & 21.7 & 0.613 & 0.551 & 10.1 \\
+%DIFDELCMD <  & 1.00 & 0.250 & 0.139 & 44.2 & 0.375 & 0.289 & 22.9 & 0.438 & 0.389 & 11.0 \\
+%DIFDELCMD < \botrule
+%DIFDELCMD < \end{tabular}
+%DIFDELCMD < \end{table}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{figure}[t]
+    \color{blue}\centering
+    \includegraphics[width=0.62\linewidth]{figures/crossover_shift.png}
+    \caption{Relative reduction of the crossover by the mixture variance, from the closed form~\eqref{eq:critical} to the Gaussian criterion, at equal degrees and $c=0.43$, for three values of the attribute separation $r=\|\Delta\|/\sigma$.}
+    \label{fig:shift}
+\end{figure}
+\DIFaddend 
 
 \paragraph{Unequal degrees.}
 Table~\ref{tab:levels} repeats the comparison for different class degrees, with a simulation of $10^6$ nodes per class. The exact mixture
@@ -1464,32 +1483,34 @@ $\|\Delta\|^2 + 2d\sigma^2$. At $d = 8$, $\sigma = 1$, $\|\Delta\| = 2$ these ar
 $16$ and $20$; simulation over $2\times10^5$ edge samples gives $16.005$ and
 $20.005$, an error of about $0.03\%$.
 
-Table~\ref{tab:sgtr} and Figure~\ref{fig:sgtr} give the tolerated camouflage when cross-class ties are attenuated by a fixed
+\DIFdelbegin \DIFdel{Table~\ref{tab:sgtr} and }\DIFdelend Figure~\ref{fig:sgtr} \DIFaddbegin \DIFadd{and Table~\ref{tab:sgtr} }\DIFaddend give the tolerated camouflage when cross-class ties are attenuated by a fixed
 weight. The composition-only form~\eqref{eq:rhostarsgtr} leaves out two effects. Counting the effective degree lowers the
 tolerance, and rescaling the majority side by its own share $\eta_{\mathrm{eff}}$ raises it. The second effect is larger over the range shown. The last two
-columns are computed without the mean-field step, from the mixture of Appendix~\ref{app:mixture} with weights. At low SNR the mean-field
+columns \DIFaddbegin \DIFadd{of the table }\DIFaddend are computed without the mean-field step, from the mixture of Appendix~\ref{app:mixture} with weights. At low SNR the mean-field
 value~\eqref{eq:pruned-condition} is within $0.011$ of them. At $r=2$ it is too high by $0.05$ to $0.06$, which is the mixture variance it leaves out.
 
-\begin{table}[t]
-\centering
-\caption{Tolerated camouflage when cross-class ties carry the fixed weight $1-\bar e_c$ ($D=16$, $\pi_B=0.3$). \emph{Composition}
-is~\eqref{eq:rhostarsgtr}, \emph{mean field} is~\eqref{eq:pruned-condition}, and \emph{mixture} is the exact finite-degree crossover.}
-\label{tab:sgtr}
-\small
-\begin{tabular}{@{}cccccc@{}}
-\toprule
-$\bar e_c$ & $\rho_{\mathrm{eff}}$ at $\rho = 0.4$ & composition & mean field & mixture ($r=0.2$) & mixture ($r=2$) \\
-\midrule
-0.00 & 0.400 & 0.525 & 0.525 & 0.524 & 0.464 \\
-0.25 & 0.333 & 0.596 & 0.609 & 0.603 & 0.546 \\
-0.50 & 0.250 & 0.689 & 0.715 & 0.705 & 0.653 \\
-0.75 & 0.143 & 0.816 & 0.847 & 0.840 & 0.790 \\
-0.90 & 0.063 & 0.917 & 0.928 & 0.932 & 0.881 \\
-\botrule
-\end{tabular}
-\end{table}
+\DIFdelbegin %DIFDELCMD < \begin{table}[t]
+%DIFDELCMD < \centering
+%DIFDELCMD < \caption{Tolerated camouflage when cross-class ties carry the fixed weight $1-\bar e_c$ ($D=16$, $\pi_B=0.3$). \emph{Composition}
+%DIFDELCMD < is~\eqref{eq:rhostarsgtr}, \emph{mean field} is~\eqref{eq:pruned-condition}, and \emph{mixture} is the exact finite-degree crossover.}
+%DIFDELCMD < \label{tab:sgtr}
+%DIFDELCMD < \small
+%DIFDELCMD < \begin{tabular}{@{}cccccc@{}}
+%DIFDELCMD < \toprule
+%DIFDELCMD < $\bar e_c$ & $\rho_{\mathrm{eff}}$ at $\rho = 0.4$ & composition & mean field & mixture ($r=0.2$) & mixture ($r=2$) \\
+%DIFDELCMD < \midrule
+%DIFDELCMD < 0.00 & 0.400 & 0.525 & 0.525 & 0.524 & 0.464 \\
+%DIFDELCMD < 0.25 & 0.333 & 0.596 & 0.609 & 0.603 & 0.546 \\
+%DIFDELCMD < 0.50 & 0.250 & 0.689 & 0.715 & 0.705 & 0.653 \\
+%DIFDELCMD < 0.75 & 0.143 & 0.816 & 0.847 & 0.840 & 0.790 \\
+%DIFDELCMD < 0.90 & 0.063 & 0.917 & 0.928 & 0.932 & 0.881 \\
+%DIFDELCMD < \botrule
+%DIFDELCMD < \end{tabular}
+%DIFDELCMD < \end{table}
+%DIFDELCMD < 
 
-\begin{figure}[t]
+%DIFDELCMD < %%%
+\DIFdelend \begin{figure}[t]
     \centering
     \includegraphics[width=0.78\linewidth]{figures/theory_pruning_tolerance.png}
     \caption{Tolerated camouflage against the attenuation applied to camouflage ties, in the noise-dominated regime.
@@ -1622,9 +1643,16 @@ correction is applied: we do not fit a degree-corrected block model.
 Intervals are $95\%$ percentile intervals from $200$ bootstrap resamples of accounts within each
 class, with $r$ drawn from its twelve split estimates (Section~\ref{sec:r-estimate}). They
 reflect variation between accounts but not the dependence created by shared ties, and are likely to be too narrow.
-Table~\ref{tab:real} reports the symmetric views and Table~\ref{tab:directed} the views that depend on direction.
+\DIFaddbegin \DIFadd{Figure~\ref{fig:mgtab} summarises the result, }\DIFaddend Table~\ref{tab:real} reports the symmetric views and Table~\ref{tab:directed} the views that depend on direction.
 
-\begin{table}[t]
+\DIFaddbegin \begin{figure}[t]
+    \color{blue}\centering
+    \includegraphics[width=\linewidth]{figures/mgtab_camouflage.png}
+    \caption{Six kinds of tie on MGTAB, symmetrised neighbourhoods. (a) Measured camouflage ratio $\hat\rho$ and crossover $\rho^\star$; to the right of $\rho^\star$ averaging is worse than own attributes in the fitted model. (b) $\mathrm{SNR}$ of neighbour averages relative to own attributes (line at $1$). Bars are $95\%$ bootstrap intervals, often narrower than the marker. Values are in Table~\ref{tab:real}.}
+    \label{fig:mgtab}
+\end{figure}
+
+\DIFaddend \begin{table}[t]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.3pt}
@@ -1773,9 +1801,16 @@ tiesand }\DIFdelend \DIFaddbegin \DIFadd{the classifiers of Table~\ref{tab:class
 ties, }\DIFaddend reaches a macro-F1 of $86.7$. The attribute-only baselines use the released features, some of which
 summarise an account's connectivity, including its follower and friend counts~\citep{shi2023preprint}. The comparison therefore measures the
 incremental effect of averaging over neighbours beyond the supplied account attributes.
-Table~\ref{tab:transfer} reports the results.
+\DIFaddbegin \DIFadd{Figure~\ref{fig:transfer} and }\DIFaddend Table~\ref{tab:transfer} \DIFdelbegin \DIFdel{reports }\DIFdelend \DIFaddbegin \DIFadd{report }\DIFaddend the results.
 
-\begin{table}[t]
+\DIFaddbegin \begin{figure}[t]
+    \color{blue}\centering
+    \includegraphics[width=\linewidth]{figures/mgtab_classifiers.png}
+    \caption{Trained classifiers on MGTAB: difference from the classifier of the same group that ignores ties (line at $0$). (a) Balanced accuracy of the linear classifiers. (b) Macro-F1 of the networks, against the MLP. Points are means over ten splits and bars are standard deviations of the paired differences. Values are in Table~\ref{tab:transfer}.}
+    \label{fig:transfer}
+\end{figure}
+
+\DIFaddend \begin{table}[t]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -1838,7 +1873,14 @@ Simulating the rule shows how much these values depend on their simplifications.
 $\eta=c\hat\rho$ of the approximation. In the second, benign accounts have the larger degree $D_H$ implied by the measured ratio of mean degrees, $1.05$ on YelpChi and $3.64$ on Amazon. Account-weighted
 shares need not satisfy the endpoint identity of a symmetric model with fixed class degrees, so we impose $\eta=c(D_B/D_H)\hat\rho$. The third gives every account with at least one tie its observed degree and composition. In all three, attributes are drawn from the model.
 
-\begin{table}[t]
+\DIFaddbegin \begin{figure}[t]
+    \color{blue}\centering
+    \includegraphics[width=\linewidth]{figures/review_pruning.png}
+    \caption{Balanced error of averaging on the review networks in the fitted model, before and after pruning, under the three specifications of Table~\ref{tab:review}. The line is the error of own attributes; points to its left mean that averaging is better.}
+    \label{fig:review}
+\end{figure}
+
+\DIFaddend \begin{table}[t]
 \centering
 \caption{Balanced error of averaging on the review networks in the fitted model, without pruning and with the best simulated threshold on $s_{uv}$. The fraction pruned and the classification
 threshold are chosen on one set of draws and evaluated on independent ones (standard error of the simulation at most $0.0014$).}
@@ -1858,7 +1900,7 @@ observed per account & 0.300 & 0.426 & 0.323 & 0.096 & 0.240 & 0.103 \\
 \end{tabular}
 \end{table}
 
-Pruning lowers the error of averaging in every case, but its comparison with own attributes depends on the specification. With equal degrees, pruning restores the advantage of averaging on
+Pruning lowers the error of averaging in every case \DIFaddbegin \DIFadd{(Figure~\ref{fig:review})}\DIFaddend , but its comparison with own attributes depends on the specification. With equal degrees, pruning restores the advantage of averaging on
 YelpChi but not on Amazon. With unequal class degrees it does so on YelpChi, whereas on Amazon averaging is already better than own attributes before pruning. With the observed degree and composition of each account,
 averaging is worse than own attributes on both networks and pruning narrows the gap without closing it. Whether pruning restores a lost
 advantage therefore depends on how degree and composition heterogeneity are represented (Remark~\ref{rem:hetero}). These are statements about the fitted model; we did not train detectors on these networks.
@@ -2052,17 +2094,28 @@ analysed here.
 Not applicable.
 
 \subsection*{Code availability}
-All code is available at \url{https://github.com/vinhqdang/XHBot}; the results in this article correspond to commit \texttt{17db123}. Directory \texttt{paper2/theory} contains:
-\begin{itemize}
+All code is available at \url{https://github.com/vinhqdang/XHBot}; the results in this article correspond to commit \texttt{\DIFdelbegin \DIFdel{17db123}\DIFdelend \DIFaddbegin \DIFadd{ef73bce}\DIFaddend }. Directory \texttt{paper2/theory} contains:
+\DIFdelbegin %DIFDELCMD < \begin{itemize}
+%DIFDELCMD < \item \texttt{csbm\_validation.py}, \texttt{refine\_and\_thca.py}: simulations and closed-form checks, Tables~\ref{tab:deflation} and~\ref{tab:critical};
+%DIFDELCMD < \item \texttt{finite\_mixture.py}: exact mixture errors and pruning simulation, Tables~\ref{tab:levels}--\ref{tab:prune} and Appendix~\ref{app:mixture};
+%DIFDELCMD < \item \texttt{shift\_table.py}: Table~\ref{tab:shift} and the simulation with unequal degrees;
+%DIFDELCMD < \item \texttt{extensions2.py}, \texttt{corrections.py}: pruning and depth, Section~\ref{sec:validation-ext};
+%DIFDELCMD < \item \texttt{prepare\_mgtab.py}, \texttt{directed\_degree.py}: preprocessing, handling of direction and all estimators, Tables~\ref{tab:real} and~\ref{tab:directed};
+%DIFDELCMD < \item \texttt{r\_splits.py}: calibration of $r$;
+%DIFDELCMD < \item \texttt{real\_data.py}, \texttt{review\_r.py}, \texttt{review\_tolerance.py}, \texttt{review\_pruning.py}: the review networks, Section~\ref{sec:further} and Table~\ref{tab:review}.
+%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{itemize}
 \item \texttt{csbm\_validation.py}, \texttt{refine\_and\_thca.py}: simulations and closed-form checks, Tables~\ref{tab:deflation} and~\ref{tab:critical};
 \item \texttt{finite\_mixture.py}: exact mixture errors and pruning simulation, Tables~\ref{tab:levels}--\ref{tab:prune} and Appendix~\ref{app:mixture};
 \item \texttt{shift\_table.py}: Table~\ref{tab:shift} and the simulation with unequal degrees;
 \item \texttt{extensions2.py}, \texttt{corrections.py}: pruning and depth, Section~\ref{sec:validation-ext};
 \item \texttt{prepare\_mgtab.py}, \texttt{directed\_degree.py}: preprocessing, handling of direction and all estimators, Tables~\ref{tab:real} and~\ref{tab:directed};
 \item \texttt{r\_splits.py}: calibration of $r$;
-\item \texttt{real\_data.py}, \texttt{review\_r.py}, \texttt{review\_tolerance.py}, \texttt{review\_pruning.py}: the review networks, Section~\ref{sec:further} and Table~\ref{tab:review}.
+\item \texttt{real\_data.py}, \texttt{review\_r.py}, \texttt{review\_tolerance.py}, \texttt{review\_pruning.py}: the review networks, Section~\ref{sec:further} and Table~\ref{tab:review};
+\item \texttt{figures\_summary.py}: Figures~\ref{fig:schematic}, \ref{fig:shift}, \ref{fig:mgtab}, \ref{fig:transfer} and~\ref{fig:review}, drawn from the stored results.
 \end{itemize}
-Directory \texttt{paper2/experiments} contains the classifiers of Section~\ref{sec:transfer}: \texttt{run\_inputs.py} and
+\DIFaddend Directory \texttt{paper2/experiments} contains the classifiers of Section~\ref{sec:transfer}: \texttt{run\_inputs.py} and
 \texttt{run\_directed\_inputs.py} for the linear ones and \texttt{run\_relations.py} for the networks, with their records.
 
 \subsection*{Author contribution}
@@ -2246,7 +2299,84 @@ used. Attributes are standardised on the training part and clipped to $[-5,5]$. 
 %DIFDELCMD < %%%
 \DIFdelend \DIFaddbegin \DIFadd{training settings of the classifiers are given in Section~\ref{sec:setup}. }\DIFaddend The classifiers use single-precision features and arithmetic; the theoretical calculations and the calibration of $r$ use double precision. The theory and measurement scripts run in minutes on a single CPU core.
 
-\end{appendices}
+\DIFaddbegin \section{\DIFadd{Additional numerical tables}}
+\label{app:tables}
+
+\DIFadd{Tables~\ref{tab:deflation}, \ref{tab:shift} and~\ref{tab:sgtr} give the values behind Figures~\ref{fig:deflation}, \ref{fig:shift} and~\ref{fig:sgtr}.
+}
+
+\begin{table}[t]
+\color{blue}\centering
+\caption{Theory versus simulation for signal deflation and balanced error
+($\pi_B = 0.3$, $\|\Delta\|=2$, $\sigma=1$, $D=16$). \emph{Mixture} is the exact error of the best threshold
+(Appendix~\ref{app:mixture}).}
+\label{tab:deflation}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+& & \multicolumn{2}{c}{separation $\delta$} & \multicolumn{2}{c}{$s_{\mathrm{B}}$} & \multicolumn{3}{c}{balanced error} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+$\rho$ & $\eta$ & theory & sim. & theory & sim. & $\Phi(-\mathrm{SNR})$ & mixture & sim. \\
+\midrule
+0.00 & 0.000 & 2.0000 & 2.0000 & 0.2500 & 0.2499 & 0.00003 & 0.00003 & 0.00003 \\
+0.10 & 0.043 & 1.7143 & 1.7142 & 0.2915 & 0.2918 & 0.00113 & 0.00159 & 0.00160 \\
+0.20 & 0.086 & 1.4286 & 1.4283 & 0.3202 & 0.3204 & 0.00927 & 0.01095 & 0.01095 \\
+0.30 & 0.129 & 1.1429 & 1.1441 & 0.3391 & 0.3391 & 0.03706 & 0.03935 & 0.03895 \\
+0.40 & 0.171 & 0.8571 & 0.8586 & 0.3500 & 0.3499 & 0.09806 & 0.09936 & 0.09898 \\
+0.50 & 0.214 & 0.5714 & 0.5696 & 0.3536 & 0.3528 & 0.19930 & 0.19904 & 0.19974 \\
+0.60 & 0.257 & 0.2857 & 0.2864 & 0.3500 & 0.3500 & 0.33764 & 0.33686 & 0.33680 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\color{blue}\centering
+\caption{How far the mixture variance moves the crossover, at equal degrees. For each $D$: the closed
+form~\eqref{eq:critical} (nd), the crossover of the Gaussian criterion (gc), and the relative shift in per cent.}
+\label{tab:shift}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{$D=4$} & \multicolumn{3}{c}{$D=16$} & \multicolumn{3}{c}{$D=64$}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+$r$ & $c$ & nd & gc & shift & nd & gc & shift & nd & gc & shift\\
+\midrule
+1 & 0.11 & 0.450 & 0.419 & 6.9 & 0.675 & 0.659 & 2.3 & 0.788 & 0.781 & 0.9 \\
+ & 0.43 & 0.350 & 0.322 & 8.1 & 0.525 & 0.508 & 3.3 & 0.613 & 0.604 & 1.5 \\
+ & 1.00 & 0.250 & 0.229 & 8.5 & 0.375 & 0.361 & 3.6 & 0.438 & 0.430 & 1.7 \\\addlinespace
+2 & 0.11 & 0.450 & 0.348 & 22.6 & 0.675 & 0.617 & 8.6 & 0.788 & 0.762 & 3.3 \\
+ & 0.43 & 0.350 & 0.260 & 25.6 & 0.525 & 0.464 & 11.5 & 0.613 & 0.581 & 5.2 \\
+ & 1.00 & 0.250 & 0.184 & 26.5 & 0.375 & 0.329 & 12.4 & 0.438 & 0.412 & 5.8 \\\addlinespace
+3 & 0.11 & 0.450 & 0.272 & 39.6 & 0.675 & 0.559 & 17.1 & 0.788 & 0.734 & 6.8 \\
+ & 0.43 & 0.350 & 0.199 & 43.2 & 0.525 & 0.411 & 21.7 & 0.613 & 0.551 & 10.1 \\
+ & 1.00 & 0.250 & 0.139 & 44.2 & 0.375 & 0.289 & 22.9 & 0.438 & 0.389 & 11.0 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\color{blue}\centering
+\caption{Tolerated camouflage when cross-class ties carry the fixed weight $1-\bar e_c$ ($D=16$, $\pi_B=0.3$). \emph{Composition}
+is~\eqref{eq:rhostarsgtr}, \emph{mean field} is~\eqref{eq:pruned-condition}, and \emph{mixture} is the exact finite-degree crossover.}
+\label{tab:sgtr}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\bar e_c$ & $\rho_{\mathrm{eff}}$ at $\rho = 0.4$ & composition & mean field & mixture ($r=0.2$) & mixture ($r=2$) \\
+\midrule
+0.00 & 0.400 & 0.525 & 0.525 & 0.524 & 0.464 \\
+0.25 & 0.333 & 0.596 & 0.609 & 0.603 & 0.546 \\
+0.50 & 0.250 & 0.689 & 0.715 & 0.705 & 0.653 \\
+0.75 & 0.143 & 0.816 & 0.847 & 0.840 & 0.790 \\
+0.90 & 0.063 & 0.917 & 0.928 & 0.932 & 0.881 \\
+\botrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\DIFaddend \end{appendices}
 
 \section*{\DIFadd{AI use declaration}}
 \DIFadd{Generative AI tools were used to support the writing and revision of the manuscript, the search for related literature, the development
