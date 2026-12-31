@@ -231,10 +231,10 @@ pruning with separate aggregation channels. Each device is supported by an ablat
 benchmark. An ablation does not show under which degrees, prevalence and levels of camouflage the device helps. We address that question,
 in a stylised model, for pruning and for repeated averaging.
 
-For fraud and bot detection, comparisons of classifiers with and without ties give a mixed picture. In our earlier work on e-commerce fraud, relational information contributed
-less than expected and individual behaviour remained the most important group of features~\citep{dang2023evaluating}. In a comparison on social bots,
-traditional models with well-engineered features were competitive, while graph neural networks needed less feature
-engineering~\citep{quang2026integrating}. This paper asks under which structural conditions ties are worth using.
+For fraud and bot detection, comparisons of classifiers with and without ties give a mixed picture. In our earlier work on
+e-commerce fraud, removing all relations from a graph neural network changed its performance only slightly, and individual behaviour
+remained the most important group of features~\citep{dang2023evaluating}. A later comparison on social bots favoured graph neural networks,
+although traditional models with well-engineered features were competitive~\citep{quang2026integrating}. This paper asks under which structural conditions ties are worth using.
 
 Work on adversarial attacks reaches a related point from another direction. Zhu et al.~\citep{zhu2022how} prove that effective structural
 attacks on homophilous graphs reduce homophily. Mukherjee et al.~\citep{mukherjee2026optimal} defeat bot detectors by rewiring ties under budget
