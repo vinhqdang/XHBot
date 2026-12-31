@@ -1203,9 +1203,7 @@ Appendix~\ref{app:repro} records the remaining numerical choices.
 \emph{\DIFadd{MGTAB}}\DIFadd{~\mbox{%DIFAUXCMD
 \citep{shi2023mgtab} }\hskip0pt%DIFAUXCMD
 is the main dataset. It is a Twitter population collected by breadth-first search from $100$ seed accounts
-that were active in the debate on the release of treated nuclear wastewater by Japan~\mbox{%DIFAUXCMD
-\citep{shi2023preprint}}\hskip0pt%DIFAUXCMD
-. Nine annotators labelled each of the
+that were active in the debate on the release of treated nuclear wastewater by Japan. Nine annotators labelled each of the
 $10{,}199$ accounts as human or bot, and the majority vote is the label. }\emph{\DIFadd{Every}} \DIFadd{account in this set carries a label, so all ties are
 between labelled actors and the measurement is not diluted by unlabelled alters. Each account has $788$ attributes: $20$ profile
 features, such as follower count, account age and length of the description, and the mean of $768$-dimensional embeddings of its
@@ -1805,7 +1803,9 @@ account's representation apart from the average of its alters, in the manner of 
 ; and a multilayer perceptron (MLP) that ignores
 tiesand }\DIFdelend \DIFaddbegin \DIFadd{the classifiers of Table~\ref{tab:classifiers} with the training procedure of Section~\ref{sec:setup}. The MLP, which ignores
 ties, }\DIFaddend reaches a macro-F1 of $86.7$. The attribute-only baselines use the released features, some of which
-summarise an account's connectivity, including its follower and friend counts~\citep{shi2023preprint}. The comparison therefore measures the
+summarise an account's connectivity, including its follower and friend counts\DIFdelbegin \DIFdel{~\mbox{%DIFAUXCMD
+[Shi et al., arXiv, 2023]}\hskip0pt%DIFAUXCMD
+}\DIFdelend . The comparison therefore measures the
 incremental effect of averaging over neighbours beyond the supplied account attributes.
 \DIFaddbegin \DIFadd{Figure~\ref{fig:transfer} and }\DIFaddend Table~\ref{tab:transfer} \DIFdelbegin \DIFdel{reports }\DIFdelend \DIFaddbegin \DIFadd{report }\DIFaddend the results.
 
@@ -1857,8 +1857,11 @@ magnitudes well. Its account-level error for averages is above $0.32$, while the
 real attributes of alters carry more information than one Gaussian direction, and the ordering of
 relations by SNR ratio does not match the ordering of losses.
 
-The benchmark's authors report a consistent picture in the preprint of the dataset
-paper~\citep[Table~5]{shi2023preprint}: with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
+The \DIFaddbegin \DIFadd{results that the }\DIFaddend benchmark's authors \DIFdelbegin \DIFdel{report }\DIFdelend \DIFaddbegin \DIFadd{publish with the data (}\url{https://github.com/GraphDetec/MGTAB}\DIFadd{) give }\DIFaddend a
+consistent picture\DIFdelbegin \DIFdel{in the preprint of the dataset
+paper~\mbox{%DIFAUXCMD
+[Shi et al., arXiv, 2023]}\hskip0pt%DIFAUXCMD
+}\DIFdelend : with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
 below several classifiers that use attributes only (up to $87.7$), while some heterogeneous graph networks score above them
 (up to $90.4$). Our results therefore do not show that
 ties are useless for detecting bots. They show that plain averaging over them lowers accuracy on this population.
@@ -1949,7 +1952,11 @@ and a single relation. Real graphs violate all of these: shares and degrees vary
 features are neither Gaussian nor isotropic, ties close triangles, and relations interact. The
 numbers above locate these relations approximately in the model and are not a
 certified verdict. MGTAB is one population, collected by breadth-first search from $100$ seed
-accounts active in one debate~\citep{shi2023preprint}, and automated accounts there need not resemble those elsewhere. Measuring $\rho$ on TwiBot
+accounts active in one debate~\DIFdelbegin \DIFdel{\mbox{%DIFAUXCMD
+[Shi et al., arXiv, 2023]}\hskip0pt%DIFAUXCMD
+}\DIFdelend \DIFaddbegin \DIFadd{\mbox{%DIFAUXCMD
+\citep{shi2023mgtab}}\hskip0pt%DIFAUXCMD
+}\DIFaddend , and automated accounts there need not resemble those elsewhere. Measuring $\rho$ on TwiBot
 is a natural next step. The estimator is a direct count, and on synthetic
 graphs with a planted camouflage ratio it recovers that ratio.
 
@@ -2075,8 +2082,13 @@ British University Vietnam, the authors' institution, confirmed that ethical app
 indices and labels. They contain no account names, platform identifiers or tweet text, and we neither have nor sought a mapping from rows to
 accounts. We did not attempt to identify any account. The article reports aggregates over accounts only.
 
-\emph{Annotators.} The labels were produced by the authors of MGTAB. According to the dataset paper, nine
-annotators worked for four months, with an average Fleiss' $\kappa$ of $0.823$ for the bot label~\citep{shi2023preprint}. The release that we used contains
+\emph{Annotators.} The labels were produced by the authors of MGTAB. \DIFdelbegin \DIFdel{According to the dataset paper, nine
+annotators worked for four months, with an average Fleiss' $\kappa$ of $0.823$ for the bot label~\mbox{%DIFAUXCMD
+[Shi et al., arXiv, 2023]}\hskip0pt%DIFAUXCMD
+}\DIFdelend \DIFaddbegin \DIFadd{Nine
+annotators labelled each account~\mbox{%DIFAUXCMD
+\citep{shi2023mgtab}}\hskip0pt%DIFAUXCMD
+}\DIFaddend . The release that we used contains
 one final label per account. We received no individual annotations and no information about
 annotators, so there is no annotator data for us to protect or disclose.
 
@@ -2397,7 +2409,7 @@ $\bar e_c$ & $\rho_{\mathrm{eff}}$ at $\rho = 0.4$ & composition & mean field & 
 and checking of derivations, and the coding of the simulations and analyses. The authors directed the research, reviewed and edited the
 output, and take full responsibility for the content of the manuscript and the code.}
 
-\noindent{\color{red}[37 entries that are no longer cited have been removed from the reference list; in blue: two new entries and nine whose details have been corrected or completed.]}
+\noindent{\color{red}[38 entries that are no longer cited have been removed from the reference list; in blue: two new entries and eight whose details have been corrected or completed.]}
 
 \begin{thebibliography}{99}
 
@@ -2484,9 +2496,6 @@ Roeling, M.P., Nicholls, G.K., 2020. Imputation of attributes in networked data 
 
 \bibitem[Shea et al.(2019)]{shea2019cheater}
 Shea, C.T., Lee, J., Menon, T., Im, D.-K., 2019. Cheater's hide and seek: strategic cognitive network activation during ethical decision making. Soc Networks.58:143-55. doi:10.1016/j.socnet.2019.03.005
-
-\bibitem[Shi et al.(2023)]{shi2023preprint}
-{\color{blue}Shi, S., Qiao, K., Chen, J., Yang, S., Yang, J., Song, B., Wang, L., Yan, B., 2023. MGTAB: a multi-relational graph-based Twitter account detection benchmark. arXiv preprint (version 2). doi:10.48550/arXiv.2301.01123}
 
 \bibitem[Shi et al.(2025)]{shi2023mgtab}
 {\color{blue}Shi, S., Qiao, K., Liu, Z., Yang, J., Chen, C., Chen, J., Yan, B., 2025. MGTAB: a multi-relational graph-based Twitter account detection benchmark. Neurocomputing.647:130490. doi:10.1016/j.neucom.2025.130490}
