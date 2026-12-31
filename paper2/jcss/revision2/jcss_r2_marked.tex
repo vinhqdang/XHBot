@@ -314,7 +314,7 @@ their gain is $\sqrt D\,|1-\rho-\eta|$, which is our noise-dominated condition. 
 Ghogho~\mbox{%DIFAUXCMD
 \citep{ghogho2024revisiting} }\hskip0pt%DIFAUXCMD
 derives the covariance of a weighted sum over neighbours, including the variance due to their random
-labels. The mixture term in our Theorem~\ref{thm:error} is the two-class form of this variance.
+labels. The mixture term in our Theorem~\ref{thm:error} is the two-class form of the one in his Eq.~(4).
 }
 
 \DIFadd{All of these results take the mixing shares as separate parameters of a generative process. Our analysis adds the following.
@@ -1851,17 +1851,18 @@ expect: when own attributes are retained as separate inputs, an ideal rule can i
 the deflection can only increase~\DIFdelbegin \DIFdel{\mbox{%DIFAUXCMD
 \citep[Eq.~(17)]{ghogho2024revisiting}}\hskip0pt%DIFAUXCMD
 }\DIFdelend \DIFaddbegin \DIFadd{\mbox{%DIFAUXCMD
-\citep{ghogho2024revisiting}}\hskip0pt%DIFAUXCMD
+\citep[Eq.~(10)]{ghogho2024revisiting}}\hskip0pt%DIFAUXCMD
 }\DIFaddend . The model does not predict
 magnitudes well. Its account-level error for averages is above $0.32$, while the linear classifier on averages errs on roughly $21$ to $31\%$ of accounts (balanced), since
 real attributes of alters carry more information than one Gaussian direction, and the ordering of
 relations by SNR ratio does not match the ordering of losses.
 
-The \DIFaddbegin \DIFadd{results that the }\DIFaddend benchmark's authors \DIFdelbegin \DIFdel{report }\DIFdelend \DIFaddbegin \DIFadd{publish with the data (}\url{https://github.com/GraphDetec/MGTAB}\DIFadd{) give }\DIFaddend a
-consistent picture\DIFdelbegin \DIFdel{in the preprint of the dataset
+The benchmark's authors report a consistent picture\DIFdelbegin \DIFdel{in the preprint of the dataset
 paper~\mbox{%DIFAUXCMD
 [Shi et al., arXiv, 2023]}\hskip0pt%DIFAUXCMD
-}\DIFdelend : with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
+}\DIFdelend \DIFaddbegin \DIFadd{~\mbox{%DIFAUXCMD
+\citep[Table~5]{shi2023mgtab}}\hskip0pt%DIFAUXCMD
+}\DIFaddend : with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
 below several classifiers that use attributes only (up to $87.7$), while some heterogeneous graph networks score above them
 (up to $90.4$). Our results therefore do not show that
 ties are useless for detecting bots. They show that plain averaging over them lowers accuracy on this population.
@@ -2082,11 +2083,10 @@ British University Vietnam, the authors' institution, confirmed that ethical app
 indices and labels. They contain no account names, platform identifiers or tweet text, and we neither have nor sought a mapping from rows to
 accounts. We did not attempt to identify any account. The article reports aggregates over accounts only.
 
-\emph{Annotators.} The labels were produced by the authors of MGTAB. \DIFdelbegin \DIFdel{According to the dataset paper, nine
-annotators worked for four months, with an average Fleiss' $\kappa$ of $0.823$ for the bot label~\mbox{%DIFAUXCMD
+\emph{Annotators.} The labels were produced by the authors of MGTAB. According to the dataset paper, nine
+annotators worked for four months, with an average Fleiss' $\kappa$ of $0.823$ for the bot label~\DIFdelbegin \DIFdel{\mbox{%DIFAUXCMD
 [Shi et al., arXiv, 2023]}\hskip0pt%DIFAUXCMD
-}\DIFdelend \DIFaddbegin \DIFadd{Nine
-annotators labelled each account~\mbox{%DIFAUXCMD
+}\DIFdelend \DIFaddbegin \DIFadd{\mbox{%DIFAUXCMD
 \citep{shi2023mgtab}}\hskip0pt%DIFAUXCMD
 }\DIFaddend . The release that we used contains
 one final label per account. We received no individual annotations and no information about

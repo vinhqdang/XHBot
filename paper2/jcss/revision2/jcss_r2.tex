@@ -217,7 +217,7 @@ Two results are closest to ours. Wang et al.~\citep[Thm.~2]{wang2024understandin
 degrees and read incoming edges, so their model is directed. For two classes of equal degree $D$ with cross-class shares $\rho$ and $\eta$,
 their gain is $\sqrt D\,|1-\rho-\eta|$, which is our noise-dominated condition. Their result therefore already covers class imbalance.
 Ghogho~\citep{ghogho2024revisiting} derives the covariance of a weighted sum over neighbours, including the variance due to their random
-labels. The mixture term in our Theorem~\ref{thm:error} is the two-class form of this variance.
+labels. The mixture term in our Theorem~\ref{thm:error} is the two-class form of the one in his Eq.~(4).
 
 All of these results take the mixing shares as separate parameters of a generative process. Our analysis adds the following.
 (i)~Endpoint counting expresses one share through the other, for directed and undirected neighbourhoods and for unequal class degrees. The
@@ -1583,13 +1583,12 @@ into the average, loses $2$ to $11$ points of macro-F1, in all ten splits on eve
 classifiers that keep own attributes apart. Side by side, the linear classifier is between $3.1$ points worse and
 $0.3$ better, and the mean differences between the GraphSAGE-type network and the MLP stay within one point. This is what theory leads one to
 expect: when own attributes are retained as separate inputs, an ideal rule can ignore an uninformative average, and
-the deflection can only increase~\citep{ghogho2024revisiting}. The model does not predict
+the deflection can only increase~\citep[Eq.~(10)]{ghogho2024revisiting}. The model does not predict
 magnitudes well. Its account-level error for averages is above $0.32$, while the linear classifier on averages errs on roughly $21$ to $31\%$ of accounts (balanced), since
 real attributes of alters carry more information than one Gaussian direction, and the ordering of
 relations by SNR ratio does not match the ordering of losses.
 
-The results that the benchmark's authors publish with the data (\url{https://github.com/GraphDetec/MGTAB}) give a
-consistent picture: with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
+The benchmark's authors report a consistent picture~\citep[Table~5]{shi2023mgtab}: with the follower and friend relations, a GCN scores a macro-F1 of $78.3$ in bot detection,
 below several classifiers that use attributes only (up to $87.7$), while some heterogeneous graph networks score above them
 (up to $90.4$). Our results therefore do not show that
 ties are useless for detecting bots. They show that plain averaging over them lowers accuracy on this population.
@@ -1801,8 +1800,8 @@ British University Vietnam, the authors' institution, confirmed that ethical app
 indices and labels. They contain no account names, platform identifiers or tweet text, and we neither have nor sought a mapping from rows to
 accounts. We did not attempt to identify any account. The article reports aggregates over accounts only.
 
-\emph{Annotators.} The labels were produced by the authors of MGTAB. Nine
-annotators labelled each account~\citep{shi2023mgtab}. The release that we used contains
+\emph{Annotators.} The labels were produced by the authors of MGTAB. According to the dataset paper, nine
+annotators worked for four months, with an average Fleiss' $\kappa$ of $0.823$ for the bot label~\citep{shi2023mgtab}. The release that we used contains
 one final label per account. We received no individual annotations and no information about
 annotators, so there is no annotator data for us to protect or disclose.
 
